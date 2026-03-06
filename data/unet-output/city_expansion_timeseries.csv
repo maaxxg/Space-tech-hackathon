@@ -1,3 +1,0 @@
-year,urban_area_km2,urban_perimeter_km,compactness_index,convex_hull_ratio,fractal_dimension,elongation_ratio,orientation_deg,centroid_x_m,centroid_y_m,centroid_shift_dist_m,centroid_shift_angle_deg,mean_edge_dist_m,max_edge_dist_m,std_edge_dist_m,p90_edge_dist_m,growth_rate_pct,new_area_km2,lost_area_km2,infill_ratio,edge_growth_ratio,expansion_pct_N,expansion_pct_S,expansion_pct_E,expansion_pct_W
-2014,4.0160,189.6400,0.0014,0.5553,1.4161,1.3303,64.0102,618.8506,335.3275,,,1639.9865,7529.8898,1190.3669,3245.2230,,,,,,,,,
-2026,6.5910,311.4000,0.0009,0.5047,1.4346,1.2296,84.2301,624.2600,342.6390,90.9506,53.5043,1906.7364,7911.3197,1151.0327,3320.3816,64.1185,2.7983,0.2233,0.2778,0.7222,47.8255,52.1745,57.3312,42.6688
