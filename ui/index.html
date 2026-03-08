@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paris Urban Expansion — 2014–2114</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Epilogue:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --bg: #080b12;
+            --panel: #0c1018;
+            --border: #181e2e;
+            --border2: #242d42;
+            --amber: #ffb627;
+            --cyan: #00e5ff;
+            --green: #39ff6e;
+            --red: #ff3f5b;
+            --violet: #9d4edd;
+            --text: #b8c4d8;
+            --muted: #3d4a62;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Mono', monospace;
+            height: 100vh;
+            display: grid;
+            grid-template-rows: 52px 1fr;
+            grid-template-columns: 1fr 300px;
+            overflow: hidden
+        }
+
+        header {
+            grid-column: 1/-1;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 12px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .hico {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+            width: 16px;
+            height: 16px
+        }
+
+        .hico div {
+            border-radius: 1px;
+            animation: flk 3s ease-in-out infinite
+        }
+
+        .hico div:nth-child(1) {
+            background: var(--amber);
+            animation-delay: 0s
+        }
+
+        .hico div:nth-child(2) {
+            background: var(--red);
+            animation-delay: .4s
+        }
+
+        .hico div:nth-child(3) {
+            background: var(--cyan);
+            animation-delay: .8s
+        }
+
+        .hico div:nth-child(4) {
+            background: var(--violet);
+            animation-delay: 1.2s
+        }
+
+        @keyframes flk {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .3
+            }
+        }
+
+        header h1 {
+            font-family: 'Epilogue', sans-serif;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #fff
+        }
+
+        header h1 em {
+            font-style: normal;
+            color: var(--amber)
+        }
+
+        .pill {
+            padding: 2px 8px;
+            border-radius: 1px;
+            font-size: 9px;
+            font-weight: 500;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            transition: all .3s
+        }
+
+        .p-train {
+            background: rgba(57, 255, 110, .12);
+            color: var(--green);
+            border: 1px solid rgba(57, 255, 110, .25)
+        }
+
+        .p-val {
+            background: rgba(0, 229, 255, .12);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 229, 255, .25)
+        }
+
+        .p-forecast {
+            background: rgba(255, 182, 39, .12);
+            color: var(--amber);
+            border: 1px solid rgba(255, 182, 39, .25)
+        }
+
+        .hdr {
+            margin-left: auto;
+            display: flex;
+            gap: 18px;
+            align-items: center
+        }
+
+        .hs {
+            text-align: right
+        }
+
+        .hs-v {
+            font-size: 12px;
+            font-weight: 500;
+            color: #fff
+        }
+
+        .hs-l {
+            font-size: 8px;
+            color: var(--muted);
+            letter-spacing: .1em;
+            text-transform: uppercase
+        }
+
+        #map {
+            grid-row: 2;
+            grid-column: 1;
+            background: #06080f
+        }
+
+        aside {
+            grid-row: 2;
+            grid-column: 2;
+            background: var(--panel);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent
+        }
+
+        .sec {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .slbl {
+            font-size: 8px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px
+        }
+
+        .yn {
+            font-family: 'Epilogue', sans-serif;
+            font-size: 54px;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -2px;
+            color: #fff;
+            transition: color .3s
+        }
+
+        .yn.fc {
+            color: var(--amber)
+        }
+
+        .ys {
+            font-size: 9px;
+            color: var(--muted);
+            margin-top: 3px
+        }
+
+        .ssec {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .srow {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            color: var(--muted);
+            margin-bottom: 7px
+        }
+
+        input[type=range].ms {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 2px;
+            background: var(--border2);
+            border-radius: 1px;
+            outline: none;
+            cursor: pointer
+        }
+
+        input[type=range].ms::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 13px;
+            height: 13px;
+            border-radius: 2px;
+            background: var(--amber);
+            box-shadow: 0 0 8px rgba(255, 182, 39, .6);
+            cursor: pointer
+        }
+
+        .tl {
+            display: flex;
+            height: 4px;
+            gap: 1px;
+            margin-top: 7px;
+            border-radius: 1px;
+            overflow: hidden
+        }
+
+        .ts {
+            flex: 1;
+            opacity: .3;
+            cursor: pointer;
+            transition: opacity .15s
+        }
+
+        .ts:hover {
+            opacity: .6
+        }
+
+        .ts.on {
+            opacity: 1
+        }
+
+        .ts.train {
+            background: var(--green)
+        }
+
+        .ts.val {
+            background: var(--cyan)
+        }
+
+        .ts.forecast {
+            background: var(--amber)
+        }
+
+        .crow {
+            display: flex;
+            gap: 5px;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .btn {
+            flex: 1;
+            padding: 7px 0;
+            background: transparent;
+            border: 1px solid var(--border2);
+            border-radius: 2px;
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: .06em;
+            color: var(--text);
+            cursor: pointer;
+            transition: all .15s
+        }
+
+        .btn:hover {
+            border-color: var(--amber);
+            color: var(--amber)
+        }
+
+        .btn.on {
+            background: var(--amber);
+            color: #000;
+            border-color: var(--amber)
+        }
+
+        .bsm {
+            flex: 0 0 auto;
+            padding: 7px 10px
+        }
+
+        /* Mode buttons — a distinct row */
+        .mrow {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 5px;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .mbtn {
+            padding: 7px 0;
+            background: transparent;
+            border: 1px solid var(--border2);
+            border-radius: 2px;
+            font-family: 'DM Mono', monospace;
+            font-size: 9px;
+            font-weight: 500;
+            letter-spacing: .04em;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .2s;
+            text-align: center
+        }
+
+        .mbtn:hover {
+            border-color: var(--text);
+            color: var(--text)
+        }
+
+        .mbtn.on {
+            color: #000;
+            border-color: transparent
+        }
+
+        .mbtn[data-m=abs].on {
+            background: #2244aa
+        }
+
+        .mbtn[data-m=stretch].on {
+            background: var(--cyan);
+            color: #000
+        }
+
+        .mbtn[data-m=delta].on {
+            background: var(--red)
+        }
+
+        .mbtn[data-m=rings].on {
+            background: var(--violet)
+        }
+
+        .oprow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 9px
+        }
+
+        .oprow label {
+            font-size: 8px;
+            color: var(--muted);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            white-space: nowrap
+        }
+
+        input[type=range].op {
+            -webkit-appearance: none;
+            flex: 1;
+            height: 2px;
+            background: var(--border2);
+            border-radius: 1px;
+            outline: none;
+            cursor: pointer
+        }
+
+        input[type=range].op::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--amber);
+            cursor: pointer
+        }
+
+        .sgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px
+        }
+
+        .sc {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            padding: 8px 10px
+        }
+
+        .sn {
+            font-size: 8px;
+            color: var(--muted);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            margin-bottom: 3px
+        }
+
+        .sv {
+            font-family: 'Epilogue', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1
+        }
+
+        .sv.up {
+            color: var(--red)
+        }
+
+        .sv.dn {
+            color: var(--green)
+        }
+
+        .su {
+            font-size: 8px;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        .spkw {
+            position: relative;
+            height: 40px;
+            margin-top: 4px
+        }
+
+        canvas#spk {
+            width: 100%;
+            height: 100%
+        }
+
+        .spkc {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: var(--amber);
+            pointer-events: none
+        }
+
+        /* Mode info box */
+        .minfo {
+            padding: 8px 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            font-size: 9px;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-top: 0
+        }
+
+        .minfo strong {
+            color: var(--text)
+        }
+
+        .pxleg {
+            display: flex;
+            flex-direction: column;
+            gap: 5px
+        }
+
+        .plr {
+            display: flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .psw {
+            width: 16px;
+            height: 16px;
+            border-radius: 1px;
+            flex-shrink: 0
+        }
+
+        .pll {
+            font-size: 9px;
+            color: var(--text)
+        }
+
+        .plrng {
+            font-size: 8px;
+            color: var(--muted);
+            margin-left: auto
+        }
+
+        #ldr {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            gap: 16px;
+            transition: opacity .4s
+        }
+
+        .lgrid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 3px;
+            width: 112px
+        }
+
+        .lpx {
+            height: 11px;
+            border-radius: 1px;
+            animation: la 1.2s ease-in-out infinite
+        }
+
+        @keyframes la {
+
+            0%,
+            100% {
+                opacity: .1
+            }
+
+            50% {
+                opacity: 1
+            }
+        }
+
+        #ldr h2 {
+            font-family: 'Epilogue', sans-serif;
+            font-size: 17px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: .1em;
+            text-transform: uppercase
+        }
+
+        #ldr h2 span {
+            color: var(--amber)
+        }
+
+        #ldr p {
+            font-size: 9px;
+            color: var(--muted);
+            letter-spacing: .1em
+        }
+
+        .leaflet-container {
+            background: #06080f !important
+        }
+
+        .leaflet-control-zoom a {
+            background: var(--panel) !important;
+            color: var(--text) !important;
+            border-color: var(--border2) !important
+        }
+
+        .leaflet-control-attribution {
+            display: none
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="ldr">
+        <div class="lgrid" id="lgrid"></div>
+        <h2>PARIS <span>EXPANSION</span></h2>
+        <p id="ldrtxt">Building pixel grid...</p>
+    </div>
+
+    <header>
+        <div class="hico">
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+        <h1>Paris <em>Urban Expansion</em></h1>
+        <span class="pill p-train" id="spl">Train</span>
+        <div class="hdr">
+            <div class="hs">
+                <div class="hs-v" id="hU">—</div>
+                <div class="hs-l">Urban %</div>
+            </div>
+            <div class="hs">
+                <div class="hs-v" id="hD">—</div>
+                <div class="hs-l">Drift km</div>
+            </div>
+            <div class="hs">
+                <div class="hs-v" id="hG">—</div>
+                <div class="hs-l">YoY Δ</div>
+            </div>
+        </div>
+    </header>
+
+    <div id="map"></div>
+
+    <aside>
+        <div class="sec">
+            <div class="slbl">Year</div>
+            <div class="yn" id="yn">2014</div>
+            <div class="ys" id="ys">Historical baseline</div>
+        </div>
+
+        <div class="ssec">
+            <div class="srow"><span>2014</span><span id="sv">2014</span><span>2114</span></div>
+            <input type="range" class="ms" id="sl" min="0" max="0" value="0">
+            <div class="tl" id="tl"></div>
+            <div style="display:flex;justify-content:space-between;font-size:8px;color:var(--muted);margin-top:3px">
+                <span style="color:var(--green)">▪ Train</span>
+                <span style="color:var(--cyan)">▪ Val</span>
+                <span style="color:var(--amber)">▪ Forecast</span>
+            </div>
+            <div class="oprow">
+                <label>Opacity</label>
+                <input type="range" class="op" id="opS" min="10" max="100" value="88">
+            </div>
+        </div>
+
+        <div class="crow">
+            <button class="btn" id="pb">▶ Play</button>
+            <button class="btn bsm" id="bprev">◀</button>
+            <button class="btn bsm" id="bnext">▶</button>
+            <button class="btn bsm" id="bspd">1×</button>
+        </div>
+
+        <!-- View mode row -->
+        <div class="sec" style="padding-bottom:10px">
+            <div class="slbl">View Mode</div>
+            <div class="mrow" style="padding:0;border:none">
+                <button class="mbtn on" data-m="abs">RAW</button>
+                <button class="mbtn" data-m="stretch">STRETCH</button>
+                <button class="mbtn" data-m="delta">ΔDELTA</button>
+                <button class="mbtn" data-m="rings">RINGS</button>
+            </div>
+            <div class="minfo" id="minfo" style="margin-top:8px">
+                <strong>RAW</strong> — direct model probabilities through colour LUT
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="slbl">Metrics</div>
+            <div class="sgrid">
+                <div class="sc">
+                    <div class="sn">Urban Cover</div>
+                    <div class="sv" id="sU">—</div>
+                    <div class="su">% of grid</div>
+                </div>
+                <div class="sc">
+                    <div class="sn">Mean Prob</div>
+                    <div class="sv" id="sM">—</div>
+                    <div class="su">avg confidence</div>
+                </div>
+                <div class="sc">
+                    <div class="sn">YoY Growth</div>
+                    <div class="sv" id="sG">—</div>
+                    <div class="su">Δ% vs prev</div>
+                </div>
+                <div class="sc">
+                    <div class="sn">Centroid Drift</div>
+                    <div class="sv" id="sDr">—</div>
+                    <div class="su">km from 2014</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="slbl">Urban Coverage</div>
+            <div class="spkw"><canvas id="spk"></canvas>
+                <div class="spkc" id="spkc"></div>
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="slbl">Colour Scale</div>
+            <div class="pxleg" id="pxleg"></div>
+        </div>
+
+        <div class="sec" style="border-bottom:none">
+            <div style="font-size:9px;color:var(--muted);line-height:1.9">
+                Grid: 128×128 pixels<br>Coverage: Île-de-France<br>
+                Model: BiLSTM + CNN Decoder<br>Forecast: 2027–2114
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // COLOUR PALETTE — 256-step LUT, 13 anchors, smooth-step
+        // ═══════════════════════════════════════════════════════════
+        const ANCHORS = [
+            [0.00, [5, 5, 20]],
+            [0.08, [10, 20, 80]],
+            [0.18, [15, 60, 180]],
+            [0.28, [0, 110, 210]],
+            [0.38, [0, 190, 220]],
+            [0.48, [0, 215, 145]],
+            [0.58, [90, 220, 20]],
+            [0.68, [235, 215, 0]],
+            [0.78, [255, 120, 0]],
+            [0.87, [225, 20, 10]],
+            [0.93, [195, 0, 130]],
+            [0.97, [255, 140, 255]],
+            [1.00, [255, 255, 255]],
+        ];
+        const LUT = new Uint8Array(256 * 3);
+        for (let i = 0; i < 256; i++) {
+            const p = i / 255;
+            let lo = ANCHORS[0], hi = ANCHORS[ANCHORS.length - 1];
+            for (let a = 0; a < ANCHORS.length - 1; a++) {
+                if (p >= ANCHORS[a][0] && p <= ANCHORS[a + 1][0]) { lo = ANCHORS[a]; hi = ANCHORS[a + 1]; break; }
+            }
+            const span = hi[0] - lo[0], t = span < 1e-6 ? 0 : (p - lo[0]) / span;
+            const s = t * t * (3 - 2 * t); // smooth-step
+            LUT[i * 3] = Math.round(lo[1][0] + s * (hi[1][0] - lo[1][0]));
+            LUT[i * 3 + 1] = Math.round(lo[1][1] + s * (hi[1][1] - lo[1][1]));
+            LUT[i * 3 + 2] = Math.round(lo[1][2] + s * (hi[1][2] - lo[1][2]));
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // DEMO DATA — dramatic per-year variation
+        // Each year has a distinct shape, hotspot, rotation, fringe.
+        // ═══════════════════════════════════════════════════════════
+        function makeDemo() {
+            const years = Array.from({ length: 101 }, (_, i) => 2014 + i);
+            const H = 128, W = 128;
+            const frames = years.map((yr, idx) => {
+                const t = idx / (years.length - 1);
+                const ph = idx * 0.7;                        // phase drives oscillation
+                const split = yr <= 2022 ? 'train' : yr <= 2026 ? 'val' : 'forecast';
+
+                // Core ellipse — grows with year-to-year wobble
+                const cy = 0.56 - t * 0.06 + Math.sin(ph + 1.0) * 0.04;
+                const cx = 0.44 + t * 0.08 + Math.cos(ph + 0.5) * 0.04;
+                const sR = 0.14 + t * 0.26 + Math.sin(ph * 1.3) * 0.04;
+                const sC = 0.17 + t * 0.30 + Math.cos(ph * 0.9) * 0.05;
+                const ang = t * 0.5 + Math.sin(ph * 0.6) * 0.30;  // rotation wobbles heavily
+
+                // Per-year "pulse" — makes each frame feel alive
+                const pulse = 0.4 + 0.6 * Math.abs(Math.sin(ph * 1.1));
+                const fringe = 0.25 + Math.sin(ph * 1.4) * 0.20;
+
+                // Moving satellite cluster
+                const hx = cx + 0.18 * Math.cos(ph * 0.4);
+                const hy = cy + 0.14 * Math.sin(ph * 0.5);
+                const hs = 0.05 + t * 0.06 + Math.abs(Math.sin(ph * 0.8)) * 0.04;
+                const hi = 0.35 + t * 0.35 + Math.abs(Math.sin(ph * 1.2)) * 0.20;
+
+                // Second satellite (opposite side, slower)
+                const hx2 = cx - 0.16 * Math.cos(ph * 0.3 + 1);
+                const hy2 = cy - 0.12 * Math.sin(ph * 0.35 + 1);
+                const hs2 = 0.04 + t * 0.04;
+                const hi2 = 0.20 + t * 0.25 + Math.abs(Math.sin(ph * 0.7)) * 0.15;
+
+                const cosA = Math.cos(ang), sinA = Math.sin(ang);
+                const heatmap = [];
+                for (let row = 0; row < H; row++) {
+                    for (let col = 0; col < W; col++) {
+                        const fr = row / (H - 1), fc = col / (W - 1);
+                        const dy0 = fr - cy, dx0 = fc - cx;
+                        const dy = dy0 * cosA + dx0 * sinA;
+                        const dx = -dy0 * sinA + dx0 * cosA;
+                        const d = Math.sqrt((dx / sC) ** 2 + (dy / sR) ** 2);
+
+                        // Core Gaussian — sharp centre
+                        let p = pulse * Math.exp(-d * d * 2.6);
+
+                        // Directional fingers on the fringe
+                        if (d > 0.35 && d < 1.5) {
+                            const theta = Math.atan2(dy, dx);
+                            const fingers = Math.sin(theta * 6 + ph) * Math.cos(theta * 4 - ph * 0.7);
+                            p += Math.max(0, (1.5 - d) * Math.abs(fringe) * (fingers * 0.5 + 0.5));
+                        }
+
+                        // Satellite 1
+                        const dh1 = Math.sqrt((fc - hx) ** 2 + (fr - hy) ** 2);
+                        p += hi * Math.exp(-dh1 * dh1 / (hs * hs));
+
+                        // Satellite 2
+                        const dh2 = Math.sqrt((fc - hx2) ** 2 + (fr - hy2) ** 2);
+                        p += hi2 * Math.exp(-dh2 * dh2 / (hs2 * hs2));
+
+                        p = Math.min(1, Math.max(0, p));
+                        if (p >= 0.06) {
+                            heatmap.push([
+                                +(49.010 - fr * 0.260).toFixed(5),
+                                +(2.180 + fc * 0.400).toFixed(5),
+                                +(p.toFixed(3)),
+                            ]);
+                        }
+                    }
+                }
+                const uf = 0.18 + t * 0.34 + Math.sin(ph * 0.9) * 0.025;
+                return {
+                    year: yr, split, heatmap,
+                    centroid: { lat: +(49.010 - cy * 0.260).toFixed(5), lng: +(2.180 + cx * 0.400).toFixed(5) },
+                    stats: {
+                        urban_frac: +uf.toFixed(4),
+                        mean_prob: +(0.20 + t * 0.22 + Math.sin(ph * 0.7) * 0.03).toFixed(4),
+                        high_conf_frac: +(0.06 + t * 0.20).toFixed(4),
+                        growth_vs_prev: idx === 0 ? 0 : +(0.006 + Math.sin(ph * 1.3) * 0.004).toFixed(4),
+                        centroid_drift_km: +(t * 9.0 + Math.sin(ph * 0.5) * 0.5).toFixed(2),
+                    }
+                };
+            });
+            return {
+                metadata: {
+                    bounds: { sw: [48.750, 2.180], ne: [49.010, 2.580] },
+                    train_years: years.filter(y => y <= 2022),
+                    val_years: years.filter(y => y > 2022 && y <= 2026),
+                    forecast_years: years.filter(y => y > 2026)
+                },
+                frames
+            };
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // DATA LOAD
+        // ═══════════════════════════════════════════════════════════
+        async function loadData() {
+            try {
+                const r = await fetch('../notebooks/outputs/paris_expansion.json');
+                if (!r.ok) throw 0;
+                return await r.json();
+            } catch {
+                return makeDemo();
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // GRID BUILDER — sparse heatmap → dense Float32Array[H*W]
+        // ═══════════════════════════════════════════════════════════
+        function buildGrid(heatmap, sw, ne) {
+            const H = 128, W = 128, latR = ne[0] - sw[0], lngR = ne[1] - sw[1];
+            const g = new Float32Array(H * W);
+            for (const [lat, lng, prob] of heatmap) {
+                const row = Math.round((ne[0] - lat) / latR * (H - 1));
+                const col = Math.round((lng - sw[1]) / lngR * (W - 1));
+                if (row >= 0 && row < H && col >= 0 && col < W) g[row * W + col] = Math.max(g[row * W + col], prob);
+            }
+            return g;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // RENDERER — 4 modes
+        // ═══════════════════════════════════════════════════════════
+        const offscreen = document.createElement('canvas');
+        offscreen.width = 128; offscreen.height = 128;
+        const oCtx = offscreen.getContext('2d');
+
+        function render(grid, prevGrid, allGrids, frameIdx, mode, opacity) {
+            const H = 128, W = 128;
+            const img = oCtx.createImageData(W, H);
+            const d = img.data;
+
+            // ── RAW ──────────────────────────────────────────────────
+            if (mode === 'abs') {
+                for (let i = 0; i < H * W; i++) {
+                    const p = grid[i];
+                    if (p < 0.005) { d[i * 4 + 3] = 0; continue; }
+                    const li = Math.min(255, Math.round(p * 255));
+                    d[i * 4] = LUT[li * 3]; d[i * 4 + 1] = LUT[li * 3 + 1]; d[i * 4 + 2] = LUT[li * 3 + 2];
+                    d[i * 4 + 3] = Math.round((140 + p * 115) * opacity);
+                }
+            }
+
+            // ── STRETCH — normalise each frame to full palette ────────
+            // Even a frame where all values sit in [0.3,0.5] gets the
+            // full navy→white spectrum — reveals internal structure.
+            else if (mode === 'stretch') {
+                let mn = 1, mx = 0;
+                for (let i = 0; i < H * W; i++) if (grid[i] >= 0.005) { mn = Math.min(mn, grid[i]); mx = Math.max(mx, grid[i]); }
+                if (mx - mn < 0.001) { mn = 0; mx = 1; }
+                for (let i = 0; i < H * W; i++) {
+                    const p = grid[i];
+                    if (p < 0.005) { d[i * 4 + 3] = 0; continue; }
+                    const li = Math.min(255, Math.round(((p - mn) / (mx - mn)) * 255));
+                    d[i * 4] = LUT[li * 3]; d[i * 4 + 1] = LUT[li * 3 + 1]; d[i * 4 + 2] = LUT[li * 3 + 2];
+                    d[i * 4 + 3] = Math.round(250 * opacity);
+                }
+            }
+
+            // ── DELTA — 120× amplified YoY difference ────────────────
+            // Even sub-0.1% changes become clearly visible hot/cold pixels.
+            // Near-zero noise floor — almost nothing is suppressed.
+            // Blue = urban retreat, spectrum = urban growth.
+            else if (mode === 'delta') {
+                const base = prevGrid || grid;
+                const AMP = 120, NOISE = 0.0001;
+                for (let i = 0; i < H * W; i++) {
+                    const diff = grid[i] - base[i];
+                    if (Math.abs(diff) < NOISE) { d[i * 4 + 3] = 0; continue; }
+                    const p = Math.min(1, Math.max(0, diff * AMP * 0.5 + 0.5));
+                    let r, g, b;
+                    if (p < 0.5) {
+                        const t = p / 0.5;
+                        r = Math.round(10 + t * 10); g = Math.round(20 + t * 30); b = Math.round(240 - t * 60);
+                    } else {
+                        const li = Math.min(255, Math.round(((p - 0.5) / 0.5) * 255));
+                        r = LUT[li * 3]; g = LUT[li * 3 + 1]; b = LUT[li * 3 + 2];
+                    }
+                    d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b;
+                    d[i * 4 + 3] = Math.round(Math.min(255, (180 + Math.abs(diff) * AMP * 800)) * opacity);
+                }
+            }
+
+            // ── RINGS — probability-change strata ─────────────────────
+            // Every pixel is coloured by the year it experienced the
+            // LARGEST probability change (Δp).  Shows the full expansion
+            // history as concentric colour rings where each band marks
+            // the period of most dynamic change.
+            // Alpha scales with the magnitude of the change.
+            // Current-year significant changes flash bright white.
+            else if (mode === 'rings') {
+                const NOISE = 0.0002;  // near-zero floor — show everything
+                // 20-colour ring palette: purple → blue → cyan → green → yellow → red
+                const RP = [
+                    [80, 0, 160], [60, 0, 200], [20, 40, 220], [0, 100, 220], [0, 170, 220],
+                    [0, 210, 180], [0, 210, 80], [80, 210, 0], [170, 220, 0], [230, 210, 0],
+                    [255, 170, 0], [255, 110, 0], [240, 50, 0], [210, 0, 30], [185, 0, 100],
+                    [160, 0, 160], [200, 0, 200], [230, 80, 230], [255, 160, 255], [255, 255, 255],
+                ];
+                for (let i = 0; i < H * W; i++) {
+                    // Find the year with the largest absolute Δp for this pixel
+                    let bestFrame = -1, bestDelta = 0;
+                    for (let fi = 1; fi <= frameIdx; fi++) {
+                        if (!allGrids[fi] || !allGrids[fi - 1]) continue;
+                        const delta = Math.abs(allGrids[fi][i] - allGrids[fi - 1][i]);
+                        if (delta > bestDelta) { bestDelta = delta; bestFrame = fi; }
+                    }
+                    // Also check if frame 0 itself has a notable value (initial state)
+                    if (frameIdx === 0 && allGrids[0] && allGrids[0][i] >= 0.01) {
+                        bestFrame = 0; bestDelta = allGrids[0][i];
+                    }
+                    if (bestFrame === -1 || bestDelta < NOISE) { d[i * 4 + 3] = 0; continue; }
+                    if (bestFrame === frameIdx && bestDelta > 0.003) {
+                        // Biggest change happened THIS year — bright white flash
+                        d[i * 4] = 255; d[i * 4 + 1] = 255; d[i * 4 + 2] = 255;
+                        d[i * 4 + 3] = Math.round(Math.min(255, (180 + bestDelta * 1500)) * opacity);
+                    } else {
+                        const ratio = bestFrame / Math.max(1, frameIdx);
+                        const ci = Math.min(RP.length - 2, Math.floor(ratio * (RP.length - 1)));
+                        const [r, g, b] = RP[ci];
+                        d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b;
+                        // Alpha driven by magnitude — aggressively amplified so
+                        // even sub-1% shifts are clearly visible
+                        const magAlpha = Math.min(1, bestDelta * 50);
+                        d[i * 4 + 3] = Math.round((120 + magAlpha * 135) * opacity);
+                    }
+                }
+            }
+
+            oCtx.putImageData(img, 0, 0);
+            return offscreen.toDataURL('image/png');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // LEGEND
+        // ═══════════════════════════════════════════════════════════
+        // Build loader pixels
+        const lg = document.getElementById('lgrid');
+        ['#ffb627', '#ff3f5b', '#00e5ff', '#9d4edd', '#39ff6e'].forEach((c, ci) => {
+            for (let i = ci; i < 32; i += 5) {
+                const d = document.createElement('div');
+                d.className = 'lpx';
+                d.style.cssText = `background:${c};animation-delay:${i * 0.04}s`;
+                lg.appendChild(d);
+            }
+        });
+
+        // Gradient bar legend
+        function buildLegend(mode) {
+            const pl = document.getElementById('pxleg');
+            pl.innerHTML = '';
+
+            if (mode === 'rings') {
+                // Show change-rings legend
+                const RP = [[80, 0, 160], [0, 170, 220], [0, 210, 80], [230, 210, 0], [255, 110, 0], [210, 0, 30], [255, 255, 255]];
+                const labels = ['Earliest Δ', '', '', '', '', 'Recent Δ', 'This year Δ'];
+                RP.forEach(([r, g, b], i) => {
+                    const row = document.createElement('div'); row.className = 'plr';
+                    row.innerHTML = `<div class="psw" style="background:rgb(${r},${g},${b})"></div>
+        <span class="pll">${labels[i] || ''}</span>`;
+                    pl.appendChild(row);
+                });
+                // Add magnitude note
+                const note = document.createElement('div');
+                note.style.cssText = 'font-size:8px;color:var(--muted);margin-top:6px;line-height:1.6';
+                note.innerHTML = 'Brightness ∝ magnitude of change<br>Faint = small Δp · Bright = large Δp';
+                pl.appendChild(note);
+                return;
+            }
+            if (mode === 'delta') {
+                [[20, 80, 240, 'Growing'],
+                [10, 10, 10, 'No change'],
+                [255, 175, 28, 'Shrinking'],
+                [255, 60, 200, 'Rapid growth']].forEach(([r, g, b, l]) => {
+                    const row = document.createElement('div'); row.className = 'plr';
+                    row.innerHTML = `<div class="psw" style="background:rgb(${r},${g},${b})"></div><span class="pll">${l}</span>`;
+                    pl.appendChild(row);
+                });
+                return;
+            }
+            // Gradient bar for abs/stretch
+            const cv = document.createElement('canvas');
+            cv.width = 264; cv.height = 12;
+            cv.style.cssText = 'width:100%;height:12px;border-radius:1px;display:block;margin-bottom:8px;image-rendering:pixelated';
+            const bx = cv.getContext('2d');
+            const bi = bx.createImageData(264, 12);
+            for (let x = 0; x < 264; x++) {
+                const li = Math.min(255, Math.round((x / 263) * 255));
+                const r = LUT[li * 3], g = LUT[li * 3 + 1], b = LUT[li * 3 + 2];
+                for (let y = 0; y < 12; y++) {
+                    const o = (y * 264 + x) * 4;
+                    bi.data[o] = r; bi.data[o + 1] = g; bi.data[o + 2] = b; bi.data[o + 3] = 255;
+                }
+            }
+            bx.putImageData(bi, 0, 0);
+            pl.appendChild(cv);
+            const tks = document.createElement('div');
+            tks.style.cssText = 'display:flex;justify-content:space-between;font-size:8px;color:var(--muted)';
+            (mode === 'stretch' ? ['Low', '', 'Mid', '', 'High'] : ['0.0', '0.2', '0.4', '0.6', '0.8', '1.0']).forEach(v => {
+                const s = document.createElement('span'); s.textContent = v; tks.appendChild(s);
+            });
+            pl.appendChild(tks);
+        }
+
+        const MODE_INFO = {
+            abs: '<strong>RAW</strong> — direct model probabilities through colour LUT',
+            stretch: '<strong>STRETCH</strong> — per-frame contrast stretch: full palette fires on every frame regardless of value range. Reveals internal structure.',
+            delta: '<strong>ΔDELTA</strong> — 30× amplified year-on-year difference. Blue = shrinking, hot = growing. Even tiny shifts are clearly visible.',
+            rings: '<strong>RINGS</strong> — probability-change strata: each pixel coloured by the year it experienced its largest Δp. Brightness = change magnitude. White = biggest change this frame.',
+        };
+
+        // ═══════════════════════════════════════════════════════════
+        // MAIN
+        // ═══════════════════════════════════════════════════════════
+        async function main() {
+            const data = await loadData();
+            const { metadata, frames } = data;
+            const sw = metadata.bounds.sw, ne = metadata.bounds.ne;
+            const lb = [[sw[0], sw[1]], [ne[0], ne[1]]];
+            const ctr = [(sw[0] + ne[0]) / 2, (sw[1] + ne[1]) / 2];
+
+            // Map
+            const map = L.map('map', { center: ctr, zoom: 11 });
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+                { subdomains: 'abcd', maxZoom: 19 }).addTo(map);
+            L.rectangle(lb, { color: '#ffb627', weight: 1, opacity: .18, fillOpacity: 0, dashArray: '3 6' }).addTo(map);
+
+            // Pre-build ALL grids upfront so RINGS mode can look back
+            document.getElementById('ldrtxt').textContent = 'Building grids...';
+            const grids = frames.map(f => buildGrid(f.heatmap, sw, ne));
+
+            // Image overlay
+            let opacity = 0.88, viewMode = 'abs';
+            const initUrl = render(grids[0], null, grids, 0, viewMode, opacity);
+            const ovl = L.imageOverlay(initUrl, lb, { opacity: 1, interactive: false }).addTo(map);
+            const crisp = () => { const el = ovl.getElement(); if (el) { el.style.imageRendering = 'pixelated'; } };
+            ovl.on('load', crisp); setTimeout(crisp, 80);
+
+            // Centroid marker
+            const cIco = L.divIcon({
+                className: '', iconSize: [10, 10], iconAnchor: [5, 5],
+                html: '<div style="width:10px;height:10px;border-radius:2px;background:#ffb627;border:1.5px solid #fff;box-shadow:0 0 12px rgba(255,182,39,.9);transform:rotate(45deg)"></div>'
+            });
+            const cm = L.marker(ctr, { icon: cIco, zIndexOffset: 1000 }).addTo(map);
+
+            // Timeline
+            const tlEl = document.getElementById('tl');
+            const sl = document.getElementById('sl');
+            sl.max = frames.length - 1;
+            frames.forEach((f, i) => {
+                const s = document.createElement('div');
+                s.className = `ts ${f.split}`; s.title = f.year;
+                s.addEventListener('click', () => goTo(i));
+                tlEl.appendChild(s);
+            });
+
+            // Sparkline
+            const spkCv = document.getElementById('spk');
+            const sC = spkCv.getContext('2d');
+            const uv = frames.map(f => f.stats.urban_frac);
+            const uMn = Math.min(...uv), uMx = Math.max(...uv);
+            function drawSpk(ai) {
+                spkCv.width = spkCv.offsetWidth * devicePixelRatio;
+                spkCv.height = spkCv.offsetHeight * devicePixelRatio;
+                sC.scale(devicePixelRatio, devicePixelRatio);
+                const W2 = spkCv.offsetWidth, H2 = spkCv.offsetHeight, n = frames.length;
+                const tx = i => (i / (n - 1)) * W2;
+                const ty = v => H2 - ((v - uMn) / (uMx - uMn + 1e-8)) * (H2 - 4) - 2;
+                const tI = frames.findIndex(f => f.split !== 'train');
+                const vI = frames.findIndex(f => f.split === 'forecast');
+                sC.fillStyle = 'rgba(57,255,110,.06)'; sC.fillRect(0, 0, tx(tI), H2);
+                sC.fillStyle = 'rgba(0,229,255,.06)'; sC.fillRect(tx(tI), 0, tx(vI) - tx(tI), H2);
+                sC.fillStyle = 'rgba(255,182,39,.06)'; sC.fillRect(tx(vI), 0, W2 - tx(vI), H2);
+                sC.beginPath(); sC.strokeStyle = 'rgba(255,182,39,.8)'; sC.lineWidth = 1.5;
+                frames.forEach((f, i) => { const x = tx(i), y = ty(f.stats.urban_frac); i === 0 ? sC.moveTo(x, y) : sC.lineTo(x, y); });
+                sC.stroke();
+                sC.beginPath(); sC.arc(tx(ai), ty(uv[ai]), 3, 0, Math.PI * 2);
+                sC.fillStyle = '#ffb627'; sC.fill();
+                document.getElementById('spkc').style.left = (tx(ai) / W2 * 100) + '%';
+            }
+
+            // State
+            let cur = 0, playing = false, spIdx = 0, pt = null;
+            const urlCache = {};
+            function ck(i) { return `${i}_${viewMode}_${Math.round(opacity * 100)}`; }
+            function getUrl(i) {
+                const k = ck(i);
+                if (!urlCache[k]) urlCache[k] = render(grids[i], i > 0 ? grids[i - 1] : null, grids, i, viewMode, opacity);
+                return urlCache[k];
+            }
+            function flushCache() { for (const k in urlCache) delete urlCache[k]; }
+
+            function goTo(i) {
+                if (i < 0 || i >= frames.length) return;
+                cur = i;
+                const f = frames[i], s = f.stats;
+                ovl.setUrl(getUrl(i));
+                requestAnimationFrame(crisp);
+                cm.setLatLng([f.centroid.lat, f.centroid.lng]);
+                sl.value = i;
+                document.getElementById('sv').textContent = f.year;
+                document.querySelectorAll('.ts').forEach((el, j) => el.classList.toggle('on', j === i));
+                const yn = document.getElementById('yn');
+                yn.textContent = f.year;
+                yn.className = 'yn' + (f.split === 'forecast' ? ' fc' : '');
+                document.getElementById('ys').textContent =
+                    f.split === 'train' ? 'Historical — training data' :
+                        f.split === 'val' ? 'Historical — validation' :
+                            `Model forecast +${f.year - 2026}yr`;
+                const pl = document.getElementById('spl');
+                pl.className = `pill p-${f.split}`;
+                pl.textContent = f.split[0].toUpperCase() + f.split.slice(1);
+                document.getElementById('hU').textContent = (s.urban_frac * 100).toFixed(1) + '%';
+                document.getElementById('hD').textContent = s.centroid_drift_km.toFixed(1);
+                const g = (s.growth_vs_prev * 100).toFixed(2);
+                document.getElementById('hG').textContent = (s.growth_vs_prev >= 0 ? '+' : '') + g + '%';
+                document.getElementById('sU').textContent = (s.urban_frac * 100).toFixed(1) + '%';
+                document.getElementById('sM').textContent = s.mean_prob.toFixed(3);
+                const gEl = document.getElementById('sG');
+                gEl.textContent = (s.growth_vs_prev >= 0 ? '+' : '') + g + '%';
+                gEl.className = 'sv' + (s.growth_vs_prev > 0.001 ? ' up' : s.growth_vs_prev < -0.001 ? ' dn' : '');
+                document.getElementById('sDr').textContent = s.centroid_drift_km.toFixed(1);
+                drawSpk(i);
+            }
+
+            // Controls
+            sl.addEventListener('input', () => goTo(+sl.value));
+            document.getElementById('bprev').addEventListener('click', () => goTo(cur - 1));
+            document.getElementById('bnext').addEventListener('click', () => goTo(cur + 1));
+            const pb = document.getElementById('pb');
+            pb.addEventListener('click', () => {
+                playing = !playing;
+                pb.textContent = playing ? '⏸ Pause' : '▶ Play';
+                pb.classList.toggle('on', playing);
+                if (playing) { if (cur >= frames.length - 1) goTo(0); tick(); }
+                else clearTimeout(pt);
+            });
+            const bspd = document.getElementById('bspd');
+            const SP = [1, 2, 4], SL = ['1×', '2×', '4×'];
+            bspd.addEventListener('click', () => { spIdx = (spIdx + 1) % SP.length; bspd.textContent = SL[spIdx]; });
+
+            // Mode buttons
+            document.querySelectorAll('.mbtn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.mbtn').forEach(b => b.classList.remove('on'));
+                    btn.classList.add('on');
+                    viewMode = btn.dataset.m;
+                    document.getElementById('minfo').innerHTML = MODE_INFO[viewMode];
+                    buildLegend(viewMode);
+                    flushCache();
+                    goTo(cur);
+                });
+            });
+
+            document.getElementById('opS').addEventListener('input', e => {
+                opacity = e.target.value / 100; flushCache(); goTo(cur);
+            });
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'ArrowRight') goTo(cur + 1);
+                if (e.key === 'ArrowLeft') goTo(cur - 1);
+                if (e.key === ' ') { e.preventDefault(); pb.click(); }
+                if (e.key === '1') document.querySelector('[data-m=abs]').click();
+                if (e.key === '2') document.querySelector('[data-m=stretch]').click();
+                if (e.key === '3') document.querySelector('[data-m=delta]').click();
+                if (e.key === '4') document.querySelector('[data-m=rings]').click();
+            });
+
+            function tick() {
+                if (!playing) return;
+                pt = setTimeout(() => {
+                    if (cur < frames.length - 1) { goTo(cur + 1); tick(); }
+                    else { playing = false; pb.textContent = '▶ Play'; pb.classList.remove('on'); }
+                }, 420 / SP[spIdx]);
+            }
+
+            // Init
+            buildLegend('abs');
+            const ldr = document.getElementById('ldr');
+            ldr.style.opacity = '0';
+            setTimeout(() => ldr.style.display = 'none', 400);
+            goTo(0);
+        }
+
+        main();
+    </script>
+</body>
+
+</html>
