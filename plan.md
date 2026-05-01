@@ -22,7 +22,7 @@ Phase 1 (real data) is the load-bearing phase. Everything else compounds from it
 
 ---
 
-## Phase 0 — Baselines and diagnostics  `[ ]`
+## Phase 0 — Baselines and diagnostics  `[x]`
 
 **Goal:** Establish what "current performance" actually means, and a non-deep-learning floor to compare against.
 
@@ -39,6 +39,8 @@ Phase 1 (real data) is the load-bearing phase. Everything else compounds from it
 **Dependencies:** none — start here.
 
 **Parallelizable with:** nothing. This is the first thing.
+
+**Outcome (2026-05-01):** Decision rule fired — deep model IoU 0.47 vs LR 0.94 on synthetic labels; expected given circular data-generating process. Collapse not detected (mean pixel std 0.049). Proceed to Phase 1 (real GHSL data).
 
 ---
 

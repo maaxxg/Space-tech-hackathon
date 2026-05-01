@@ -1,0 +1,58 @@
+{
+  "variant": "A",
+  "feature_list": [
+    "lag1_urban",
+    "lag2_urban",
+    "lag3_urban",
+    "prior_0",
+    "prior_1",
+    "prior_2",
+    "prior_3",
+    "prior_4"
+  ],
+  "n_features": 8,
+  "sklearn_version": "1.7.1",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "dataset_hashes": {
+    "paris_urban_stack.npy": "6202be18a434af8e47cfa170e2aade7d919a28e92bcdeb15ce83a22cfbf6a232",
+    "static_priors.npy": "dec1c43f3ec5f2069ae8f42f75147ccc7ec215eccbe1a5741b66382828484b07"
+  },
+  "task001_dataset_hashes": {
+    "paris_urban_stack.npy": "6202be18a434af8e47cfa170e2aade7d919a28e92bcdeb15ce83a22cfbf6a232",
+    "static_priors.npy": "dec1c43f3ec5f2069ae8f42f75147ccc7ec215eccbe1a5741b66382828484b07",
+    "feature_matrix.npy": "2c7639294e76f739fb825cb302a8abdf5f8ad4716b1cd176616ccbd5d0616f27",
+    "meta.json": "1e251d28f263b4f2940750d17ee892b2eeb6a206b5594c864900d8823dd8338f"
+  },
+  "hashes_match": true,
+  "run_date": "2026-05-01T12:52:53.485886Z",
+  "heatmaps_description": "mean over seeds 0-4",
+  "lr_kwargs": {
+    "penalty": "l2",
+    "C": "1.0",
+    "solver": "lbfgs",
+    "max_iter": "1000",
+    "tol": "0.0001",
+    "multi_class": "auto"
+  },
+  "scaler": "StandardScaler",
+  "lag_strategy": "(a) drop train years where lag-3 unavailable (first 3 of 44 train years dropped)",
+  "urban_values": "binary 0/1 as stored (uint8)",
+  "val_years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+  ],
+  "note": "All labels and static priors are synthetic. Metrics on synthetic data only."
+}

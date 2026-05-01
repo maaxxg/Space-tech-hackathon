@@ -1,0 +1,59 @@
+{
+  "variant": "B",
+  "triggered_because": "Variant A mean IoU (0.939215) > threshold (0.4731)",
+  "feature_list": [
+    "lag1_urban",
+    "lag2_urban",
+    "lag3_urban",
+    "lag1_3x3mean",
+    "lag2_3x3mean",
+    "lag3_3x3mean",
+    "prior_0",
+    "prior_1",
+    "prior_2",
+    "prior_3",
+    "prior_4",
+    "prior_0_3x3mean",
+    "prior_1_3x3mean",
+    "prior_2_3x3mean",
+    "prior_3_3x3mean",
+    "prior_4_3x3mean"
+  ],
+  "n_features": 16,
+  "feature_count_note": "Task Brief intro says '17 total' but detailed spec lists 8 original + 3 lag_3x3 + 5 prior_3x3 = 16 features. Implemented 16 per detailed spec.",
+  "sklearn_version": "1.7.1",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "dataset_hashes": {
+    "paris_urban_stack.npy": "6202be18a434af8e47cfa170e2aade7d919a28e92bcdeb15ce83a22cfbf6a232",
+    "static_priors.npy": "dec1c43f3ec5f2069ae8f42f75147ccc7ec215eccbe1a5741b66382828484b07"
+  },
+  "run_date": "2026-05-01T12:52:57.263633Z",
+  "heatmaps_description": "mean over seeds 0-4",
+  "neighborhood_op": "3x3 uniform mean (scipy.ndimage.uniform_filter, mode=nearest)",
+  "lr_kwargs": {
+    "penalty": "l2",
+    "C": "1.0",
+    "solver": "lbfgs",
+    "max_iter": "1000",
+    "tol": "0.0001",
+    "multi_class": "auto"
+  },
+  "val_years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+  ],
+  "note": "All labels and static priors are synthetic. Metrics on synthetic data only."
+}

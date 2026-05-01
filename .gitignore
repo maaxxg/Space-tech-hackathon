@@ -1,2 +1,7 @@
 /notebooks/outputs
 /notebooks/data
+
+# Run artifacts — large binaries
+runs/**/*.npy
+runs/**/*.pt
+runs/**/*.joblib
