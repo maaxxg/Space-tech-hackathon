@@ -38,18 +38,22 @@ These are not bugs to chase casually — they're the structural problems the pha
 
 ## Working backlog
 
-The active plan lives in `misc/coding-team/`. Phases run in order — earlier phases gate later ones:
+The detailed phase roadmap — goals, decision rules, dependencies, parallelization, status — lives in `plan.md` at the project root. **Read it before planning anything.**
 
-- **Phase 0** — Baselines and diagnostics (logistic regression baseline; multi-seed runs of current model)
-- **Phase 1** — Real data: GHSL masks + real static priors from OSM/DEM **(load-bearing — gates everything downstream)**
-- **Phase 2** — Structural fixes: unidirectional LSTM, drop spatial aug, σ→0.2, monotonicity + area losses
-- **Phase 3** — Multi-city pretraining: 30–50 European cities
-- **Phase 4** — Forecast restructuring: decouple feature forecasting from spatial generation
-- **Phase 5** — Uncertainty: MC Dropout + ensembles
-- **Phase 6** — Frontend redesign: show the uncertainty fan widening over the forecast horizon
-- **Phase 7** — Optional: CA / U-Net architecture experiments
+Brief summary (full detail in `plan.md`):
 
-Until Phase 1 lands, every other improvement is polishing a circular pipeline. Don't get out of order without architect signoff.
+- **Phase 0** — Baselines and diagnostics
+- **Phase 1** — Real data: GHSL + OSM/DEM **(load-bearing — gates everything downstream)**
+- **Phase 2** — Structural fixes
+- **Phase 3** — Multi-city pretraining
+- **Phase 4** — Forecast restructuring
+- **Phase 5** — Uncertainty
+- **Phase 6** — Frontend redesign
+- **Phase 7** — Optional architecture experiments
+
+Per-task Task Briefs (written by @architect) live under `misc/coding-team/<topic>/NNN-task-title.md`.
+
+Until Phase 1 lands, every other improvement is polishing a circular pipeline. Don't get out of phase order without architect signoff.
 
 ## Conventions
 

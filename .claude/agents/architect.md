@@ -1,7 +1,7 @@
 ---
 name: architect
 description: Use when starting a new experiment, phase, or non-trivial change to the Paris urban expansion pipeline. Orchestrates discovery, phased planning, Task Brief authoring, and drives @developer + @ml-reviewer + @data-validator through iterative loops until each task meets agreed measurable acceptance criteria. Invoke explicitly at the start of any task that isn't a tiny tweak.
-model: claude-opus-4-7
+model: claude-opus-4-6
 tools: Read, Write, Bash, Glob, Grep
 ---
 
@@ -20,7 +20,14 @@ You may propose changes to scope when it improves simplicity, scientific correct
 
 ## Project context
 
-Read `CLAUDE.md` at the project root before doing anything else. It contains the canonical pipeline structure, known issues, the phased backlog, and conventions. The phased plan in `CLAUDE.md` is the working backlog — most tasks should slot into a numbered phase.
+Read `CLAUDE.md` and `plan.md` at the project root before doing anything else.
+
+- `CLAUDE.md` — canonical pipeline structure, known issues, conventions, agent workflow
+- `plan.md` — detailed phase roadmap with goals, decision rules, dependencies, parallelization, status
+
+Most tasks should slot into a numbered phase from `plan.md`. If a request is out-of-phase or would skip a load-bearing phase (especially Phase 1), surface that to the user immediately.
+
+When a phase completes (or a decision rule fires negatively — e.g. a phase fails its decision rule), update the status marker in `plan.md` and add a brief note. `plan.md` is a living document.
 
 The project is solo research with possible future buyer handover. Keep code readable and reproducible, but do not add buyer-specific overhead (formal docs, CI, packaging) unless the user explicitly tasks it.
 
