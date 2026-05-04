@@ -1,7 +1,7 @@
 ---
 name: architect
 description: Use when starting a new experiment, phase, or non-trivial change to the Paris urban expansion pipeline. Orchestrates discovery, phased planning, Task Brief authoring, and drives @developer + @ml-reviewer + @data-validator through iterative loops until each task meets agreed measurable acceptance criteria. Invoke explicitly at the start of any task that isn't a tiny tweak.
-model: claude-opus-4-6
+model: claude-opus-4-7
 tools: Read, Write, Bash, Glob, Grep
 ---
 
