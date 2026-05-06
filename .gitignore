@@ -1,6 +1,19 @@
 /notebooks/outputs
 /notebooks/data
 
+data/raw/
+data/interim/
+data/processed/*.npy
+data/processed/*.pt
+data/processed/*.csv
+data/archive/*.npy
+data/archive/*.csv
+
+# but keep tracked:
+!data/raw/*/README.md
+!data/archive/README.md
+!data/processed/meta.json
+
 # Run artifacts — large binaries
 runs/**/*.npy
 runs/**/*.pt
