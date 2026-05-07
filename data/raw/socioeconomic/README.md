@@ -15,27 +15,39 @@ All four series are derived from real data from INSEE (Institut national de la s
 
 **Source URLs and download dates need to be documented per file** — this README should be updated during Phase 1 with the exact provenance of each CSV. If the original download script or URLs have been lost, that's a finding worth surfacing to the @data-validator agent.
 
-## Known issue: home_sales freeze (2007 onward)
+## Known issue: home_sales freeze (2007 onward) — DIAGNOSED
 
-The `home_sales` series shows constant values from 2007 onwards in the downstream `socioeconomic.csv` produced by `preprocessing.ipynb`. Specifically:
+**See full diagnosis in `home_sales_diagnosis.md`.** Summary below.
 
-- `home_sales_mean = 821.333...` (constant from 2007 to at least 2022)
-- `home_sales_yoy_pct = -50.82...` (constant)
-- `annual_sales_total = 4928` (constant)
+### What was checked
 
-There is also an apparent unit/methodology change around 2001 (`annual_sales_total` jumps from ~580 to ~9491).
+`data/raw/socioeconomic/home_sales.csv` was inspected row-by-row for years 2000 onward. `notebooks/preprocessing.ipynb` was traced end-to-end: monthly-to-annual aggregation, momentum computation, left-join to full 1970-2022 year range, and the `ffill()` / `bfill()` fill step. The processed output `data/processed/socioeconomic.csv` was confirmed to show the freeze.
 
-**Status: under investigation.** Two possibilities:
+### Where the freeze is
 
-1. **The freeze is in the raw `home_sales.csv` itself.** Most likely cause: the original publishing source stopped, methodology changed, or data was forward-filled at ingest time. The 2001 jump suggests methodology changes are not unprecedented for this series.
-2. **The freeze is introduced by `preprocessing.ipynb`.** Less likely but possible — some forward-fill or rolling-window behaviour in the feature engineering could produce constant outputs from a partially-missing input.
+**The raw CSV ends at June 2007** (row 111 of `home_sales.csv`). No data exists in the raw file for July 2007 or any year from 2008-2022. Year 2007 is a partial year (6 months only). When `preprocessing.ipynb` left-joins the aggregated sales to `ALL_YEARS = range(1970, 2023)`, years 2008-2022 are NaN. The `df.ffill()` call in Step 6 propagates the partial-2007 row forward 15 years, producing the freeze.
 
-**Action:** Phase 1 includes a small investigation task. Open this file, find when values actually flatline, and update this README with the outcome:
+Exact frozen values (from the partial 2007 row, forward-filled to 2008-2022):
+- `home_sales_mean = 821.333...` (mean of Jan-Jun 2007)
+- `annual_sales_total = 4928` (sum of only 6 months, not a full-year figure)
+- `home_sales_volatility = 4.082...`
+- `home_sales_yoy_pct = -50.823...` (artifact: half-year 2007 vs full-year 2006)
+- `home_sales_momentum = -6.5` (forward-filled from 2006; 2007's momentum is NaN because H2 is absent)
 
-- If freeze is in raw → document explicitly, decide whether to (a) drop home_sales features post-2007 from `socioeconomic.csv`, (b) accept the freeze as a known limitation documented in `data/processed/meta.json`, or (c) source a successor publication if one exists.
-- If freeze is introduced by `preprocessing.ipynb` → fix the bug.
+The freeze starts in year **2008** in the processed output. Year **2007 itself is also unreliable** (partial year, half-year totals).
 
-Until this is resolved, downstream models trained on `socioeconomic.csv` are seeing 16+ years of constant home-sales features. That's not catastrophic — the deep model has 20+ other features and will mostly route around this one — but it should be cleaned up rather than papered over.
+### Decision
+
+**Accept as known limitation. Mask home-sales-derived features for 2007 (partial year) and 2008 onward in model training.**
+
+The raw data gap is real — the raw CSV simply ends at June 2007. No successor source is available in this extract. There is nothing to fix in preprocessing for this period. Do not extrapolate or silently forward-fill. The mask must propagate to the feature matrix.
+
+Columns to mask (years >= 2007): `home_sales_mean`, `annual_sales_total`, `home_sales_volatility`, `home_sales_yoy_pct`, `home_sales_momentum`, and all engineered features derived from them. Full list in `home_sales_diagnosis.md`.
+
+### Implications for downstream tasks
+
+- **Task 009 (extend to 2026):** Do not forecast or extrapolate home_sales for 2023-2026. Leave as NaN. All other columns (GDP, population, unemployment) can be extended normally.
+- **Task 010 (feature matrix):** Add a `home_sales_data_valid` binary mask column to `feature_matrix.npy` (1 for years 1970-2006, 0 for 2007 onward). When training, zero-out or drop the 13 home-sales-derived feature columns for years where the mask is 0. The 1970-2006 window (37 years) has valid data and trains normally. Full column list and rationale in `home_sales_diagnosis.md`.
 
 ## Pipeline integration
 
