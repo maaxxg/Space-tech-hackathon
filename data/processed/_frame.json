@@ -1,0 +1,29 @@
+{
+  "crs": "EPSG:2154",
+  "bounds_meters": [
+    639700.0,
+    6849200.0,
+    665300.0,
+    6874800.0
+  ],
+  "bounds_lonlat": [
+    2.1799986664946824,
+    48.74010142746899,
+    2.5260242526234595,
+    48.972206699695
+  ],
+  "shape": [
+    256,
+    256
+  ],
+  "cell_size_m": [
+    100.0,
+    100.0
+  ],
+  "centre_lonlat": [
+    2.3522,
+    48.8566
+  ],
+  "frame_compute_fallback_invoked": false,
+  "frame_compute_fallback_reason": null
+}
