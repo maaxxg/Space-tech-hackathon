@@ -55,13 +55,19 @@
 
 | Model | Cat-A IoU (mean ± std) | Cat-A F1 (mean ± std) | ECE | Brier |
 |-------|------------------------|----------------------|-----|-------|
-| Deep model (5 seeds) | 0.752 ± 0.000 | 0.859 ± 0.000 | 0.122 | 0.176 |
-| LR Variant A (5 seeds) | 1.000 ± 0.000 | 1.000 ± 0.000 | — | — |
-| Persistence | 1.000 | — | — | — |
+| Deep model (5 seeds) †† | 0.752 ± 0.000 ‡‡ | 0.859 ± 0.000 | 0.122 | 0.176 |
+| LR Variant A (5 seeds) | 1.000 ± 0.000 *** | 1.000 ± 0.000 | — | — |
+| Persistence | 1.000 *** | — | — | — |
 | GHS-WUP-BUILT @ 1km native | 0.945 | — | — | — |
 | GHS-WUP-BUILT @ 100m upsampled* | — | — | — | — |
 
 *100m view is asymmetric (CRISP 1km bilinearly upsampled); see crisp/metrics.json.
+
+†† Task 010 ran 5 seeds (seeds 0–4). This is not single-seed execution. See Section 6 for seed-diversity detail.
+
+‡‡ Actual across-seed Cat-A IoU std = 0.000413; rounds to 0.000 at 3 d.p. The near-zero std reflects the model converging to the same high-recall solution (recall ≈ 1.0 for all val years) across all seeds, not measurement noise. See Section 6.
+
+*** LR Variant A and Persistence achieve Cat-A IoU = 1.000 due to an inherent property of the GHSL interpolation scheme — not forecasting skill. Read the caveat block immediately below before citing these numbers.
 
 **A-only / B-only / C-only secondary table:**
 
@@ -74,7 +80,21 @@
 †Category B is a single-point estimate on a mask of uncertain spatial fidelity (SAR-2026, IoU 0.32 vs GHSL-2025; see Dataset limitations / Known caveats).
 ‡Interpolated val labels are constructed intermediates, mildly optimistic; not used in decision rule.
 
-**Why LR Variant A and Persistence score Cat-A IoU = 1.000:** GHSL binary labels for non-native years are produced by linearly interpolating between native epoch endpoints and re-thresholding at 0.5. For the transition from the 2010 native epoch to the 2015 native epoch, the interpolation weight reaches ≥ 0.5 toward 2015 from year 2013 onward, which means `mask[t] = mask[t-1]` exactly for those years. Both LR Variant A (which uses `mask[t-1]` as its lag-1 feature) and Persistence (which predicts `mask[t] = mask[t-1]`) exploit this exact identity. The 2015 Cat-A year benefits from this: lag-1 of 2015 is 2014, and since 2014's interpolation weight toward 2015 is ≥ 0.5, mask[2014] = mask[2015] exactly. The same logic applies to 2020 and 2025. **This is not a data leakage bug** — the model does not see val-period labels at training time. It is an inherent property of the linear-then-threshold interpolation scheme that LR and Persistence can exploit perfectly. The deep model, lacking direct access to the prior-year binary mask as a spatial input, cannot exploit this identity and achieves IoU ≈ 0.75.
+> ### IMPORTANT CAVEAT: LR = 1.000 does not mean LR is a good forecaster
+>
+> **LR Variant A and Persistence achieve Cat-A IoU = 1.000 due to a structural property of the GHSL labels, not due to forecasting skill. This number must not be cited in isolation.**
+>
+> GHSL binary labels for non-native years are produced by linearly interpolating between native epoch endpoints (1975, 1980, …, 2020, 2025) and re-thresholding at 0.5. Because urban area grows monotonically on the scale of 5-year epochs, the interpolation weight toward the next native epoch reaches ≥ 0.5 approximately 2–3 years before that epoch — which means `mask[t] = mask[t+1]` exactly for those intermediate years. Category A val years (2015, 2020, 2025) are native GHSL epochs. Their lag-1 year always sits in this ≥ 0.5 interpolation zone, so `mask[t-1] = mask[t]` exactly.
+>
+> - **LR Variant A** exploits this because its lag-1 feature is `mask[t-1]` per pixel. The linear model learns: output = lag-1. Perfect by construction.
+> - **Persistence** exploits this because it predicts `mask[t] = mask[t-1]` by definition.
+> - **The deep model** lacks lag-of-mask as a spatial input channel. It achieves IoU ≈ 0.75 not because it is bad at forecasting, but because it is missing the one input that trivially solves the Category A task on this label schema.
+>
+> **This is not a data leakage bug** — the model does not see val-period labels at training time. It is an inherent property of the linear-then-threshold interpolation scheme.
+>
+> **What the gap of 0.248 IoU actually means:** most of it is lag-of-mask asymmetry (deep model missing its top-priority input, Known Issue #4). Phase 2 adds lag-of-mask to the deep model and re-measures. If the gap closes to ≤ 0.048, the architecture is working. If a large gap remains after Phase 2, it is architectural.
+>
+> **When citing Phase 1 numbers:** always pair "LR = 1.000" with this caveat. The headline metric to watch is deep-model Cat-A IoU improvement from 0.752 after Phase 2 lands lag-of-mask inputs.
 
 ---
 
@@ -99,10 +119,17 @@
 
 ## 6. Collapse-Detection Re-check
 
+Task 010 ran **5 seeds** (seeds 0–4), the same count as Phase 0. This is not single-seed execution.
+
 Across-seed pixel standard deviation (val predictions, deep model, all 5 seeds):
 
-- **Mean across-seed std:** 0.020
-- **Verdict:** Non-trivial seed diversity.
+- **Mean across-seed std (pixel-level):** 0.020 — Non-trivial seed diversity; no all-zero or all-one collapse.
+- **Across-seed Cat-A IoU std:** 0.000413 — rounds to 0.000 in the headline table. This is not zero.
+
+The near-zero IoU std (0.000413 vs Phase 0's 0.014) reflects two factors:
+
+1. **Real GHSL labels are smoother than synthetic ellipses.** Less label noise means less seed-sensitive fitting.
+2. **The model converges to the same high-recall solution across seeds.** For all val years, recall ≈ 1.0 and precision = IoU ≈ 0.75 (visible in per-seed metrics.json). The model is predicting nearly all pixels as urban. This is not constant-output collapse (pixel std = 0.020 rules that out), but it is a near-trivial solution basin where seeds agree. Phase 2 lag-of-mask + structural fixes are expected to break this degeneracy — when the model has access to the prior-year mask, it learns to predict new urbanisation rather than recapitulate the full mask.
 
 See `runs/phase-1-realdata/plots/across_seed_std.png` for heatmap.
 

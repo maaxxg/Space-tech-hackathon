@@ -160,7 +160,7 @@ Re-run Phase 0 protocol on real data:
 
 **Parallelisable with:** Phase 2 structural fixes that touch model code only (not data inputs) can land in parallel — architect confirms before splitting.
 
-**Phase 1 outcome (2026-05-11):** Decision rule fired — WIDE-MARGIN. Deep model Cat-A IoU 0.752 ± 0.000 vs LR-A 1.000 ± 0.000 on native GHSL val epochs (2015, 2020, 2025). LR wins by 0.248, which exceeds 1 std (≈ 0). Root cause: (a) LR-A has per-pixel lag-of-mask inputs (lag-1/2/3 urban); deep model does not. (b) Binary interpolation at the 0.5 re-threshold boundary makes lag-1 = native-epoch mask exactly, so LR/persistence trivially achieve IoU=1.000 on Category A. Deep model collapses to high-recall / lower-precision prediction (recall ≈ 1.0, IoU ≈ 0.75). Collapse not detected (across-seed pixel std = 0.020). CRISP at 1km native: Cat-A IoU 0.945. See `runs/phase-1-realdata/results.md` for full breakdown. **Next gate: Phase 2.5 (architecture comparison U-Net/CA vs polar+LSTM), not Phase 3.**
+**Phase 1 outcome (2026-05-11):** Decision rule fired — WIDE-MARGIN. Deep model Cat-A IoU 0.752 ± 0.000 (actual std = 0.000413, 5 seeds) vs LR-A 1.000 ± 0.000 on native GHSL val epochs (2015, 2020, 2025). LR wins by 0.248. Root cause: (a) LR-A has per-pixel lag-of-mask inputs (lag-1/2/3 urban); deep model does not. (b) Binary interpolation at the 0.5 re-threshold boundary makes lag-1 = native-epoch mask exactly, so LR/persistence trivially achieve IoU=1.000 on Category A — not forecasting skill, see results.md caveat block. Deep model converges to high-recall / lower-precision prediction (recall ≈ 1.0, IoU ≈ 0.75 across all 5 seeds). Not constant-output collapse (pixel std = 0.020). CRISP at 1km native: Cat-A IoU 0.945. See `runs/phase-1-realdata/results.md` for full breakdown. **Next gate: Phase 2 (lag-of-mask inputs + structural fixes). Phase 2.5 is gated on Phase 2 outcome — run only if the deep model still loses by a wide margin after lag-of-mask is added.**
 
 ---
 
@@ -178,11 +178,17 @@ Re-run Phase 0 protocol on real data:
 - **Add area constraint loss.** MSE between predicted total urban area and observed, weight ~0.5. Rules out a large class of pathological solutions including the constant-output collapse.
 - **Checkpoint selection by val_IoU, not val_loss** (Phase 0 carry-forward note). Small change, may shift downstream comparisons.
 
-**Decision rule:** Each change is multi-seed compared. Keep changes that improve or are neutral on val IoU. Drop ones that hurt. Lag-of-mask is special: if it doesn't substantially close the deep-vs-LR gap, that's a strong signal that the architecture itself is the problem, and Phase 2.5 should run immediately.
+**Decision rule (quantitative):**
+
+- **Per-fix rule:** Each fix is multi-seed compared against the post-Phase-1 deep model baseline (Cat-A IoU 0.752). Keep changes that improve or are neutral. Drop ones that hurt.
+- **Phase 2 completion gate:** After all fixes land, run a full 5-seed re-baseline on the same Cat-A native epochs (2015, 2020, 2025). Target: deep model closes ≥ 0.20 absolute IoU of the LR gap, i.e., Cat-A IoU ≥ 0.952.
+  - **If deep model Cat-A IoU ≥ 0.952:** gap is mostly lag-of-mask asymmetry; skip Phase 2.5 and proceed to Phase 3.
+  - **If deep model Cat-A IoU still < 0.952:** the remaining gap is architectural (not just an input-feature asymmetry); Phase 2.5 (architecture comparison) becomes the next gate before Phase 3.
+- **Lag-of-mask is the load-bearing fix.** If adding lag-of-mask does not move Cat-A IoU by at least 0.10, stop and run Phase 2.5 immediately — that result alone indicates the architecture cannot exploit the lag signal even when given it.
 
 **Effort:** 3–4 days.
 
-**Dependencies:** Phase 1 strongly preferred (real data makes "did this help" answerable; landing fixes on synthetic data risks chasing artifacts of the data-generating process). Architect can elect to land lag-of-mask before Phase 1 if it can be validated against Phase 0 numbers, but the other fixes wait.
+**Dependencies:** Phase 1 complete (real GHSL data required — decision rule gated on Cat-A real-data IoU). Lag-of-mask must land before the Phase 2 re-baseline; other fixes should land first too so the re-baseline is a clean full-Phase-2 number, not an incremental one.
 
 **Parallelisable with:** Phase 1 (model-code fixes) — architect confirms.
 
@@ -208,7 +214,7 @@ Re-run Phase 0 protocol on real data:
 
 **Effort:** ~1 week.
 
-**Dependencies:** Phases 1 and 2 stable.
+**Dependencies:** Phase 1 complete. Phase 2 complete AND post-Phase-2 deep model Cat-A IoU still < 0.952 (wide margin remains after lag-of-mask + structural fixes). If Phase 2 closes the gap to ≥ 0.952, Phase 2.5 is skipped — proceed directly to Phase 3.
 
 **Parallelisable with:** nothing critical.
 
