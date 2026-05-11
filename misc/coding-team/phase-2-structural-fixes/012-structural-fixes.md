@@ -166,18 +166,53 @@ Record `area_weight: 0.5` in run_config.json.
 
 ---
 
+## Training Diagnostics (required)
+
+The Phase 1 deep model converged to a high-recall trivial solution (recall ≈ 1.0, IoU ≈ 0.75 across all 5 seeds). Phase 2's area-constraint and monotonicity losses are intended to break this attractor. We need to verify they actually fire and that the model leaves the trivial basin — IoU alone is not sufficient evidence.
+
+**Required: per-epoch diagnostic CSV** written to `runs/phase-2-fixes/seeds/{seed}/training_diagnostics.csv` with columns:
+
+| epoch | train_loss | focal_loss | mono_loss | area_loss | val_loss | val_iou | val_recall | val_precision | pred_area_mean | label_area_mean |
+|-------|-----------|-----------|-----------|-----------|---------|---------|-----------|--------------|---------------|----------------|
+
+- `focal_loss`, `mono_loss`, `area_loss`: individual loss component values (before weighting) at each epoch, so the reviewer can see whether the area loss is contributing meaningfully (if it's near zero every epoch, the model never leaves the trivial basin)
+- `pred_area_mean`, `label_area_mean`: mean predicted total urban cell count vs ground-truth, averaged over the training batch at each epoch. If `pred_area_mean ≈ label_area_mean` from epoch 1, the area loss is not driving any change. If it starts high (model over-predicts) and converges, the loss is working.
+- `val_recall`, `val_precision`: separate recall and precision on the val set at each epoch (not just IoU), so we can see when/if recall drops from ≈ 1.0.
+
+**Required: per-val-year IoU diagnostic** at final checkpoint, written to `runs/phase-2-fixes/seeds/{seed}/val_year_diagnostics.json`:
+
+```json
+{
+  "per_val_year": {
+    "2015": {"iou": ..., "recall": ..., "precision": ..., "pred_area": ..., "label_area": ...},
+    "2016": {...},
+    ...
+    "2026": {...}
+  },
+  "2026_note": "SAR-canonical year — LR has no interpolation crutch here; this is the cleanest LR vs deep comparison"
+}
+```
+
+The 2026 result is singled out because the LR=1.000 on Cat-A is a measurement artefact (interpolation identity). On 2026 SAR-canonical data, LR has no such crutch (LR 2026 IoU was 0.316 in Phase 1). The 2026 comparison is the cleanest signal of actual model quality.
+
+---
+
 ## Verification: 5-seed comparison
 
 Run 5 seeds (0–4) on the fully-updated script (Task 011 + all Task 012 fixes). Compare to Task 011 3-seed result:
 
-| Metric | Task 011 (lag only) | Task 012 (all fixes) |
-|--------|--------------------|--------------------|
-| Cat-A IoU mean ± std | (from T011 run) | (report here) |
-| Cat-B IoU mean | (from T011 run) | (report here) |
-| ECE | (from T011 run) | (report here) |
-| Brier | (from T011 run) | (report here) |
-| Recall (mean val) | (from T011 run) | (report here) |
-| Early-stop epoch (mean) | (from T011 run) | (report here) |
+| Metric | Phase 1 (no lag, no fixes) | Task 011 (lag only) | Task 012 (all fixes) |
+|--------|--------------------------|--------------------|---------------------|
+| Cat-A IoU mean ± std | 0.752 ± 0.000 | (from T011 run) | (report here) |
+| Cat-B IoU mean (2026) | 0.309 | (from T011 run) | (report here) |
+| ECE | 0.122 | (from T011 run) | (report here) |
+| Brier | 0.176 | (from T011 run) | (report here) |
+| Recall mean (all val years) | ≈ 1.000 | (from T011 run) | (report here) |
+| Precision mean (all val years) | ≈ 0.752 | (from T011 run) | (report here) |
+| Early-stop epoch (mean) | ~reported | (from T011 run) | (report here) |
+| area_loss magnitude at convergence | N/A | N/A | (report here) |
+
+**If Cat-A IoU drops vs Task 011 baseline:** this is not automatically a regression. If recall simultaneously drops from ≈ 1.0 and precision rises, the model is leaving the trivial basin. A lower IoU with lower recall + higher precision is an improved model. Surface this explicitly in the comparison — do not report it as "Task 012 hurt performance" without the recall/precision context.
 
 Write results to `runs/phase-2-fixes/task012_comparison.json`. Do not overwrite the Phase 1 results directory.
 
@@ -196,6 +231,10 @@ Write results to `runs/phase-2-fixes/task012_comparison.json`. Do not overwrite 
 9. **ECE ≤ Phase 1 ECE (0.122).** Calibration should not regress.
 10. **`notebooks/03_model.ipynb` updated** to reflect all architecture changes. Restart-and-run-all works.
 11. **`task012_comparison.json`** written to `runs/phase-2-fixes/` with all 5 seed results and the comparison table.
+12. **Per-epoch diagnostic CSV** written for each seed at `runs/phase-2-fixes/seeds/{seed}/training_diagnostics.csv` with focal_loss, mono_loss, area_loss, val_recall, val_precision, pred_area_mean, label_area_mean per epoch.
+13. **Per-val-year diagnostic JSON** written for each seed at `runs/phase-2-fixes/seeds/{seed}/val_year_diagnostics.json` including pred_area and label_area per year.
+14. **`area_loss` was non-trivial** — at least some training epochs must show `area_loss > 0.001`. If area_loss ≈ 0 throughout training, flag: the trivial basin may not have been exited.
+15. **Recall ≠ 1.0** for at least one val year subset at the final checkpoint. If recall is still ≈ 1.0 everywhere, flag as a blocker for Task 013.
 
 ---
 
