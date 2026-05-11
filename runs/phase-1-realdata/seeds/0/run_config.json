@@ -114,8 +114,8 @@
     51
   ],
   "window": 8,
-  "val_inference_temporal_boundary": "features[start:t] (excludes features[t] to ensure max_input_year <= 2014)",
-  "home_sales_masking": "Option B \u2014 feature masking; forward-filled entries replaced with pre-2007 column mean at feature-load time; masked column count: 48",
+  "val_inference_temporal_boundary": "autoregressive: features[start:t] (excludes features[t]); max_input_year < prediction_year for all val samples. For val year 2015, max_input_year=2014 (train-only window). For subsequent val years the window advances; standard autoregressive evaluation protocol. Runtime assert confirmed no future leakage.",
+  "home_sales_masking": "Option B -- feature masking; forward-filled entries replaced with pre-2007 column mean at feature-load time. 16 home_sales-derived columns masked from year>=2007; 48 total columns masked (includes other forward-filled entries at edge years).",
   "home_sales_substitution": "premask_mean (pre-2007 column mean)",
   "device": "cpu",
   "determinism_mode": "strict",
@@ -147,10 +147,10 @@
   "wall_end": 1778500359.3052576,
   "wall_seconds": 1234.806453704834,
   "input_hashes": {
-    "paris_urban_stack.npy": "41c7cbfe0737439c765654fd45991be935ed1d2e8ebba39b2d40e42f1c398bf1",
-    "static_priors.npy": "bac1247ae76df448e2b6c9890ded01211ffe64d902d25ad1b5c9bb7e189bc289",
-    "feature_matrix.npy": "60a66c8052ac78db1c2d23d682e1885ed3aeace04ca074ce71b3e85901fb819f",
-    "feature_matrix_forward_filled_mask.npy": "c9075b1d11e1159e3bddbd47ec9f3023ab0d4aeaf1ab242370e9ae0789114992",
-    "crisp_built.npy": "535f6d31a8ee523e39d615731a8314bb2f2d35dd26406305a31a129629839031"
+    "paris_urban_stack.npy": "sha256:41c7cbfe0737439c765654fd45991be935ed1d2e8ebba39b2d40e42f1c398bf1",
+    "static_priors.npy": "sha256:bac1247ae76df448e2b6c9890ded01211ffe64d902d25ad1b5c9bb7e189bc289",
+    "feature_matrix.npy": "sha256:60a66c8052ac78db1c2d23d682e1885ed3aeace04ca074ce71b3e85901fb819f",
+    "feature_matrix_forward_filled_mask.npy": "sha256:c9075b1d11e1159e3bddbd47ec9f3023ab0d4aeaf1ab242370e9ae0789114992",
+    "crisp_built.npy": "sha256:535f6d31a8ee523e39d615731a8314bb2f2d35dd26406305a31a129629839031"
   }
 }
