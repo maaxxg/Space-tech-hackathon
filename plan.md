@@ -69,7 +69,7 @@ This reframes Phase 1 (CRISP ingestion is now **required**, not optional), Phase
 
 ---
 
-## Phase 1 — Real data  `[ ]`
+## Phase 1 — Real data  `[x]` — COMPLETE 2026-05-11
 
 **Goal:** Replace synthetic 1970–2013 urban masks with GHSL. Replace synthetic static priors with real OSM/DEM/water layers. Cross-check against the existing real SAR-derived 2014–2026 masks. Ingest GHS-WUP-R2025A as canonical comparator. Restructure `data/` directory and document data provenance.
 
@@ -159,6 +159,8 @@ Re-run Phase 0 protocol on real data:
 **Dependencies:** Phase 0 (need a baseline to compare against — done).
 
 **Parallelisable with:** Phase 2 structural fixes that touch model code only (not data inputs) can land in parallel — architect confirms before splitting.
+
+**Phase 1 outcome (2026-05-11):** Decision rule fired — WIDE-MARGIN. Deep model Cat-A IoU 0.752 ± 0.000 vs LR-A 1.000 ± 0.000 on native GHSL val epochs (2015, 2020, 2025). LR wins by 0.248, which exceeds 1 std (≈ 0). Root cause: (a) LR-A has per-pixel lag-of-mask inputs (lag-1/2/3 urban); deep model does not. (b) Binary interpolation at the 0.5 re-threshold boundary makes lag-1 = native-epoch mask exactly, so LR/persistence trivially achieve IoU=1.000 on Category A. Deep model collapses to high-recall / lower-precision prediction (recall ≈ 1.0, IoU ≈ 0.75). Collapse not detected (across-seed pixel std = 0.020). CRISP at 1km native: Cat-A IoU 0.945. See `runs/phase-1-realdata/results.md` for full breakdown. **Next gate: Phase 2.5 (architecture comparison U-Net/CA vs polar+LSTM), not Phase 3.**
 
 ---
 
