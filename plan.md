@@ -47,6 +47,8 @@ This reframes Phase 1 (CRISP ingestion is now **required**, not optional), Phase
 - **Stop when the answer is honest.** A clear "we cannot reliably forecast 50 years from this data" is more valuable than a confident-looking single trajectory.
 - **Architecture must earn its seat.** The polar+LSTM is a strong prior with no evidence yet of pulling its weight. Phase 2.5 (formerly Phase 7) tests this earlier.
 - **Trivial-solution detection is standing infrastructure, not a one-time check.** Every re-baseline from Phase 2 onward must report, alongside IoU: (a) whether area_loss (or equivalent constraint) engaged during training (non-trivial magnitude at convergence), (b) val_recall and val_precision separately, (c) predicted vs observed total urban area at the final checkpoint. A model with recall ≈ 1.0 and precision ≈ IoU has not been evaluated — it has found the "predict everything urban" attractor and exploited class balance. This diagnostic requirement carries forward to Phase 2.5 architecture comparison, Phase 3 multi-city re-baseline, and Phase 5 uncertainty re-baseline. Task briefs that omit it should be flagged by reviewers as incomplete.
+- **CASE 1 override pattern (standing operating procedure).** A Cat-A IoU ≥ 0.952 trigger is a necessary but not sufficient condition for architectural success. If Cat-A IoU ≥ 0.952 fires while the 2026 SAR-canonical IoU is within noise of LR/Persistence (≤ LR + 0.05), the trigger is a measurement artefact of the GHSL interpolation scheme — the model has learned persistence-copy, not spatial patterns. In this case: override the CASE 1 routing, document the override explicitly, and treat it as equivalent to CASE 3 (Phase 2.5 warranted). This pattern was first encountered at Task 011 (Cat-A = 1.000, 2026 = 0.316 matching LR exactly). Any future re-baseline that hits this pattern should follow the same override without requiring a new architect decision.
+- **Brier score is not an honest calibration metric under persistence-copy.** When a model learns to copy lag-1 masks, predicted probabilities approach 0 or 1 everywhere, which mechanically lowers Brier even without genuine calibration improvement. Do not cite Brier improvement as evidence of calibration progress if recall ≈ 1.0 or if the 2026 CASE 1 override pattern applies. The honest calibration baseline is the ECE and Brier of the post-Phase-2.5 winning architecture on 2026 specifically (where persistence-copy cannot inflate the scores). Phase 5 must not use Task 011 Brier (0.065) as its calibration starting point.
 
 ## Status legend
 
@@ -165,7 +167,7 @@ Re-run Phase 0 protocol on real data:
 
 ---
 
-## Phase 2 — Structural fixes  `[ ]`
+## Phase 2 — Structural fixes  `[~]` — Task 011 done; Tasks 012–013 deferred pending Phase 2.5 outcome
 
 **Goal:** Land six fixes — five small unambiguous structural changes plus one Phase 0 carry-forward (lag-of-mask inputs).
 
@@ -189,7 +191,9 @@ Re-run Phase 0 protocol on real data:
 
 **Effort:** 3–4 days.
 
-**Dependencies:** Phase 1 complete (real GHSL data required — decision rule gated on Cat-A real-data IoU). Lag-of-mask must land before the Phase 2 re-baseline; other fixes should land first too so the re-baseline is a clean full-Phase-2 number, not an incremental one.
+**Task 011 outcome (2026-05-12):** Lag-of-mask added. Cat-A IoU jumped to 1.000 (CASE 1 trigger) but 2026 IoU = 0.316 — identical to LR/Persistence. CASE 1 override applied (see Decision principles). Model learned persistence-copy via lag-1, not spatial patterns. Tasks 012–013 deferred: applying more fixes to an architecture that has already degenerated to persistence-copy has uncertain value until Phase 2.5 identifies whether the problem is architectural or data-limited. Universal Task 012 fixes (no spatial aug, checkpoint by val_IoU, monotonicity + area losses, SMOOTH_SIGMA=0.2) will be applied to all Phase 2.5 architectures as shared baseline.
+
+**Dependencies:** Phase 1 complete.
 
 **Parallelisable with:** Phase 1 (model-code fixes) — architect confirms.
 
@@ -197,25 +201,38 @@ Re-run Phase 0 protocol on real data:
 
 ## Phase 2.5 — Architecture sanity check  `[ ]`
 
-**Promoted from old Phase 7.** Run *after* Phase 1+2 land, *before* Phase 3 multi-city pretraining. The pretraining phase is heavy; we don't want to invest a week in pretraining the wrong architecture.
+**Promoted from old Phase 7; now running before Phase 2 Tasks 012–013** because Task 011 triggered the CASE 1 override. All three architectures tested with identical setup (lag-of-mask + universal Task 012 fixes) so the comparison is purely architectural, not confounded by training procedure.
 
-**Goal:** Test whether the polar-decoder + LSTM architecture is doing real work, or whether simpler/more standard architectures match it on this data.
+**Goal:** Determine whether the polar+LSTM architecture is degenerate on this data (persistence-copy is its best strategy) or whether the persistence-copy is a universal failure mode that better architectures also fall into. If U-Net or CA meaningfully beats polar+LSTM on the 2026 SAR year, the architecture is the problem. If all three stall at 0.31, the data is the problem and Phase 3 scale-up is the right response.
+
+**Primary comparator: 2026 SAR-canonical IoU.** All three architectures can trivially match LR/Persistence on Cat-A interpolated years via lag-1 copy. 2026 is the only val year where the label genuinely differs from lag-1 and where real spatial learning would manifest. Cat-A IoU is reported as secondary context only.
 
 **Tasks:**
 
-- **U-Net + temporal feature conditioning** (FiLM or simple concat). Standard architecture for spatial generation. Acts as a control on whether the polar prior is helping.
-- **Cellular automaton with learnable transition rules** (think learnable SLEUTH, lightweight). Few parameters, physically grounded, naturally time-invariant. Likely competitive on this data scale, especially if Phase 1 reveals the dataset is genuinely small.
-- Compare both to the post-Phase-2 deep model on Paris val IoU + calibration. Multi-seed for any claim.
+- **Task 014 — U-Net + temporal FiLM conditioning.** LSTM encoder (same as polar+LSTM) produces a temporal context vector. U-Net encoder-decoder with skip connections takes lag masks + static priors as spatial input. FiLM layers inject the temporal context at each U-Net scale. Replaces the polar decoder + CNN refinement.
+- **Task 015 — Cellular automaton with learnable transition rules.** Lightweight: 2–3 ConvNet layers operating on the spatial neighbourhood of each pixel (lag masks + static priors + temporal context injection). Physically grounded: each step predicts the *change* to the urban mask, not the full mask. Naturally time-invariant unlike the polar fixed-centre assumption.
+- **Task 016 — Phase 2.5 comparison report.** Polar+LSTM (Task 011 results, re-run with universal fixes) vs U-Net (Task 014) vs CA (Task 015). Primary table: 2026 IoU. Secondary: Cat-A IoU, ECE, Brier, recall, precision, area_loss engagement. Decision rule applied.
+
+**Shared setup for all three architectures:**
+- Lag-of-mask inputs [3, H, W] (from Task 011)
+- No spatial augmentation
+- Checkpoint by val_IoU
+- Monotonicity loss (MONO_WEIGHT=0.1)
+- Area constraint loss (AREA_WEIGHT=0.5)
+- SMOOTH_SIGMA=0.2
+- 3 seeds, same train/val split as Phase 1
+- Required diagnostics: area_loss per epoch, val_recall, val_precision, pred_area vs label_area
 
 **Decision rule:**
 
-- If U-Net or CA matches or beats the polar model → adopt the better architecture as the new baseline, proceed to Phase 3 with it. The polar decoder's fixed-centre assumption may be the source of pretraining transfer problems anyway.
-- If polar model wins clearly → continue with it, but document the comparison as a defensibility artefact for any buyer review.
-- Intermediate: if polar wins on Paris but a simpler model is within ~1 IoU std → prefer the simpler one for Phase 3 (less risk of overfitting to Paris geometry, easier multi-city transfer).
+- **2026 IoU ≥ LR + 0.15 (≥ 0.466) for U-Net or CA:** Strong evidence that architecture can learn genuine spatial patterns. Adopt that architecture for Phase 3. If polar also reaches this, keep it (familiarity advantage); if not, switch.
+- **All three stall at 2026 IoU ≤ LR + 0.05 (≤ 0.366):** Data is the bottleneck, not architecture. The persistence-copy attractor is universal on Paris alone. Proceed to Phase 3 with the simplest passing architecture (prefer CA for multi-city transfer — fewer parameters, no Paris-geometry prior).
+- **Intermediate (one architecture clearly leads on 2026 by > 0.05 IoU):** Adopt the leader. Document the comparison.
+- Polar+LSTM wins on Cat-A but not 2026: no evidence. The Cat-A advantage is the interpolation artefact, not learning. Do not treat as a win.
 
 **Effort:** ~1 week.
 
-**Dependencies:** Phase 1 complete. Phase 2 complete AND post-Phase-2 deep model Cat-A IoU still < 0.952 (wide margin remains after lag-of-mask + structural fixes). If Phase 2 closes the gap to ≥ 0.952, Phase 2.5 is skipped — proceed directly to Phase 3.
+**Dependencies:** Task 011 complete (lag-of-mask established). Phase 2.5 runs before Tasks 012–013.
 
 **Parallelisable with:** nothing critical.
 
