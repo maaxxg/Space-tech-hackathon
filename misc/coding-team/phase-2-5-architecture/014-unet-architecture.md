@@ -74,6 +74,14 @@ class CityExpansionUNet(nn.Module):
 
 **Parameter budget:** Aim for < 500K parameters total. U-Net at this scale should be ~300–400K; LSTM adds ~100K. If over budget, reduce encoder to 32→64→64 channels.
 
+**Regularisation (required — do not omit):** ~50 training samples with a 400K-parameter model is a meaningful overfitting risk. Apply:
+- `weight_decay = 1e-3` in the Adam optimizer (stronger than Task 011's 1e-5; justified by the 50-sample regime)
+- Dropout 0.2 after each BN→ReLU block in both encoder and decoder (not inside FiLM layers)
+- Early stopping on val_IoU (already specified via checkpoint-by-val_IoU + PATIENCE; confirm PATIENCE ≤ 50 so training doesn't run to N_EPOCHS on overfit models)
+- Record `weight_decay` and `dropout` in `run_config.json`
+
+If 2026 val_IoU degrades monotonically while Cat-A val_IoU improves monotonically during training (visible in the per-epoch diagnostics CSV), that is the signature of overfitting to the interpolated years. Flag this explicitly in the run summary — it means the U-Net learned to persistence-copy even harder than the polar model, not that it's genuinely worse on 2026.
+
 ---
 
 ## Training script
@@ -114,7 +122,8 @@ Base on `scripts/task011_train.py`. Create `scripts/task014_train.py` with the f
 5. All universal Task 012 fixes applied: no spatial aug, SMOOTH_SIGMA=0.2, checkpoint by val_IoU, monotonicity + area losses.
 6. Temporal boundary: val inference uses `val_inference=True` in `make_batch`, same asserts as Task 011.
 7. 3-seed run completes without error.
-8. Per-epoch diagnostics CSV present for all 3 seeds.
+8. Per-epoch diagnostics CSV present for all 3 seeds. Check for overfitting signature: if Cat-A IoU improves monotonically while 2026 IoU degrades monotonically across epochs, flag before Task 016.
+8b. `run_config.json` records `weight_decay: 1e-3` and `dropout: 0.2`.
 9. `runs/phase-2-fixes/unet/aggregate_summary.json` contains `cat_B_iou` (2026) alongside `cat_A_iou`.
 10. 2026 IoU result reported explicitly in `run_config.json` or `aggregate_summary.json`; not buried.
 11. @ml-reviewer and @data-validator both approve before reporting completion to @architect.

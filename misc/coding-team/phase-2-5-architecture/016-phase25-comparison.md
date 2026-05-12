@@ -72,15 +72,17 @@ Sections:
 
 2. **CASE 1 Override Record** — document the override: "Task 011 triggered CASE 1 (Cat-A ≥ 0.952) but 2026 IoU = 0.316 matching LR exactly. Override applied per plan.md standing operating procedure. Phase 2.5 runs to determine if persistence-copy is architectural or data-limited."
 
-3. **Architecture summary table** — one row per architecture:
+3. **Architecture summary table** — one row per architecture. The 2026-vs-Cat-A ratio column is the clearest single-number indicator of persistence-copy: a ratio near 0.3 means 2026 ≈ LR while Cat-A ≈ 1.0, i.e., the model only succeeds on the artefact year.
 
-   | Architecture | Params | Cat-A IoU | 2026 IoU | 2026 vs LR | Recall mean | area_loss fired? |
-   |-------------|--------|-----------|---------|-----------|------------|----------------|
-   | Polar+LSTM (fixed) | N | (result) | (result) | (result − 0.316) | (result) | Y/N |
-   | U-Net + FiLM | N | (result) | (result) | (result − 0.316) | (result) | Y/N |
-   | CA (learnable) | N | (result) | (result) | (result − 0.316) | (result) | Y/N |
+   | Architecture | Params | Cat-A IoU | 2026 IoU | 2026 vs LR delta | 2026/Cat-A ratio | Recall mean | area_loss fired? | Trivial basin? |
+   |-------------|--------|-----------|---------|-----------------|-----------------|------------|----------------|---------------|
+   | Polar+LSTM (fixed) | N | (result) | (result) | (result − 0.316) | 2026_iou / cat_a_iou | (result) | Y/N | Y/N |
+   | U-Net + FiLM | N | (result) | (result) | (result − 0.316) | 2026_iou / cat_a_iou | (result) | Y/N | Y/N |
+   | CA (learnable) | N | (result) | (result) | (result − 0.316) | 2026_iou / cat_a_iou | (result) | Y/N | Y/N |
 
-   Also include: Task 011 polar (unfixed) as footnote reference only.
+   **Trivial basin definition for this table:** Y if (Cat-A recall ≈ 1.0 AND Cat-A precision ≈ 1.0). This means the architecture is persistence-copying on the interpolated years, same as LR. Note that all architectures may be in the trivial basin on Cat-A (that's expected given the interpolation identity) — the column's value is whether the architecture *also* escapes it on 2026 (see 2026 vs LR delta column).
+
+   Also include: Task 011 polar (unfixed, BiLSTM) as footnote reference only — not in the primary table.
 
 4. **2026 evidence band classification** — for each architecture, map to the three bands from Task 013:
    - ≥ LR + 0.15 (≥ 0.466): strong evidence of genuine spatial learning
@@ -89,7 +91,13 @@ Sections:
 
 5. **Per-year breakdown** — for all three architectures, same per-val-year table format as Phase 1 results.md. Emphasis on 2026 row and Cat-A rows.
 
-6. **Trivial-solution diagnostics per architecture** — for each: was area_loss non-trivial at convergence? When (if ever) did recall drop below 0.99? Do all three architectures persist-copy on Cat-A?
+6. **Trivial-solution diagnostics per architecture** — for each architecture, report:
+   - Was area_loss non-trivial at convergence? (magnitude at final epoch vs first epoch)
+   - At what training epoch did val_recall first drop below 0.99, if ever?
+   - Cat-A recall and precision at final checkpoint (are they both ≈ 1.0? expected for all architectures given interpolation identity)
+   - 2026 recall and precision at final checkpoint (this is the meaningful check — does the architecture discriminate on the clean year?)
+   - **2026-vs-Cat-A ratio** for each architecture (repeat from summary table for emphasis). A ratio near 0.316 ÷ 1.000 = 0.316 means identical to Task 011 polar (no progress). A ratio > 0.5 suggests the architecture is learning something beyond persistence-copy.
+   - For the CA specifically: include a **2026 spatial IoU breakdown** — compute IoU separately for each of the four quadrants (NW, NE, SW, SE) of the 256×256 frame. This detects whether CA failure on 2026 is global (equal loss everywhere → CATransition's neighbourhood is too small or context is too coarse) or regional (loss concentrated in one quadrant → SAR-2026 geo-alignment issue is localised). A 4-quadrant breakdown requires only 4 lines of numpy and gives the architect meaningful diagnostic information.
 
 7. **Decision-rule outcome** — one of the four cases below, explicitly labelled.
 
@@ -107,11 +115,23 @@ Sections:
 **Case B — One architecture leads 2026 IoU by > 0.05 over the others (in the suggestive band [0.366, 0.466)):**
 > Meaningful but not strong differentiation. Adopt the leading architecture if the lead is consistent across all 3 seeds (std < 0.02). Otherwise surface for architect decision with the per-seed table.
 
-**Case C — All three architectures stall at 2026 IoU ≤ 0.366 (< LR + 0.05):**
-> Persistence-copy is universal. The bottleneck is data (Paris alone is too small), not architecture. Proceed to Phase 3 with the **CA** (fewest parameters, no Paris-geometry prior, best transfer candidate). Document this finding explicitly: "Architecture did not differentiate on Paris 2026 — data scale is the bottleneck."
+**Case C — All three architectures stall at 2026 IoU ≤ 0.366 (< LR + 0.05), but area_loss engaged (non-trivially) during training:**
+> Persistence-copy is universal on Paris despite the loss fighting it. The bottleneck is data scale (Paris alone, 52 years, one 256×256 frame), not architecture. Phase 3 multi-city pretraining may help.
+>
+> This is NOT a silent route to Phase 3. Required actions before proceeding:
+> 1. Document explicitly in results_phase25.md: "No architecture exceeded LR on the 2026 SAR year. The model cannot be validated on the one year where ground truth is not an artefact of the interpolation scheme. Phase 3 results must be interpreted under this limitation."
+> 2. Add to plan.md: Phase 3 goes ahead with CA (fewest parameters, no Paris-geometry prior, best transfer candidate) and the explicit caveat that its Phase 3 evaluation will need a held-out city where SAR or native-epoch labels are available for the clean comparison.
+> 3. Architect reviews before Phase 3 starts — this is a routing decision, not a @developer decision.
 
-**Case D — All three architectures stall AND area_loss never engaged (≈ 0 throughout training):**
-> Area-constraint loss is insufficient to break the persistence-copy attractor. Flag as a finding for Phase 3: the multi-city dataset may exhibit the same attractor at scale unless the problem setup changes (e.g., predict the delta mask rather than the full mask, or use a different loss formulation).
+**Case D — All three architectures stall at 2026 IoU ≤ 0.366 AND area_loss ≈ 0 throughout training for all three:**
+> The area-constraint loss is insufficient to move any architecture off the persistence-copy attractor. This is an escalation point, not a routing decision:
+>
+> **Do not proceed to Phase 3 without architect sign-off.** Surface the finding and present three options:
+> 1. **Re-scope loss formulation:** switch to predicting the delta mask (new urban pixels only) rather than the full mask. This removes the trivial lag-1-copy solution — the correct answer to "what is new?" is never "exactly lag-1." This may require a new Phase 2 structural fix before Phase 2.5 runs again.
+> 2. **Accept as a known limitation and proceed with caveat:** the model can produce outputs but cannot be validated honestly on the one clean year available. Document for any buyer review.
+> 3. **Pause the project:** if the data is this intractable, Phase 3 pretraining at scale is a large bet on an unvalidated architecture.
+>
+> The decision between options 1, 2, 3 belongs to the architect, not to @developer. Surface Case D as a blocker.
 
 In all cases:
 - Update `plan.md`: mark Phase 2.5 `[x]`, record decision, set Phase 3 architecture.

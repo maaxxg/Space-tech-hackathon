@@ -112,6 +112,7 @@ Base on `scripts/task011_train.py`. Create `scripts/task015_train.py` with:
 6. Temporal boundary: same asserts as Task 011.
 7. 3-seed run completes without error.
 8. Total `CATransition` parameter count < 15,000. Record in `run_config.json`.
+8b. `val_year_diagnostics.json` for 2026 includes per-quadrant IoU (NW/NE/SW/SE of the 256×256 frame, each 128×128). This is required for Task 016's spatial breakdown analysis of CA failure modes. Compute as: `iou(pred[:128,:128], label[:128,:128])` etc. Five values total (full + 4 quadrants) under key `"2026_spatial_iou"`.
 9. Per-epoch diagnostics CSV and per-val-year JSON present for all 3 seeds.
 10. `aggregate_summary.json` contains `cat_B_iou` (2026) and `cat_A_iou`.
 11. @ml-reviewer and @data-validator both approve.
