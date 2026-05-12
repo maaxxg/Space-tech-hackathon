@@ -29,7 +29,7 @@ Produce the canonical Phase 2 re-baseline report: same protocol as Task 010 (Pha
 **Threshold rationale (important):** The 0.952 threshold is anchored on the Phase 1 baseline (0.752) plus a meaningful absolute improvement (0.200), not on LR=1.000 minus a tolerance. LR=1.000 is a measurement artefact of the GHSL interpolation scheme (documented in `runs/phase-1-realdata/results.md`, Section 4 caveat). Using LR=1.000 as the ceiling would treat an artefact as a target. The phase-2 thresholds are:
 
 - **0.952** = Phase 1 baseline + 0.200 (substantial improvement, lag-of-mask is fully helping)
-- **0.820** = Phase 1 baseline + 0.068 (some improvement, but gap is larger than informational asymmetry)
+- **0.820** = Phase 1 baseline + 0.067, rounded (derived as baseline + ⅓ × substantial threshold: 0.752 + 0.200/3 ≈ 0.819). Interpretation: "perceptible but not substantial." The one-third rule is a judgment call for a first pass — not physically motivated. Adjust if Phase 2 results land near the boundary and the call feels arbitrary.
 - **0.752** = Phase 1 baseline (no improvement)
 
 If Phase 2 IoU falls *below* 0.752, this is not automatically a regression — see the "IoU may decrease while model improves" note below.
@@ -113,7 +113,7 @@ Same structure as `runs/phase-1-realdata/results.md`. Sections:
    | LR-A Phase 1 | 0.316 | — | — | reference (copied) |
    | Persistence Phase 1 | 0.316 | — | — | reference (copied) |
 
-   If Deep Phase 2 on 2026 beats or matches LR (0.316) while having recall < 1.0, that is strong evidence the model is genuinely better, not just noisier. If Deep Phase 2 on 2026 drops below 0.309, surface that explicitly.
+   2026 is the cleanest signal but also noisy (geo-alignment IoU 0.24–0.32 per Task 007). Treat it as directional, not definitive. Map the result to the three evidence bands described in the Case 2 decision rule: ≥ LR + 0.15 (strong), LR + 0.05 to LR + 0.15 (suggestive), or < LR (architectural gap). Surface the band label in the table caption.
 
 8. **Training dynamics summary** — from Task 012 diagnostic CSVs: did area_loss fire (non-trivially)? At what epoch did recall start dropping? Plot if possible. Written prose description is sufficient.
 
@@ -155,12 +155,22 @@ Update `plan.md`: mark Phase 2 `[x]`, set Phase 2.5 to `[—]` (skipped), note r
 **Case 2 — Partial improvement (0.820 ≤ Cat-A IoU < 0.952 = baseline + 0.068 to + 0.200):**
 > Gap narrowed but under-performed the 0.200 target. The remaining gap could be architectural (Phase 2.5 warranted) or data-limited (Phase 3 pretraining more valuable). Architect decides.
 >
-> To help the architect decide, surface:
-> - 2026 IoU vs LR-A 0.316: if deep Phase 2 already beats LR on the clean year, the gap on Cat-A is still the interpolation artefact, not architecture. Proceed to Phase 3.
-> - recall: if still ≈ 1.0, trivial basin not exited → Phase 2.5 before Phase 3.
-> - per-native-epoch: if deep model wins on any individual native epoch, architecture is learning something real.
+> **2026 evidence bands** (directional, not definitive — 2026 geo-alignment uncertainty acknowledged per Task 007 IoU 0.24–0.32 finding):
+>
+> | Deep Phase 2 — LR-A on 2026 | Interpretation | Suggested routing |
+> |-----------------------------|---------------|------------------|
+> | Deep 2026 IoU ≥ LR + 0.15 (i.e., ≥ 0.466) | Strong: model learned something LR didn't on the clean year | Proceed to Phase 3 |
+> | Deep 2026 IoU in [LR + 0.05, LR + 0.15) (i.e., [0.366, 0.466)) | Suggestive but within geo-alignment noise; weigh other signals | Architect judgment |
+> | Deep 2026 IoU < LR (i.e., < 0.316) | Architectural gap is real on the clean year | Phase 2.5 warranted |
+>
+> (LR-A 2026 IoU = 0.316 from Phase 1.)
+>
+> Additional signals for the architect decision:
+> - **Recall**: if still ≈ 1.0 after all fixes, trivial basin not exited → Phase 2.5 before Phase 3.
+> - **Per-native-epoch**: if deep model wins on any individual native val epoch (2015, 2020, 2025) against LR's own individual-year number, architecture is learning something real.
+> - **area_loss engagement**: if area_loss stayed near zero throughout training, the loss term never pushed the model; architectural issue.
 
-Update `plan.md`: mark Phase 2 `[x]`, add explicit "ARCHITECT ROUTING DECISION NEEDED" block with the three data points above filled in.
+Update `plan.md`: mark Phase 2 `[x]`, add explicit "ARCHITECT ROUTING DECISION NEEDED" block. Fill in: Cat-A IoU result, 2026 IoU result mapped to the three bands above, recall at convergence, area_loss engagement verdict.
 
 ---
 

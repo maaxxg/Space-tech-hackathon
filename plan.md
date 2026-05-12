@@ -46,6 +46,7 @@ This reframes Phase 1 (CRISP ingestion is now **required**, not optional), Phase
 - **Negative results count.** A phase that demonstrates "X doesn't help" is a completed phase, not a failure.
 - **Stop when the answer is honest.** A clear "we cannot reliably forecast 50 years from this data" is more valuable than a confident-looking single trajectory.
 - **Architecture must earn its seat.** The polar+LSTM is a strong prior with no evidence yet of pulling its weight. Phase 2.5 (formerly Phase 7) tests this earlier.
+- **Trivial-solution detection is standing infrastructure, not a one-time check.** Every re-baseline from Phase 2 onward must report, alongside IoU: (a) whether area_loss (or equivalent constraint) engaged during training (non-trivial magnitude at convergence), (b) val_recall and val_precision separately, (c) predicted vs observed total urban area at the final checkpoint. A model with recall ≈ 1.0 and precision ≈ IoU has not been evaluated — it has found the "predict everything urban" attractor and exploited class balance. This diagnostic requirement carries forward to Phase 2.5 architecture comparison, Phase 3 multi-city re-baseline, and Phase 5 uncertainty re-baseline. Task briefs that omit it should be flagged by reviewers as incomplete.
 
 ## Status legend
 
