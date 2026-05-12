@@ -19,3 +19,12 @@ data/archive/*.csv
 runs/**/*.npy
 runs/**/*.pt
 runs/**/*.joblib
+runs/**/*.log
+
+# Python bytecode
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Local Claude Code settings (machine-specific)
+.claude/settings.local.json

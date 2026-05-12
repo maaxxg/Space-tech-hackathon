@@ -1,0 +1,381 @@
+{
+  "version": "phase-1-v1.0",
+  "generated_at": "2026-05-10T19:54:54.126602Z",
+  "git_sha": "b1af8b4f4d04076b2480812d843f8fdf8c709b89",
+  "frame": {
+    "crs": "EPSG:2154",
+    "bounds_meters": [
+      639700.0,
+      6849200.0,
+      665300.0,
+      6874800.0
+    ],
+    "bounds_lonlat": [
+      2.1799986664946824,
+      48.74010142746899,
+      2.5260242526234595,
+      48.972206699695
+    ],
+    "shape": [
+      256,
+      256
+    ],
+    "cell_size_m": [
+      100.0,
+      100.0
+    ],
+    "centre_lonlat": [
+      2.3522,
+      48.8566
+    ],
+    "frame_compute_fallback_invoked": false,
+    "frame_compute_fallback_reason": null
+  },
+  "temporal_segmentation": {
+    "ghsl_canonical_years": [
+      1975,
+      1976,
+      1977,
+      1978,
+      1979,
+      1980,
+      1981,
+      1982,
+      1983,
+      1984,
+      1985,
+      1986,
+      1987,
+      1988,
+      1989,
+      1990,
+      1991,
+      1992,
+      1993,
+      1994,
+      1995,
+      1996,
+      1997,
+      1998,
+      1999,
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "sar_canonical_years": [
+      2026
+    ],
+    "ghsl_sar_overlap_years": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2025
+    ],
+    "interpolation_method": "linear",
+    "interpolation_rationale": "GHSL native is 5-year intervals; intermediate years linearly interpolated",
+    "crisp_epochs": [
+      1975,
+      1980,
+      1985,
+      1990,
+      1995,
+      2000,
+      2005,
+      2010,
+      2015,
+      2020,
+      2025,
+      2030,
+      2035,
+      2040,
+      2045,
+      2050,
+      2055,
+      2060,
+      2065,
+      2070,
+      2075,
+      2080,
+      2085,
+      2090,
+      2095,
+      2100
+    ]
+  },
+  "sources": {
+    "ghs_built_s": {
+      "release": "R2023A",
+      "resolution_m": 100,
+      "epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020
+      ],
+      "doi": "10.2905/D07D81B4-7680-4D28-B896-583745C27085",
+      "canonical_years": "1975-2020"
+    },
+    "ghs_built_h": {
+      "release": "R2023A",
+      "resolution_m": 100,
+      "variant": "AGBH",
+      "doi": "10.2905/9A827E22-E11B-4B1A-BE5E-5B8C07E8B9B3",
+      "epoch": 2018,
+      "role": "building height prior (static)"
+    },
+    "ghs_pop": {
+      "release": "R2023A",
+      "resolution_m": 100,
+      "doi": "10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE",
+      "epoch": 2020,
+      "role": "population density prior (static)"
+    },
+    "ghs_wup_built": {
+      "release": "R2025A",
+      "resolution_m": 1000,
+      "upsampled_to_m": 100,
+      "upsampling_method": "bilinear",
+      "upsample_ratio_linear": 10,
+      "upsample_ratio_areal": 100,
+      "unit": "m\u00b2-built per original 1km cell (NOT divided by upsample factor; 10\u00d710 block of 100m cells in crisp_built.npy carries the original 1km value, so block sum recovers ~100\u00d7 the 1km value \u2014 Phase 4 aggregation comparison handles this explicitly)"
+    },
+    "ghs_wup_degurba": {
+      "release": "R2025A",
+      "resolution_m": 1000,
+      "upsampled_to_m": 100,
+      "upsampling_method": "nearest"
+    },
+    "ghs_wup_pop": {
+      "release": "R2025A",
+      "resolution_m": 1000,
+      "upsampled_to_m": 100,
+      "upsampling_method": "bilinear",
+      "upsample_ratio_linear": 10,
+      "upsample_ratio_areal": 100,
+      "unit": "people per original 1km cell (same unit-preservation semantics as ghs_wup_built)"
+    },
+    "sar_imagery": {
+      "source": "Sentinel-1 false-colour composite",
+      "processing": "R-channel threshold",
+      "years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "canonical_years": [
+        2026
+      ],
+      "cross_check_years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2025
+      ],
+      "limitation": "JPEG visualisation product, not raw SAR",
+      "geo_alignment": "assumed-1:1-with-project-frame"
+    },
+    "osm": {
+      "extract_date": "2024",
+      "source": "Geofabrik \u00cele-de-France"
+    },
+    "dem": {
+      "source": "Copernicus GLO-30",
+      "resolution_m": 30,
+      "downloaded_via": "OpenTopography"
+    },
+    "socioeconomic": {
+      "sources": [
+        "INSEE",
+        "OECD"
+      ],
+      "real_year_range": [
+        1970,
+        2022
+      ],
+      "forward_filled_year_range": [
+        2023,
+        2026
+      ],
+      "known_issues": [
+        "home_sales raw CSV truncates at June 2007; all values 2007+ are forward-filled from last real aggregate; home_sales_data_valid=0 for year>=2007"
+      ]
+    }
+  },
+  "thresholds": {
+    "ghsl_built_to_binary": 0.2,
+    "rationale": "Conventional, matches GHS-SMOD assumptions",
+    "sar_r_channel": 50
+  },
+  "static_priors_channels": [
+    "road_density",
+    "distance_to_road",
+    "elevation",
+    "slope",
+    "water_mask",
+    "building_height_2018",
+    "population_density_2020"
+  ],
+  "feature_matrix_columns": [
+    "urban_area_km2",
+    "urban_perimeter_km",
+    "compactness_index",
+    "convex_hull_ratio",
+    "fractal_dimension",
+    "elongation_ratio",
+    "orientation_deg",
+    "centroid_x_m",
+    "centroid_y_m",
+    "centroid_shift_dist_m",
+    "centroid_shift_angle_deg",
+    "mean_edge_dist_m",
+    "max_edge_dist_m",
+    "std_edge_dist_m",
+    "p90_edge_dist_m",
+    "growth_rate_pct",
+    "new_area_km2",
+    "lost_area_km2",
+    "infill_ratio",
+    "edge_growth_ratio",
+    "expansion_pct_N",
+    "expansion_pct_S",
+    "expansion_pct_E",
+    "expansion_pct_W",
+    "gdp_trillion",
+    "annual_sales_total",
+    "home_sales_mean",
+    "home_sales_volatility",
+    "home_sales_momentum",
+    "home_sales_yoy_pct",
+    "population_million",
+    "unemployment_pct",
+    "gdp_growth_pct",
+    "population_change_pct",
+    "unemployment_change",
+    "gdp_x_home_sales",
+    "employment_x_sales",
+    "sales_per_capita",
+    "gdp_per_capita",
+    "gdp_rolling_mean3",
+    "gdp_rolling_std3",
+    "gdp_vs_trend",
+    "sales_rolling_mean3",
+    "sales_rolling_std3",
+    "sales_vs_trend",
+    "unemp_rolling_mean3",
+    "unemp_rolling_std3",
+    "unemp_vs_trend",
+    "cumulative_gdp_growth",
+    "cumulative_sales_growth",
+    "unemp_cumulative_change",
+    "gdp_acceleration",
+    "sales_acceleration",
+    "sales_stability",
+    "gdp_unemp_ratio",
+    "gdp_trillion_lag2",
+    "gdp_growth_pct_lag2",
+    "home_sales_mean_lag2",
+    "home_sales_yoy_pct_lag2",
+    "unemployment_pct_lag2",
+    "population_million_lag2"
+  ],
+  "socioeconomic_forward_filled": {
+    "population": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "gdp": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "unemployment": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "home_sales": [
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "file_hashes": {
+    "_ghsl_binary_1975_2025.npy": "sha256:d465f6f814f4eefafc8574449d864196d4c515fef1e97a3264fa6ce784df4706",
+    "crisp_built.npy": "sha256:535f6d31a8ee523e39d615731a8314bb2f2d35dd26406305a31a129629839031",
+    "crisp_degurba.npy": "sha256:57e7387433a318c946c9c970693e3807b15c1fcbd44fd227f01576103e025103",
+    "crisp_pop.npy": "sha256:62d6be3ef83c69f5e1802ba3499c636886270584b1a05bd377d368021edd9a3e",
+    "feature_matrix.npy": "sha256:60a66c8052ac78db1c2d23d682e1885ed3aeace04ca074ce71b3e85901fb819f",
+    "feature_matrix_forward_filled_mask.npy": "sha256:c9075b1d11e1159e3bddbd47ec9f3023ab0d4aeaf1ab242370e9ae0789114992",
+    "paris_urban_stack.npy": "sha256:41c7cbfe0737439c765654fd45991be935ed1d2e8ebba39b2d40e42f1c398bf1",
+    "paris_urban_stack_continuous.npy": "sha256:4aca348de857c616294881dcf701efb391947a6c57d57a8b0d80953e1643701f",
+    "static_priors.npy": "sha256:bac1247ae76df448e2b6c9890ded01211ffe64d902d25ad1b5c9bb7e189bc289"
+  }
+}
