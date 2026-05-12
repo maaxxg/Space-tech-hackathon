@@ -2,7 +2,7 @@
 
 ## Project
 
-Paris urban expansion forecasting pipeline. Predicts spatial probability heatmaps (128×128 per year) of urban growth, with the goal of animating past + extrapolated futures in a Leaflet.js frontend.
+Paris urban expansion forecasting pipeline. Predicts spatial probability heatmaps (256×256 per year) of urban growth, with the goal of animating past + extrapolated futures in a Leaflet.js frontend.
 
 **Status:** Solo research/exploration project. Possible handover to a buyer at some indefinite later point — keep code readable and reproducible, but do **not** add buyer-specific overhead (formal docs, packaging, CI, deployment scripts) unless explicitly tasked. YAGNI applies.
 
@@ -18,8 +18,8 @@ Paris urban expansion forecasting pipeline. Predicts spatial probability heatmap
 
 1. `preprocessing.ipynb` → `socioeconomic.csv` (merge + feature engineering)
 2. `01_morphological.ipynb` → `timeseries.csv` (morphological features)
-3. `02_rasters.ipynb` → `paris_urban_stack.npy [T×128×128]`, `static_priors.npy [128×128×N]`, `feature_matrix.npy [T×F]`, `meta.json`
-4. `03_model.ipynb` → `best_model.pt`, `heatmaps.npy [T×128×128]`
+3. `02_rasters.ipynb` → `paris_urban_stack.npy [T×256×256]`, `static_priors.npy [7×256×256]`, `feature_matrix.npy [T×F]`, `meta.json`
+4. `03_model.ipynb` → `best_model.pt`, `heatmaps.npy [T×256×256]`
 5. `04_future.ipynb` → `paris_expansion.json` (geo-referenced export)
 6. `index.html` → Leaflet animation
 
@@ -27,7 +27,7 @@ Paris urban expansion forecasting pipeline. Predicts spatial probability heatmap
 
 The urban-mask record is **dual-source**:
 
-- **1975–2020 (GHSL canonical):** GHS-BUILT-S R2023A, real Sentinel-2 + Landsat-derived built-up surface. 100m native, reprojected and resampled to 128×128 grid. Replaces previous synthetic ellipse masks for this period.
+- **1975–2020 (GHSL canonical):** GHS-BUILT-S R2023A, real Sentinel-2 + Landsat-derived built-up surface. 100m native, reprojected and resampled to 256×256 grid. Replaces previous synthetic ellipse masks for this period.
 - **2021–2026 (SAR canonical):** Sentinel-1 SAR false-colour composites in `data/raw/satellite-images/`, R-channel-thresholded into binary masks. GHS-BUILT-S R2023A doesn't extend past 2020, so SAR is the only real-data source for the most recent 6 years.
 - **2014–2020 overlap:** SAR was previously canonical for this window, but with GHSL added in Phase 1 it is **demoted to cross-check role**. SAR-derived masks for these years are saved as `interim/` artefacts and used to generate the overlap report (`runs/phase-1-realdata/overlap_report.md`). Disagreement (especially IoU < 0.7 against GHSL) is surfaced as a finding, not silenced.
 
@@ -85,12 +85,12 @@ data/
 │   └── sar_masks_binary/             SAR JPGs → binary masks (all 13 years, for overlap analysis)
 │
 ├── processed/                        ← Phase 1 deliverables, consumed by model notebooks
-│   ├── paris_urban_stack.npy         [52×128×128] uint8, dual-source binary 1975–2026
-│   ├── paris_urban_stack_continuous.npy   [46×128×128] float32, GHSL m²-built 1975–2020
-│   ├── static_priors.npy             [128×128×N] float32, real priors
-│   ├── crisp_built.npy               [26×128×128] float32, GHS-WUP-BUILT 1975–2100
-│   ├── crisp_degurba.npy             [26×128×128] uint8, GHS-WUP-DEGURBA 1975–2100
-│   ├── crisp_pop.npy                 [26×128×128] float32, optional
+│   ├── paris_urban_stack.npy         [52×256×256] uint8, dual-source binary 1975–2026
+│   ├── paris_urban_stack_continuous.npy   [11×256×256] float32, GHSL m²-built native epochs
+│   ├── static_priors.npy             [7×256×256] float32, real priors
+│   ├── crisp_built.npy               [26×256×256] float32, GHS-WUP-BUILT 1975–2100
+│   ├── crisp_degurba.npy             [26×256×256] uint8, GHS-WUP-DEGURBA 1975–2100
+│   ├── crisp_pop.npy                 [26×256×256] float32, optional
 │   ├── feature_matrix.npy            [52×F] float32, morphological features
 │   ├── socioeconomic.csv             extended through 2026
 │   ├── timeseries.csv                morphological features per year (re-extracted from real masks)
@@ -122,7 +122,7 @@ data/
     "crs": "EPSG:xxxxx",
     "bounds_meters": [west, south, east, north],
     "bounds_lonlat": [west_lon, south_lat, east_lon, north_lat],
-    "shape": [128, 128],
+    "shape": [256, 256],
     "cell_size_m": [n, n]
   },
   "temporal_segmentation": {
