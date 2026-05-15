@@ -1,8 +1,8 @@
 # Handoff: Phase 2.5 training run
 
-Two PyTorch training scripts to run on your machine. CPU is fine (no GPU
-required). Total wall time: roughly 1–2 hours for both, depending on RAM and
-CPU speed.
+Two PyTorch training scripts to run on your machine. You have an NVIDIA GPU —
+the scripts will use it automatically. Total wall time: roughly 10–30 minutes
+for both on GPU.
 
 ---
 
@@ -26,15 +26,35 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install --upgrade pip
-pip install torch numpy scipy matplotlib
+pip install numpy scipy matplotlib
 ```
 
-CPU-only torch is sufficient. If `pip install torch` is slow, use the CPU
-wheel directly:
+Install PyTorch with CUDA support. Check your CUDA version first:
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu
+nvidia-smi   # look for "CUDA Version: XX.X" in the top-right corner
 ```
+
+Then install the matching PyTorch wheel from https://pytorch.org/get-started/locally/ — for example, for CUDA 12.1:
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cu121
+```
+
+Common CUDA versions and their index URLs:
+| CUDA | URL |
+|------|-----|
+| 11.8 | `https://download.pytorch.org/whl/cu118` |
+| 12.1 | `https://download.pytorch.org/whl/cu121` |
+| 12.4 | `https://download.pytorch.org/whl/cu124` |
+
+Verify GPU is visible to PyTorch before running:
+
+```bash
+python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+This should print `True` and your GPU name. If it prints `False`, the CPU-only wheel was installed — reinstall with the correct CUDA URL above.
 
 ---
 
@@ -86,7 +106,7 @@ Expected behaviour:
   Secondary: Cat-A IoU:        0.xxxx ± 0.xxxx
   ```
 
-Runtime: roughly 30–90 minutes total on CPU.
+Runtime: roughly 5–15 minutes total on GPU.
 
 Outputs land in `runs/phase-2-fixes/unet/`.
 
@@ -99,16 +119,16 @@ python scripts/task015_train.py --seeds 0 1 2 --out-dir runs/phase-2-fixes/ca
 ```
 
 Same behaviour and output format as task014. Lighter model, so it should be
-faster: roughly 15–45 minutes total on CPU.
+faster: roughly 3–8 minutes total on GPU.
 
 Outputs land in `runs/phase-2-fixes/ca/`.
 
 ---
 
-## 5. If it crashes (RAM)
+## 5. If it crashes (VRAM)
 
-If you see an `OutOfMemoryError`, a `MemoryError`, or the OS killing the
-process, lower the batch size:
+If you see `torch.cuda.OutOfMemoryError` or `CUDA out of memory`, lower the
+batch size (the scripts use gradient accumulation so results are equivalent):
 
 ```bash
 # First retry:
@@ -120,9 +140,8 @@ python scripts/task014_train.py --seeds 0 1 2 --out-dir runs/phase-2-fixes/unet 
 python scripts/task015_train.py --seeds 0 1 2 --out-dir runs/phase-2-fixes/ca   --batch-size 2
 ```
 
-The default is 8 for task014 and 10 for task015. Lowering batch size only
-slows training slightly; results are equivalent because the scripts use
-gradient accumulation internally.
+The default is 8 for task014 and 10 for task015. Both should comfortably fit
+on any GPU with ≥ 4 GB VRAM at the default batch size.
 
 If a single seed crashes mid-run, you can re-run just the failed seeds:
 
