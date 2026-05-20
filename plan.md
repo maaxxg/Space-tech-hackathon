@@ -208,7 +208,7 @@ Re-run Phase 0 protocol on real data:
 
 ---
 
-## Phase 2.5 — Architecture sanity check  `[ ]`
+## Phase 2.5 — Architecture sanity check  `[x]` — Tasks 014/015 complete; Case D fired (2026-05-17)
 
 **Promoted from old Phase 7; now running before Phase 2 Tasks 012–013** because Task 011 triggered the CASE 1 override. All three architectures tested with identical setup (lag-of-mask + universal Task 012 fixes) so the comparison is purely architectural, not confounded by training procedure.
 
@@ -218,11 +218,24 @@ Re-run Phase 0 protocol on real data:
 
 **Tasks:**
 
-- **Task 014 — U-Net + temporal FiLM conditioning.** LSTM encoder (same as polar+LSTM) produces a temporal context vector. U-Net encoder-decoder with skip connections takes lag masks + static priors as spatial input. FiLM layers inject the temporal context at each U-Net scale. Replaces the polar decoder + CNN refinement.
-- **Task 015 — Cellular automaton with learnable transition rules.** Lightweight: 2–3 ConvNet layers operating on the spatial neighbourhood of each pixel (lag masks + static priors + temporal context injection). Physically grounded: each step predicts the *change* to the urban mask, not the full mask. Naturally time-invariant unlike the polar fixed-centre assumption.
-- **Task 016 — Phase 2.5 comparison report.** Polar+LSTM (Task 011 results, re-run with universal fixes) vs U-Net (Task 014) vs CA (Task 015). Primary table: 2026 IoU. Secondary: Cat-A IoU, ECE, Brier, recall, precision, area_loss engagement. Decision rule applied.
+- **Task 014 — U-Net + temporal FiLM conditioning.** `[x]` Done. 2026 IoU = 0.3159 (identical to polar to 4 decimal places). Overfitting signature detected: val_IoU peaked briefly above persistence plateau at epoch ~200-257, then checkpoint-by-val_IoU returned to persistence floor. Consistent with persistence-copy basin, not architecture failure.
+- **Task 015 — Cellular automaton with learnable transition rules.** `[x]` Done. 2026 IoU = 0.3159 (identical to polar and U-Net to 4 decimal places).
+- **Task 016 — Phase 2.5 comparison report.** `[—]` Superseded. Three architectures produced identical 2026 IoU to 5 significant figures (0.31594). Case D fired. Comparison report is the Case D analysis below; no separate report needed.
 
-**Shared setup for all three architectures:**
+**Phase 2.5 outcome (2026-05-17) — Case D: Persistence-copy degeneracy confirmed**
+
+All three architectures (polar+LSTM, U-Net+FiLM, CA) converged to 2026 IoU = 0.31594 ± 0.000000 across all seeds. This is structurally informative rather than merely disappointing: three architectures with wildly different inductive biases finding the exact same answer to 5 significant figures is not "architectures are all wrong" — it is "the data formulation has a unique trivial solution and all three found it."
+
+Key structural facts:
+- **U-Net overfitting signature is compatible, not separately concerning.** U-Net briefly exceeded the persistence plateau (val_IoU peaked ~0.94 at epoch 200-257), then degraded. Checkpoint-by-val_IoU returned to 0.3159. This is the persistence basin reasserting after brief escape, not a U-Net-specific bug.
+- **Phase 3 is paused.** Multi-city pretraining under any absolute-mask architecture would scale persistence-copying to 30 cities. Do not proceed to Phase 3 until delta-target formulation (Task 017) is validated.
+- **Absolute-mask prediction is a discredited formulation for this dataset.** Predicting `mask_t` directly with `mask_{t-1}` available as input has a trivial solution: copy lag-1. All future architectures and phases use delta-target prediction (predict `mask_t − mask_{t-1}`) unless explicitly justified otherwise by architect.
+
+**Diagnostic pending (2026-05-17):** Before Task 017, run `scripts/diagnostic_lr_no_lag1.py`. This script runs LR on 2026 with and without lag-1 features. Interpretation:
+- If LR-no-lag1 scores ~0.05–0.15 on 2026 → **0.316 = persistence floor** (IoU of urban_2025 vs SAR urban_2026). The deep architectures are copying urban_2025 verbatim; delta formulation is the correct fix.
+- If LR-no-lag1 still scores ~0.316 → **0.316 is achievable from static priors alone** — different diagnosis; architect reviews before Task 017.
+
+**Shared setup for all three architectures (as implemented):**
 - Lag-of-mask inputs [3, H, W] (from Task 011)
 - No spatial augmentation
 - Checkpoint by val_IoU
@@ -232,11 +245,11 @@ Re-run Phase 0 protocol on real data:
 - 3 seeds, same train/val split as Phase 1
 - Required diagnostics: area_loss per epoch, val_recall, val_precision, pred_area vs label_area
 
-**Decision rule:**
+**Decision rule (applied):**
 
-- **2026 IoU ≥ LR + 0.15 (≥ 0.466) for U-Net or CA:** Strong evidence that architecture can learn genuine spatial patterns. Adopt that architecture for Phase 3. If polar also reaches this, keep it (familiarity advantage); if not, switch.
-- **All three stall at 2026 IoU ≤ LR + 0.05 (≤ 0.366):** Data is the bottleneck, not architecture. The persistence-copy attractor is universal on Paris alone. Proceed to Phase 3 with the simplest passing architecture (prefer CA for multi-city transfer — fewer parameters, no Paris-geometry prior).
-- **Intermediate (one architecture clearly leads on 2026 by > 0.05 IoU):** Adopt the leader. Document the comparison.
+- ~~**2026 IoU ≥ LR + 0.15 (≥ 0.466) for U-Net or CA:**~~ Not reached.
+- **All three stall at 2026 IoU ≤ LR + 0.05 (≤ 0.366): FIRED.** Data formulation is the bottleneck, not architecture. The persistence-copy attractor is universal on Paris with absolute-mask prediction. Phase 3 gated pending Task 017 (delta-target) outcome.
+- ~~**Intermediate:**~~ Not applicable.
 - Polar+LSTM wins on Cat-A but not 2026: no evidence. The Cat-A advantage is the interpolation artefact, not learning. Do not treat as a win.
 
 **Effort:** ~1 week.
@@ -247,7 +260,37 @@ Re-run Phase 0 protocol on real data:
 
 ---
 
-## Phase 3 — Multi-city pretraining  `[ ]`
+## Phase 2.5b — Delta-target reformulation  `[ ]`
+
+**Motivation:** Phase 2.5 Case D confirmed that absolute-mask prediction (`predict mask_t`) has a unique trivial solution when `mask_{t-1}` is available as input: copy lag-1. All three architectures found it. Task 017 reformulates the problem to eliminate the trivial solution.
+
+**Prerequisite diagnostic:** Run `scripts/diagnostic_lr_no_lag1.py`. Report the LR-without-lag1 2026 IoU before authoring Task 017 brief. Expected outcome: LR-no-lag1 collapses (<0.20), confirming 0.316 is the persistence floor and delta formulation is the correct fix. If unexpected (LR-no-lag1 ≈ 0.316), architect reassesses before Task 017.
+
+**Task 017 — Delta-target loss reformulation.** `[ ]` (pending diagnostic)
+
+All three architectures (polar+LSTM, U-Net+FiLM, CA) re-run with:
+
+- **Loss computed on delta:** `delta_t = mask_t − mask_{t-1}` (float). Model predicts `delta_t` directly; `mask_t` is reconstructed at inference as `clip(predicted_delta + mask_{t-1}, 0, 1)`.
+- **Same lag-of-mask inputs** (lag-1, lag-2, lag-3) — removing them is NOT the fix; the fix is changing what the model must predict so lag-1 copy no longer trivially solves the loss.
+- **Same shared setup** as Phase 2.5 (no spatial aug, checkpoint by val_IoU on reconstructed mask, same losses).
+- **Same Cat-A / Cat-B / overall reporting** and same area_loss engagement check.
+- **U-Net overfitting-signature check** included.
+
+Hypothesis: delta formulation produces lower Cat-A IoU (trivial solution removed from that set too) but meaningfully higher Cat-B (2026) IoU because real spatial learning is now required to predict the delta. If at least one architecture jumps Cat-B from 0.316 to ≥ 0.40 with delta targets, the persistence-copy basin is broken.
+
+Decision rule:
+- **At least one architecture reaches 2026 IoU ≥ 0.40:** Delta formulation works. Adopt the leading architecture. Update Phase 2.5 winner and proceed to Phase 3.
+- **All three remain at ≤ 0.366 on 2026:** 2026 is unlearnable from this data regardless of formulation (likely root: SAR geo-alignment drift + only GHSL-interpolated training neighbours for 2026). Project-scope decision required before Phase 3.
+
+**Effort:** ~1 week (same three architectures, targeted change).
+
+**Dependencies:** Phase 2.5 Tasks 014/015 complete. Diagnostic `scripts/diagnostic_lr_no_lag1.py` run and result reviewed.
+
+---
+
+## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Task 017 (delta-target) outcome
+
+**⛔ PAUSED (2026-05-17).** Phase 2.5 Case D outcome: all three architectures persistence-copy under absolute-mask formulation. Proceeding to Phase 3 would scale persistence-copying to 30 cities — a category error. Phase 3 is re-unlocked only after Task 017 confirms delta-target formulation breaks the persistence basin (at least one architecture reaches 2026 IoU > 0.40 with delta targets). If Task 017 also fails, a project-scope decision precedes Phase 3.
 
 **Goal:** Address data scarcity. ~50 samples → ~2,500 samples by pretraining on European cities and fine-tuning on Paris.
 
