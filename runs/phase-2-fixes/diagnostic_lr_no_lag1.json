@@ -1,0 +1,16 @@
+{
+  "persistence_2026": 0.3159447701909749,
+  "lr_with_lag1_2026": 0.3159387944241047,
+  "lr_without_lag1_2026": 0.3159577083844989,
+  "lr_with_lag1_cat_a": {
+    "2015": 0.9999796512217407,
+    "2020": 0.9999797328791472,
+    "2025": 0.9999797423221376
+  },
+  "lr_without_lag1_cat_a": {
+    "2015": 0.9999593032718135,
+    "2020": 0.9999594665799928,
+    "2025": 0.9999594854652082
+  },
+  "conclusion": "UNEXPECTED: LR scores ~0.316 even without lag-1. 0.316 may be achievable from static priors alone \u2014 different diagnostic picture."
+}
