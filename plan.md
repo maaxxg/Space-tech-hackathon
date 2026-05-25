@@ -260,37 +260,54 @@ Key structural facts:
 
 ---
 
-## Phase 2.5b — Delta-target reformulation  `[ ]`
+## Phase 2.5b — Sensor-modality gap resolution  `[ ]` — architect decision required
 
-**Motivation:** Phase 2.5 Case D confirmed that absolute-mask prediction (`predict mask_t`) has a unique trivial solution when `mask_{t-1}` is available as input: copy lag-1. All three architectures found it. Task 017 reformulates the problem to eliminate the trivial solution.
+**Diagnostic result (2026-05-25):** LR-no-lag1 = 0.315958, LR-with-lag1 = 0.315939, persistence = 0.315945. Spread = 0.000019 (floating-point noise). All three are the same number.
 
-**Prerequisite diagnostic:** Run `scripts/diagnostic_lr_no_lag1.py`. Report the LR-without-lag1 2026 IoU before authoring Task 017 brief. Expected outcome: LR-no-lag1 collapses (<0.20), confirming 0.316 is the persistence floor and delta formulation is the correct fix. If unexpected (LR-no-lag1 ≈ 0.316), architect reassesses before Task 017.
+**This rules out delta-target reformulation as the fix.** Task 017 as designed is cancelled. The reason LR-no-lag1 scores identically to LR-with-lag1 is not "lag-2/3 substitute for lag-1" — it is that ANY GHSL-derived prediction, regardless of features used, has IoU ≈ 0.316 against the SAR_2026 label. This is a measurement of inter-sensor agreement between the GHSL optical-multispectral urban detection methodology and the Sentinel-1 SAR R-channel threshold methodology for Paris. It is a fixed coefficient, not a learnable quantity.
 
-**Task 017 — Delta-target loss reformulation.** `[ ]` (pending diagnostic)
+**Root cause: Phase 1 diverged from the CLAUDE.md spec for the urban_stack.** CLAUDE.md specifies SAR as canonical for 2021–2026. `meta.json` reveals what was actually built:
+- `ghsl_canonical_years`: 1975–2025 (51 years, all GHSL or GHSL-interpolated)
+- `sar_canonical_years`: [2026] only
 
-All three architectures (polar+LSTM, U-Net+FiLM, CA) re-run with:
+The paris_urban_stack.npy is 51 GHSL-derived frames + 1 SAR-derived frame. The entire training set (1975–2014) is GHSL. Every lag feature available at inference time is GHSL. The 2026 val label is SAR. No learning algorithm trained on GHSL data can exceed IoU(GHSL_prediction, SAR_2026) ≈ 0.316 on the 2026 label, because that is the maximum agreement the two sensor modalities achieve on Paris urban extent by construction.
 
-- **Loss computed on delta:** `delta_t = mask_t − mask_{t-1}` (float). Model predicts `delta_t` directly; `mask_t` is reconstructed at inference as `clip(predicted_delta + mask_{t-1}, 0, 1)`.
-- **Same lag-of-mask inputs** (lag-1, lag-2, lag-3) — removing them is NOT the fix; the fix is changing what the model must predict so lag-1 copy no longer trivially solves the loss.
-- **Same shared setup** as Phase 2.5 (no spatial aug, checkpoint by val_IoU on reconstructed mask, same losses).
-- **Same Cat-A / Cat-B / overall reporting** and same area_loss engagement check.
-- **U-Net overfitting-signature check** included.
+**The valuation design is broken.** Using the one SAR-derived label as the primary evaluation metric (Cat-B) for a GHSL-trained model is not measuring forecasting skill — it is measuring cross-sensor calibration error.
 
-Hypothesis: delta formulation produces lower Cat-A IoU (trivial solution removed from that set too) but meaningfully higher Cat-B (2026) IoU because real spatial learning is now required to predict the delta. If at least one architecture jumps Cat-B from 0.316 to ≥ 0.40 with delta targets, the persistence-copy basin is broken.
+**Three paths. Architect must pick one before any new task is authored.**
 
-Decision rule:
-- **At least one architecture reaches 2026 IoU ≥ 0.40:** Delta formulation works. Adopt the leading architecture. Update Phase 2.5 winner and proceed to Phase 3.
-- **All three remain at ≤ 0.366 on 2026:** 2026 is unlearnable from this data regardless of formulation (likely root: SAR geo-alignment drift + only GHSL-interpolated training neighbours for 2026). Project-scope decision required before Phase 3.
+**Path A — Rebuild urban_stack with SAR canonical for 2021–2026 (what Phase 1 should have delivered).**
+- Re-run Phase 1 (`02_rasters.ipynb`) with the dual-source intent honoured: urban_stack years 2021–2025 use SAR-derived binary masks (not GHSL-extrapolated), 2026 remains SAR.
+- The model then trains on GHSL-to-SAR transitions (2019→2020→2021 is the boundary) and the lag features at inference time for 2026 are SAR-derived.
+- A sensor-modality gap still exists at the 2020/2021 boundary (GHSL training → SAR val at 2021), but the model has seen SAR labels during training and can partially generalise.
+- This is the highest-fidelity path but requires re-running the pre-processing pipeline and re-running all Phase 2/2.5 experiments.
+- Effort: ~2–3 days for data rebuild, ~1 week for re-runs.
 
-**Effort:** ~1 week (same three architectures, targeted change).
+**Path B — GHSL-only evaluation (fastest, most conservative).**
+- Remove 2026 from the primary metric entirely. Declare 0.316 as the inter-sensor coefficient and document it explicitly in all results.
+- Restructure the val split: hold out the 2020 native GHSL epoch as the test set. Train on 1975–2019. Primary metric = IoU(prediction, GHSL_2020).
+- Model outputs are explicitly framed as "GHSL-space forecasts" — what optical satellite urban detection would see at future dates. Comparison against SAR carries the explicit caveat that ≈0.316 IoU is expected from sensor mismatch alone.
+- Requires re-running all Phase 2/2.5 experiments under the new split.
+- Effort: ~1 week for re-runs.
 
-**Dependencies:** Phase 2.5 Tasks 014/015 complete. Diagnostic `scripts/diagnostic_lr_no_lag1.py` run and result reviewed.
+**Path C — Cross-calibrate SAR to GHSL, then re-label 2026.**
+- Use the 2014–2020 overlap period (SAR cross-check vs GHSL canonical, documented in Phase 1 overlap_report.md) to learn a pixel-level calibration from SAR-mask-space to GHSL-mask-space.
+- Replace the SAR_2026 label with a calibrated estimate of "what GHSL would see in 2026". Then 2026 becomes a GHSL-equivalent extrapolation target.
+- Most technically complex; calibration quality depends on the 2014–2020 overlap IoU (if SAR/GHSL agreement is poor in the overlap window, calibration will be noisy).
+- Effort: ~1 week for calibration development + re-runs. Risk: if overlap IoU < 0.7, calibration is unreliable and this path collapses to Path B anyway.
+
+**Standing guidance pending path decision:**
+- Do NOT run Task 017 (delta-target). It will produce 0.316.
+- Do NOT proceed to Phase 3 (pretraining on 30 cities with a broken val metric is worse than the current situation).
+- The existing phase-2-fixes results (Tasks 011/014/015) remain valid as characterisation of model behaviour under the broken val metric. They are not wasted — they confirmed the sensor-modality gap diagnosis.
+
+**Dependencies:** Architect picks a path. Developer re-runs Phase 1 preprocessing (Path A or C) or restructures the val split (Path B).
 
 ---
 
-## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Task 017 (delta-target) outcome
+## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Phase 2.5b path decision
 
-**⛔ PAUSED (2026-05-17).** Phase 2.5 Case D outcome: all three architectures persistence-copy under absolute-mask formulation. Proceeding to Phase 3 would scale persistence-copying to 30 cities — a category error. Phase 3 is re-unlocked only after Task 017 confirms delta-target formulation breaks the persistence basin (at least one architecture reaches 2026 IoU > 0.40 with delta targets). If Task 017 also fails, a project-scope decision precedes Phase 3.
+**⛔ PAUSED (2026-05-17, extended 2026-05-25).** Phase 2.5b diagnosis: 2026 is not a learnable forecasting target from GHSL training data — it measures cross-sensor agreement (0.316 = IoU(GHSL, SAR) for Paris). Proceeding to Phase 3 under the current val metric would scale a broken evaluation to 30 cities. Phase 3 is re-unlocked only after the Phase 2.5b path decision is implemented and at least one model demonstrates val IoU above the inter-sensor floor on a sensor-matched val set.
 
 **Goal:** Address data scarcity. ~50 samples → ~2,500 samples by pretraining on European cities and fine-tuning on Paris.
 
