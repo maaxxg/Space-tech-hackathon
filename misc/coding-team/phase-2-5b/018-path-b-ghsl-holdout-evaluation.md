@@ -103,14 +103,28 @@ All three use the same shared setup as Phase 2.5:
 
 ### Primary table (headline)
 
-Cross-validated IoU on held-out native GHSL epochs:
+Cross-validated IoU on held-out native GHSL epochs. All comparisons are **per-fold**:
+architecture X beats persistence on fold A iff X's 3-seed mean IoU on fold A exceeds
+persistence IoU on fold A. No pooling across folds for the "beats persistence" count.
 
-| Architecture | Fold A IoU (2015) | Fold B IoU (2020) | Fold C IoU (2025) | Mean ± std |
-|-------------|-------------------|-------------------|-------------------|------------|
-| Persistence | (computed)        | (computed)        | (computed)        | (mean±std) |
-| Polar+LSTM  | (mean±std 3seeds) | (mean±std 3seeds) | (mean±std 3seeds) | (mean±std) |
-| U-Net+FiLM  | (mean±std 3seeds) | (mean±std 3seeds) | (mean±std 3seeds) | (mean±std) |
-| CA          | (mean±std 3seeds) | (mean±std 3seeds) | (mean±std 3seeds) | (mean±std) |
+| Architecture | Fold A IoU (2015) | beats pers.? | Fold B IoU (2020) | beats pers.? | Fold C IoU (2025) | beats pers.? | Mean ± std |
+|-------------|-------------------|:---:|-------------------|:---:|-------------------|:---:|------------|
+| Persistence | (computed)        | —   | (computed)        | —   | (computed)        | —   | (mean±std) |
+| LR†         | (single run)      | Y/N | (single run)      | Y/N | (single run)      | Y/N | (mean)     |
+| Polar+LSTM  | (mean±std 3seeds) | Y/N | (mean±std 3seeds) | Y/N | (mean±std 3seeds) | Y/N | (mean±std) |
+| U-Net+FiLM  | (mean±std 3seeds) | Y/N | (mean±std 3seeds) | Y/N | (mean±std 3seeds) | Y/N | (mean±std) |
+| CA          | (mean±std 3seeds) | Y/N | (mean±std 3seeds) | Y/N | (mean±std 3seeds) | Y/N | (mean±std) |
+
+†LR: per-pixel LogisticRegression with the same clean lag inputs (lag-1=mask_{N-5},
+lag-2=mask_{N-10}, lag-3=mask_{N-15}) and the same 7 static priors. Single run per fold
+(LR is deterministic given random_state=0). Appears as a second reference baseline —
+neither a "deep architecture" nor a seed-averaged result. The decision rule applies to
+the three deep architectures only; LR is reported as context. **Do not** give LR
+lag-1=mask_{N-1} (contaminated interpolated year) — use the same clean-lag convention
+as the deep models above.
+
+**LR run count:** 3 folds × 1 = 3 runs. Adds negligible GPU time (LR trains in seconds
+on CPU). Total runs: 3 LR + 27 deep = 30.
 
 ### Required secondary diagnostics (same as Phase 2.5 standing requirement)
 
@@ -143,14 +157,16 @@ Margins are stated explicitly but architect may recalibrate based on observed va
 across the 27 runs. State the decision-rule outcome as a single sentence first, then
 rationale — no hedging.
 
+**"Beats persistence on fold X"** means: architecture's 3-seed mean IoU on fold X >
+persistence IoU on fold X. This is read directly from the "beats pers.?" column in the
+primary table — per-fold, not pooled. Mean margin = mean of (model_iou_fold −
+persistence_iou_fold) over the 3 folds, after any trivial-solution exclusions.
+
 | Tier | Condition | Action |
 |------|-----------|--------|
-| **Clear win** | Beats persistence on all 3 folds; mean margin (model IoU − persistence IoU) ≥ 0.05 across folds | Adopt leading architecture. Unlock Phase 3. |
-| **Suggestive** | Beats persistence on 2/3 folds; mean margin ≥ 0.03 | Report honestly. Architect decides before Phase 3 — likely unlocks with explicit caveat. |
-| **No win** | Fails on 2+ folds; OR mean margin < 0.03 across folds | Scope conversation required. Phase 3 does not unlock. Architect reassesses. |
-
-Per-fold margin = model_iou_fold − persistence_iou_fold. Mean margin = mean over 3
-folds. Persistence IoU per fold uses the previous-native-epoch definition above.
+| **Clear win** | "beats pers.?" = Y on all 3 folds; mean margin ≥ 0.05 | Adopt leading architecture. Unlock Phase 3. |
+| **Suggestive** | "beats pers.?" = Y on 2/3 folds; mean margin ≥ 0.03 | Report honestly. Architect decides before Phase 3 — likely unlocks with explicit caveat. |
+| **No win** | "beats pers.?" = N on 2+ folds; OR mean margin < 0.03 | Scope conversation required. Phase 3 does not unlock. Architect reassesses. |
 
 **Trivial-solution override.** If a model meets the margin threshold but the trivial-
 solution check fires (model IoU ≈ persistence IoU to within 0.01 for any fold), that
@@ -246,11 +262,15 @@ for fold A and similar for fold C; no new architecture work needed).
   (b) Persistence baseline uses IoU(mask_{N-5}, mask_N) — previous native epoch, NOT
   IoU(mask_{N-1}, mask_N). Reviewer must check which pair is used in the code.
   (c) Val-time lag inputs are the clean native-epoch lags specified above — NOT the
-  excluded interpolated years. (d) Cross-validated mean ± std computed over seeds then
-  over folds (not over all 27 runs jointly). (e) Trivial-solution check run: if any
+  excluded interpolated years. Same constraint applies to the LR baseline runs.
+  (d) "Beats persistence" is evaluated per-fold (not pooled): the "beats pers.?" column
+  in the primary table is the ground truth; do not pool across folds to determine tier.
+  (e) Cross-validated mean ± std for deep models computed over seeds then over folds
+  (not over all 27 runs jointly). (f) LR reported as a reference baseline only — not
+  subject to the three-tier decision rule. (g) Trivial-solution check run: if any
   model IoU ≈ persistence IoU to within 0.01 on any fold, confirm it is flagged and
-  investigated via recall/precision. (f) Decision rule applied honestly per the three-
-  tier table without hedging. (g) 2026 SAR label excluded from primary metric and
+  investigated via recall/precision. (h) Decision rule applied honestly per the three-
+  tier table without hedging. (i) 2026 SAR label excluded from primary metric and
   appears only in the required footnote.
 - **@data-validator**: (a) TRAIN_IDX, VAL_IDX, VAL_LAG_YEARS and PERSISTENCE_PAIR
   match the per-fold spec above exactly — cross-check year-to-index mapping.
