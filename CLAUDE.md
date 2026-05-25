@@ -25,19 +25,23 @@ Paris urban expansion forecasting pipeline. Predicts spatial probability heatmap
 
 ## Data status
 
-The urban-mask record is **dual-source**:
+**The urban-mask training record is GHSL-canonical throughout 1975–2025.**
 
-- **1975–2020 (GHSL canonical):** GHS-BUILT-S R2023A, real Sentinel-2 + Landsat-derived built-up surface. 100m native, reprojected and resampled to 256×256 grid. Replaces previous synthetic ellipse masks for this period.
-- **2021–2026 (SAR canonical):** Sentinel-1 SAR false-colour composites in `data/raw/satellite-images/`, R-channel-thresholded into binary masks. GHS-BUILT-S R2023A doesn't extend past 2020, so SAR is the only real-data source for the most recent 6 years.
-- **2014–2020 overlap:** SAR was previously canonical for this window, but with GHSL added in Phase 1 it is **demoted to cross-check role**. SAR-derived masks for these years are saved as `interim/` artefacts and used to generate the overlap report (`runs/phase-1-realdata/overlap_report.md`). Disagreement (especially IoU < 0.7 against GHSL) is surfaced as a finding, not silenced.
+`paris_urban_stack.npy` (52 frames, 1975–2026) is constructed as:
+- **1975–2025 (51 frames): GHSL canonical.** GHS-BUILT-S R2023A native epochs (1975, 1980, 1985, …, 2020) reprojected and resampled to 256×256 at 100m. Intermediate years linearly interpolated and re-thresholded at the 0.5 boundary. The 2025 frame is the forward projection of the 2015→2020 trend (GHSL R2023A has no native 2025 epoch). The dataset is therefore internally consistent: all 51 training and val-era frames derive from the same GHSL-lineage sensor and methodology.
+- **2026 (1 frame): SAR-derived.** Sentinel-1 false-colour composite JPEG, R-channel threshold at 50 DN. This is the only non-GHSL frame in the stack.
 
-The previous synthetic 1970–2013 ellipse masks live in `data/archive/` for reproducibility of Phase 0 results and for A/B comparison if needed. They are no longer in the active pipeline.
+**"SAR canonical for 2021–2026" was specified in earlier CLAUDE.md versions but was not delivered by Phase 1 and is formally retired.** The Phase 1 task briefs (Tasks 003/007) explicitly assigned GHSL as canonical for 1975–2025 and SAR only for 2026. The overlap report (Task 007, `runs/phase-1-realdata/overlap_report.md`) showed GHSL/SAR IoU of 0.24–0.32 across all 8 overlap years (native and interpolated), confirming that the SAR 1:1-resize geo-alignment assumption was unreliable. Phase 2.5b (2026-05-25) confirmed this was the right decision: 0.316 = IoU(any GHSL prediction, SAR_2026) — a fixed inter-sensor coefficient, not a learnable target.
+
+**SAR data is retained as a visualisation layer, not a training/evaluation source.** The Sentinel-1 false-colour composites (2014–2026 JPEGs in `data/raw/satellite-images/`) are used in Phase 6 as the "SAR-methodology observation" toggle alongside the GHSL-methodology model forecast and the GHS-WUP-R2025A projection. The ~0.316 inter-sensor IoU is displayed explicitly in the frontend as a known property, not hidden.
+
+**Strategic positioning:** This project is a **GHSL-space high-resolution forecast** — what the GHSL optical-satellite methodology would see at Paris at 100m in 2026–2100. Calibrated against GHS-WUP-R2025A (which shares GHSL data lineage for 1975–2020 and extends it with CRISP forecasts to 2100 at 1km). The 100m vs 1km resolution difference is the primary narrative differentiator, not sensor methodology.
+
+**2014–2020 GHSL/SAR overlap:** SAR-derived masks for 2014–2025 are saved as `data/interim/sar_masks_binary/` artefacts and used only for the overlap report. They are not in the training pipeline. Disagreement is documented as a finding, not silenced.
+
+The previous synthetic 1970–2013 ellipse masks live in `data/archive/` for reproducibility of Phase 0 results. They are no longer in the active pipeline.
 
 **Socioeconomic data is real**, not synthetic: population, GDP, unemployment, home_sales sources from INSEE / equivalent agencies, 1970–2026 (or as far as publicly available). Documented per-source in `data/raw/socioeconomic/README.md`. One known issue with the home_sales column is flagged in known issues #14 below.
-
-**`city_expansion_timeseries.csv` is misplaced in `data/raw/`** — it is a *derived* artefact extracted by `01_morphological.ipynb` from urban masks (currently the synthetic ones), not a raw source. Phase 1 task: move to `data/archive/synthetic_city_expansion_timeseries.csv` and regenerate from real GHSL masks into `data/processed/timeseries.csv`.
-
-**SAR processing limitation (known, future work).** The Sentinel-1 inputs are false-colour RGB JPEGs, which are visualisation products rather than raw SAR data. The thresholding logic in `02_rasters.ipynb` operates on the R channel of these composites. The proper remote-sensing pipeline would consume GRD or SLC products directly from Copernicus DataSpace and threshold actual backscatter values. This is a Phase 2+ improvement opportunity, not a Phase 1 blocker, and only matters for the 6 years (2021–2026) where SAR is canonical. Documented in `data/raw/satellite-images/README.md`.
 
 ## CRISP context — the canonical reference
 
@@ -49,7 +53,7 @@ Three R2025A products are downloadable from `human-settlement.emergency.copernic
 - **GHS-WUP-DEGURBA** — Degree of Urbanisation classification (8 classes), same coverage — used as categorical reference + multi-city pretraining standardisation signal
 - **GHS-WUP-POP** — population distribution, same coverage — optional input feature
 
-The project is positioned as a higher-resolution (~80–100m), interactive, locally-tuned Paris view, calibrated *against* the official UN/JRC/VU/PBL projection — not a replacement for it. CRISP appears as: required Phase 1 ingestion (`crisp_built.npy`, `crisp_degurba.npy`, optionally `crisp_pop.npy`), Phase 4 quantitative forecast comparison at 2030/2050/2075/2100 horizons, Phase 6 visualisation overlay (confirmed feature, not optional).
+The project is positioned as a **GHSL-space high-resolution forecast (100m, Paris-specific)**, calibrated *against* the official UN/JRC/VU/PBL projection — not a replacement for it. The frontend visualises three views of the same question: (a) our GHSL-methodology forecast at 100m, (b) SAR-methodology Sentinel-1 observations (a different sensor, a different definition of urban), and (c) GHS-WUP-R2025A at 1km. The sensor modality difference is displayed transparently rather than hidden. CRISP appears as: required Phase 1 ingestion (`crisp_built.npy`, `crisp_degurba.npy`, optionally `crisp_pop.npy`), Phase 4 quantitative forecast comparison at 2030/2050/2075/2100 horizons, Phase 6 visualisation overlay (confirmed feature, not optional).
 
 CRISP shares historical data lineage with us: 1975–2020 in GHS-WUP is GHSL aggregated to 1km. Our project uses GHS-BUILT-S R2023A directly at 100m. Same source, different resolution.
 
@@ -163,7 +167,7 @@ These are not bugs to chase casually — they're the structural problems the pha
 
 1. **Synthetic labels for 1970–2013** — ellipse masks procedurally generated from morphological stats. Phase 0 confirmed: per-pixel LR with lag features beats the deep model 0.94 vs 0.47 IoU on this synthetic data. Highest-priority fix; Phase 1 replaces with GHS-BUILT-S R2023A.
 2. **Synthetic static priors** — road density, elevation, slope, water mask are all synthetic. Phase 1 replaces with OSM + DEM + GHS-BUILT-H + GHS-POP.
-3. **Tiny dataset** — 6 years of SAR canonical (2021–2026), ~10 GHSL epochs (1975–2020) with linear interpolation between, ~52 years total. Augmentation alone won't fix this; multi-city pretraining (Phase 3) is the planned mitigation.
+3. **Tiny dataset** — 10 native GHSL epochs (1975–2020) with linear interpolation for intermediate years, ~51 GHSL frames total plus 1 SAR frame (2026, not used for training evaluation). Augmentation alone won't fix this; multi-city pretraining (Phase 3) is the planned mitigation.
 4. **Deep model has no lag-of-mask inputs [carry-forward].** LR's win in Phase 0 wasn't only synthetic-data circularity — LR had `urban_{t-1,2,3}` as features, the deep model didn't see them at all. Phase 2 top-priority task: add these as channels to the CNN refinement stage. Without this, even on real GHSL data the deep model is fighting LR with one hand tied.
 5. **BiLSTM train/inference mismatch** — bidirectional at training, no future context at inference. Phase 2 fix: switch to unidirectional.
 6. **Spatial augmentation breaks directional features** — H-flip on labels while keeping directional feature components is contradictory signal. Phase 2 fix: drop spatial augmentation.
@@ -173,7 +177,7 @@ These are not bugs to chase casually — they're the structural problems the pha
 10. **Checkpoint selection by val_loss, not val_IoU [carry-forward].** Best val_loss checkpoint may not be best val_IoU checkpoint. Small Phase 2 task to switch.
 11. **Architecture not yet validated.** Polar+LSTM is a strong prior with no evidence yet of pulling its weight against simpler alternatives. Phase 2.5 (promoted from old Phase 7) tests U-Net + CA before the heavy Phase 3 pretraining commitment.
 12. **No uncertainty quantification** — point estimates only. Phase 5 addresses with MC Dropout + ensemble, optionally conformal.
-13. **SAR inputs are JPEGs, not raw SAR** — operates on R-channel of false-colour composites rather than backscatter values. Only matters for the 6 SAR-canonical years (2021–2026). Phase 2+ improvement: ingest GRD products from Copernicus DataSpace.
+13. **SAR inputs are JPEGs, not raw SAR** — operates on R-channel of false-colour composites rather than backscatter values. After Phase 2.5b Path B selection, SAR is a **visualisation-layer source only** (not training/evaluation). The JPEG limitation matters for the quality of the "SAR-methodology observation" toggle in Phase 6. Future-work item: ingest GRD products from Copernicus DataSpace for a higher-fidelity SAR visualisation layer. Not a training blocker.
 14. **`home_sales` column has a freeze 2007+** — values flatlined at the same constant from 2007 onward across the entire pipeline output. Probably reflects a real source-data issue (publisher methodology change or stopped publishing) but needs investigation. Pre-Phase-1 or early Phase 1 task: open the raw `home_sales.csv` to determine whether the freeze is in raw or introduced by `preprocessing.ipynb`. If raw, document and decide whether to drop the feature post-2007 or accept the freeze as a known limitation.
 15. **`city_expansion_timeseries.csv` is misplaced in `data/raw/`** — it's a derived artefact from synthetic urban masks, not a raw source. Phase 1 moves it to `data/archive/synthetic_city_expansion_timeseries.csv` and regenerates from real GHSL masks.
 

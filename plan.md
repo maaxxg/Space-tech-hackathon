@@ -58,6 +58,7 @@ This reframes Phase 1 (CRISP ingestion is now **required**, not optional), Phase
 
 - **2026/Cat-A ratio as defensibility artefact.** The ratio heuristic (near 0.316 = red flag, > 0.5 = first signal of learning) should be included in any buyer-facing project report or PROJECT_REPORT.md update. It demonstrates the project understands its own failure modes — a meaningful differentiator from projects that report aggregate metrics without diagnosing artefacts.
 - **Brier score is not an honest calibration metric under persistence-copy.** When a model learns to copy lag-1 masks, predicted probabilities approach 0 or 1 everywhere, which mechanically lowers Brier even without genuine calibration improvement. Do not cite Brier improvement as evidence of calibration progress if recall ≈ 1.0 or if the 2026 CASE 1 override pattern applies. The honest calibration baseline is the ECE and Brier of the post-Phase-2.5 winning architecture on 2026 specifically (where persistence-copy cannot inflate the scores). Phase 5 must not use Task 011 Brier (0.065) as its calibration starting point.
+- **Data-construction-verification gate (standing operating procedure, applies to all phase transitions).** When a val metric changes status from "soft data point / excluded" to "primary metric," run a quick LR oracle check before building any architecture experiments around it: train LR on the available features, verify the ceiling is above the inter-sensor floor, and confirm the target is learnable. If the LR oracle matches persistence to within noise (as happened at Phase 2.5 with Cat-B/2026), the target is not learnable from the training data and the metric must not become the primary signal. This check takes <1 minute for per-pixel LR and gates weeks of experiment time. Future Task Briefs that promote a metric from soft to primary must include this check as an acceptance criterion, and reviewers must confirm it ran.
 
 ## Status legend
 
@@ -260,54 +261,37 @@ Key structural facts:
 
 ---
 
-## Phase 2.5b — Sensor-modality gap resolution  `[ ]` — architect decision required
+## Phase 2.5b — Sensor-modality gap resolution  `[x]` — COMPLETE 2026-05-25; Path B selected
 
-**Diagnostic result (2026-05-25):** LR-no-lag1 = 0.315958, LR-with-lag1 = 0.315939, persistence = 0.315945. Spread = 0.000019 (floating-point noise). All three are the same number.
+**Diagnostic result:** LR-no-lag1 = 0.315958, LR-with-lag1 = 0.315939, persistence = 0.315945. Spread = 0.000019 (floating-point noise). All three are the same number. Task 017 (delta-target) cancelled — it would also produce 0.316.
 
-**This rules out delta-target reformulation as the fix.** Task 017 as designed is cancelled. The reason LR-no-lag1 scores identically to LR-with-lag1 is not "lag-2/3 substitute for lag-1" — it is that ANY GHSL-derived prediction, regardless of features used, has IoU ≈ 0.316 against the SAR_2026 label. This is a measurement of inter-sensor agreement between the GHSL optical-multispectral urban detection methodology and the Sentinel-1 SAR R-channel threshold methodology for Paris. It is a fixed coefficient, not a learnable quantity.
-
-**Root cause: Phase 1 diverged from the CLAUDE.md spec for the urban_stack.** CLAUDE.md specifies SAR as canonical for 2021–2026. `meta.json` reveals what was actually built:
-- `ghsl_canonical_years`: 1975–2025 (51 years, all GHSL or GHSL-interpolated)
+**Root cause confirmed.** `meta.json` reveals the actual dataset construction:
+- `ghsl_canonical_years`: 1975–2025 (51 years, all GHSL or GHSL-linearly-interpolated/extrapolated)
 - `sar_canonical_years`: [2026] only
 
-The paris_urban_stack.npy is 51 GHSL-derived frames + 1 SAR-derived frame. The entire training set (1975–2014) is GHSL. Every lag feature available at inference time is GHSL. The 2026 val label is SAR. No learning algorithm trained on GHSL data can exceed IoU(GHSL_prediction, SAR_2026) ≈ 0.316 on the 2026 label, because that is the maximum agreement the two sensor modalities achieve on Paris urban extent by construction.
+paris_urban_stack.npy is 51 GHSL-derived frames + 1 SAR-derived frame. 0.316 = IoU(GHSL_methodology, SAR_R-channel_threshold) for Paris urban extent — a fixed inter-sensor agreement coefficient, not a learnable quantity. Any GHSL-trained prediction, regardless of architecture or features, will score ≈ 0.316 against the SAR_2026 label by construction.
 
-**The valuation design is broken.** Using the one SAR-derived label as the primary evaluation metric (Cat-B) for a GHSL-trained model is not measuring forecasting skill — it is measuring cross-sensor calibration error.
+**Retrospective: what was flagged vs what was missed.**
 
-**Three paths. Architect must pick one before any new task is authored.**
+- **WAS explicitly flagged in Phase 1:** Task 003 brief stated "GHSL canonical for 1975–2025 + SAR for 2026 (52 years total)" — the dual-source decision was documented. Task 007 brief confirmed it. Phase 1 results.md (Task 010 rebaseline) explicitly designated Cat-B/2026 as "a soft data point... not load-bearing for the escalation decision," flagged the SAR-2026 geo-alignment uncertainty (IoU 0.24–0.32 across all overlap years, GHSL urban fraction ~75% vs SAR ~31%), and excluded Cat-B from the Phase 1 decision rule.
+- **WHAT WAS MISSED:** At the Phase 1→Phase 2 checkpoint, Task 011 (lag-of-mask) promoted Cat-B/2026 from "soft data point, not load-bearing" (Phase 1) to "primary diagnostic metric for the CASE 1 override" (Phase 2) without verifying that 0.316 was a learnable ceiling. No LR oracle check was required as a Phase 2 entry gate. The same assumption carried into Phase 2.5 (Tasks 014/015) and the Case D decision rule. The LR-without-lag1 diagnostic that resolved this took 30 seconds to run — it should have been the first thing done when Cat-B became the primary signal.
+- **Process fix:** Standing operating procedure "data-construction-verification gate" added to Decision principles above. Any future metric promotion from soft to primary requires an LR oracle check as an acceptance criterion before experiments begin.
 
-**Path A — Rebuild urban_stack with SAR canonical for 2021–2026 (what Phase 1 should have delivered).**
-- Re-run Phase 1 (`02_rasters.ipynb`) with the dual-source intent honoured: urban_stack years 2021–2025 use SAR-derived binary masks (not GHSL-extrapolated), 2026 remains SAR.
-- The model then trains on GHSL-to-SAR transitions (2019→2020→2021 is the boundary) and the lag features at inference time for 2026 are SAR-derived.
-- A sensor-modality gap still exists at the 2020/2021 boundary (GHSL training → SAR val at 2021), but the model has seen SAR labels during training and can partially generalise.
-- This is the highest-fidelity path but requires re-running the pre-processing pipeline and re-running all Phase 2/2.5 experiments.
-- Effort: ~2–3 days for data rebuild, ~1 week for re-runs.
+**Path B selected — GHSL-space evaluation with three holdouts.** Reasoning: Path A restores original design intent but Task 007 overlap_report.md showed GHSL/SAR IoU 0.24–0.32 across all overlap years — a properly rebuilt dual-source stack would still expose the sensor modality gap, just with 6 frames instead of 1. Path C's calibration quality is bounded by the overlap IoU (≤ 0.32), which is too low to trust. Path B reframes the project honestly as "GHSL-space high-resolution forecasting, 100m, Paris-specific, calibrated against GHS-WUP-R2025A at 1km" — defensible, aligned with CRISP's own data lineage, shippable in ~1 week.
 
-**Path B — GHSL-only evaluation (fastest, most conservative).**
-- Remove 2026 from the primary metric entirely. Declare 0.316 as the inter-sensor coefficient and document it explicitly in all results.
-- Restructure the val split: hold out the 2020 native GHSL epoch as the test set. Train on 1975–2019. Primary metric = IoU(prediction, GHSL_2020).
-- Model outputs are explicitly framed as "GHSL-space forecasts" — what optical satellite urban detection would see at future dates. Comparison against SAR carries the explicit caveat that ≈0.316 IoU is expected from sensor mismatch alone.
-- Requires re-running all Phase 2/2.5 experiments under the new split.
-- Effort: ~1 week for re-runs.
+**Path B additions:**
+1. **SAR retained as secondary visualisation layer.** Not dropped. The Sentinel-1 composites are held in `data/raw/satellite-images/`. Phase 6 frontend exposes three toggleable layers: (a) GHSL-methodology forecast (our model, 100m), (b) SAR-methodology observation (Sentinel-1, where available), (c) GHS-WUP-R2025A projection (1km). Modality gap becomes a feature — three honest views of the same question — not a flaw to hide.
+2. **Three holdouts, not one.** Hold out 2015, 2020, and 2025 in turn. Train three models; report cross-validated IoU. Small-dataset robustness check.
 
-**Path C — Cross-calibrate SAR to GHSL, then re-label 2026.**
-- Use the 2014–2020 overlap period (SAR cross-check vs GHSL canonical, documented in Phase 1 overlap_report.md) to learn a pixel-level calibration from SAR-mask-space to GHSL-mask-space.
-- Replace the SAR_2026 label with a calibrated estimate of "what GHSL would see in 2026". Then 2026 becomes a GHSL-equivalent extrapolation target.
-- Most technically complex; calibration quality depends on the 2014–2020 overlap IoU (if SAR/GHSL agreement is poor in the overlap window, calibration will be noisy).
-- Effort: ~1 week for calibration development + re-runs. Risk: if overlap IoU < 0.7, calibration is unreliable and this path collapses to Path B anyway.
+**Next task: Task 018 — Path B re-evaluation.** See `misc/coding-team/phase-2-5b/018-path-b-ghsl-holdout-evaluation.md`.
 
-**Standing guidance pending path decision:**
-- Do NOT run Task 017 (delta-target). It will produce 0.316.
-- Do NOT proceed to Phase 3 (pretraining on 30 cities with a broken val metric is worse than the current situation).
-- The existing phase-2-fixes results (Tasks 011/014/015) remain valid as characterisation of model behaviour under the broken val metric. They are not wasted — they confirmed the sensor-modality gap diagnosis.
-
-**Dependencies:** Architect picks a path. Developer re-runs Phase 1 preprocessing (Path A or C) or restructures the val split (Path B).
+**Dependencies:** Task 018 implementation.
 
 ---
 
-## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Phase 2.5b path decision
+## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Task 018 outcome
 
-**⛔ PAUSED (2026-05-17, extended 2026-05-25).** Phase 2.5b diagnosis: 2026 is not a learnable forecasting target from GHSL training data — it measures cross-sensor agreement (0.316 = IoU(GHSL, SAR) for Paris). Proceeding to Phase 3 under the current val metric would scale a broken evaluation to 30 cities. Phase 3 is re-unlocked only after the Phase 2.5b path decision is implemented and at least one model demonstrates val IoU above the inter-sensor floor on a sensor-matched val set.
+**Gate condition (updated 2026-05-25):** Phase 3 is unlocked after Task 018 (Path B GHSL-holdout evaluation) completes and at least one architecture demonstrates val IoU on held-out native GHSL epochs that meaningfully exceeds the persistence baseline computed on those same epochs. The dataset is now internally consistent (all GHSL), so multi-city pretraining is appropriate once the within-GHSL learning signal is confirmed. Do not proceed to Phase 3 if Task 018 shows the deep model cannot beat persistence even within a sensor-matched evaluation.
 
 **Goal:** Address data scarcity. ~50 samples → ~2,500 samples by pretraining on European cities and fine-tuning on Paris.
 
@@ -394,7 +378,11 @@ The paris_urban_stack.npy is 51 GHSL-derived frames + 1 SAR-derived frame. The e
 - Scenario divergence (low / median / high feature trajectories) as toggleable layers or smooth animation between them.
 - Past years sharp; future years progressively blur as uncertainty grows.
 - Year scrubber, play/pause, scenario toggle.
-- **CRISP overlay toggle (confirmed feature).** Side-by-side or A/B toggle: "ours at 100m vs GHS-WUP-R2025A at 1km." This is the project's strongest visual narrative — same forecast question, different resolution, different conclusions where they differ. Show the 1km native CRISP rendered as larger pixels alongside our 100m fine-grained prediction; do *not* upsample CRISP for this view (the resolution difference is the story).
+- **Three-layer toggle (confirmed feature — all three required).** The sensor-modality finding (Phase 2.5b) surfaces a narrative opportunity. Frontend exposes three independently toggleable views at each year:
+  - **(a) GHSL-methodology forecast** — our model at 100m, what optical satellite urban detection methodology would see. This is the model output. Historical years: actual GHSL data; future years: model predictions.
+  - **(b) SAR-methodology observation** — Sentinel-1 false-colour composite binary masks from `data/raw/satellite-images/`, shown where available (2014–2026). Displayed alongside model predictions as a "different sensor, different definition of urban" reference. The ~0.316 IoU against GHSL is shown explicitly as an annotation ("Note: SAR and GHSL agree on ~32% of urban pixels by construction — different sensors, not model error").
+  - **(c) GHS-WUP-R2025A projection** — the official UN/JRC/VU/PBL 1km gridded forecast, rendered at native 1km resolution (larger pixels). "Same forecast question, official methodology, coarser resolution." Show side-by-side or overlaid.
+  The three-layer design reframes the sensor modality gap from a flaw into an honest feature: three definitions of "urban," transparently displayed.
 - **DEGURBA classification overlay (optional).** GHS-WUP-DEGURBA's 8-class categorical projection as a categorical reference layer — "where CRISP says 'urban centre' vs 'sub-/periurban'" at each forecast year. Useful for the "official categorisation vs our continuous prediction" story.
 
 **Decision rule:** Visualisation is honest if a viewer comes away thinking "we don't know the future precisely, but here's the range of plausible outcomes, and here's how it compares to the official UN-endorsed projection." Not "here's what Paris will look like in 2076."
@@ -411,7 +399,7 @@ The paris_urban_stack.npy is 51 GHSL-derived frames + 1 SAR-derived frame. The e
 
 These are real improvements but not in scope for the 6–8 week roadmap:
 
-- **Replace SAR JPEG composites with raw Copernicus DataSpace SAR products.** Threshold backscatter directly rather than R-channel of false-colour composite. Affects only 2021–2026 (the SAR-canonical years). Adds a real but bounded improvement to the most recent observations.
+- **Upgrade SAR visualisation layer with raw Copernicus DataSpace SAR products.** Threshold backscatter directly rather than R-channel of false-colour composite. Improves fidelity of the SAR observation layer in the Phase 6 frontend. No longer affects training — SAR is visualisation-only after Phase 2.5b Path B selection.
 - **Pre-1975 historical extension via IGN maps.** Manual scanning + digitisation of 1970–1974 IGN topographic maps. Significant effort; only worth doing if a buyer requires the extra 5 years of history.
 - **Replace home_sales feature with successor publication** if such a thing exists. Drops the 2007+ freeze limitation.
 
