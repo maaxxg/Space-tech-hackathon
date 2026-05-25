@@ -25,20 +25,48 @@ native epochs total.
 
 Run three holdout folds:
 
-| Fold | Held-out epoch | Train native epochs | Interpolated years in train |
-|------|---------------|---------------------|-----------------------------|
-| A    | 2015          | 1975,1980,1985,1990,1995,2000,2005,2010,2020,2025 (9) | all between train epochs    |
-| B    | 2020          | 1975,1980,1985,1990,1995,2000,2005,2010,2015,2025 (9) | all between train epochs    |
-| C    | 2025          | 1975,1980,1985,1990,1995,2000,2005,2010,2015,2020 (9) | all between train epochs    |
+| Fold | Held-out epoch | Train native epochs (9) | Interpolated years EXCLUDED from train | Interpolated years IN train |
+|------|---------------|-------------------------|----------------------------------------|-----------------------------|
+| A    | 2015          | 1975,1980,1985,1990,1995,2000,2005,2010,2020,2025 | 2011–2019 (derived from 2015) | 1976–2010, 2021–2024 |
+| B    | 2020          | 1975,1980,1985,1990,1995,2000,2005,2010,2015,2025 | 2016–2024 (derived from 2020) | 1976–2015 |
+| C    | 2025          | 1975,1980,1985,1990,1995,2000,2005,2010,2015,2020 | 2021–2024 (derived from 2025) | 1976–2020 |
 
-**Train set for each fold:** all GHSL-canonical years (interpolated + native) up to and
-excluding the held-out epoch. The 2026 SAR frame is **excluded from all train, val, and
-test steps** in this task. It is no longer a training or evaluation target.
+**Leakage rule — interpolated year exclusion (Option B).** Any interpolated year whose
+value is derived from the held-out native epoch is excluded from training. This means:
+for a held-out epoch N, the excluded range is all years strictly between the neighbouring
+native epochs (N−5 exclusive, N+5 exclusive). Years outside that window are not derived
+from N and may be included. 2026 (SAR) is excluded from all folds.
 
-**Val set:** the held-out native epoch (1 year) only.
+This gives ~40–50 training years per fold — far more than Option A (native-only, 9 years),
+which is too data-starved for the model to train at all.
 
-**Persistence baseline:** for each held-out epoch `t`, IoU(urban_{t-1}, urban_t). This
-is the direct comparator — the minimum any model must beat to demonstrate learning.
+**Val set:** the held-out native epoch only (1 year — primary metric).
+
+**Val-time lag inputs — use clean lags only.** At val time, the model receives lag-1,
+lag-2, lag-3 masks. These must NOT be interpolated years derived from the held-out epoch.
+Use the last non-contaminated native epoch and its predecessors:
+
+| Fold | lag-1 at val | lag-2 at val | lag-3 at val |
+|------|-------------|-------------|-------------|
+| A (holdout 2015) | urban_2010 | urban_2005 | urban_2000 |
+| B (holdout 2020) | urban_2015 | urban_2010 | urban_2005 |
+| C (holdout 2025) | urban_2020 | urban_2015 | urban_2010 |
+
+Assert in code that val-time lag indices all correspond to years NOT in the excluded
+interpolated window. Developer must add an explicit assertion that fires at val-sample
+construction time.
+
+**Persistence baseline — previous native GHSL epoch.** For held-out epoch N:
+`persistence = IoU(mask_{N-5}, mask_N)` — predict the previous native epoch as the
+answer. Per-fold:
+- Fold A: IoU(GHSL_2010, GHSL_2015)
+- Fold B: IoU(GHSL_2015, GHSL_2020)
+- Fold C: IoU(GHSL_2020, GHSL_2025)
+
+This is the honest comparator: what you'd predict if you knew only the state 5 years
+ago and nothing from the contaminated interpolation window. **Do not use IoU(urban_{N-1},
+urban_N) as the persistence baseline** — the year N−1 is an interpolated frame derived
+from N and would produce an artificially inflated baseline (IoU ≈ 0.95+).
 
 ### Why three holdouts, not one
 
@@ -90,7 +118,16 @@ For every (fold, architecture, seed) run, record:
 - area_loss magnitude at convergence (is the constraint engaging?)
 - val_recall and val_precision at the best checkpoint
 - predicted urban area vs label urban area at the held-out epoch
-- per-year IoU for the ±5 interpolated-year window around the held-out epoch
+- per-year IoU for the ±5 interpolated-year window around the held-out epoch (secondary context only — not folded into headline metric)
+
+**Trivial-solution check — "copy mask_{N-5}" attractor.** Under the clean-lag design,
+lag-1 at val time is urban_{N-5} (the previous native epoch). A model could learn to
+copy lag-1 verbatim — which would achieve exactly IoU(mask_{N-5}, mask_N), the same
+number as the persistence baseline. This is a meaningful negative finding (same
+failure mode as Phase 2.5's persistence-copy, just wearing different clothes). Detect it
+by checking: if model IoU ≈ persistence IoU to within 0.01, flag as probable trivial
+solution and confirm by inspecting val_recall (should be ≈ recall of mask_{N-5} vs
+mask_N, not 1.0). Area-loss and recall/precision diagnostics are the detection mechanism.
 
 ### SAR-2026 footnote (required in results.md)
 
@@ -102,23 +139,28 @@ signal for a GHSL-trained model. Not reported as a primary metric."
 
 ## Decision rule
 
-**Both conditions must hold for Phase 3 to unlock:**
+Margins are stated explicitly but architect may recalibrate based on observed variance
+across the 27 runs. State the decision-rule outcome as a single sentence first, then
+rationale — no hedging.
 
-1. At least one architecture achieves mean cross-validated IoU > persistence + 0.05
-   (where persistence mean = mean of the three fold-specific persistence baselines).
-2. The leading architecture is consistent across folds (no single fold is driving the
-   mean — require: fold-to-fold std of model IoU < 0.10).
+| Tier | Condition | Action |
+|------|-----------|--------|
+| **Clear win** | Beats persistence on all 3 folds; mean margin (model IoU − persistence IoU) ≥ 0.05 across folds | Adopt leading architecture. Unlock Phase 3. |
+| **Suggestive** | Beats persistence on 2/3 folds; mean margin ≥ 0.03 | Report honestly. Architect decides before Phase 3 — likely unlocks with explicit caveat. |
+| **No win** | Fails on 2+ folds; OR mean margin < 0.03 across folds | Scope conversation required. Phase 3 does not unlock. Architect reassesses. |
 
-| Outcome | Interpretation | Action |
-|---------|---------------|--------|
-| Condition 1 and 2 both met | At least one model genuinely learns spatial patterns from GHSL data | Adopt leading architecture. Unlock Phase 3. |
-| Condition 1 met, condition 2 not | One fold is dominating; dataset too small for reliable comparison | Report honestly; consider ensemble or additional folds before Phase 3 |
-| Neither condition met | Model cannot beat persistence even within a sensor-matched evaluation | Project-scope decision required. Phase 3 does not unlock. Architect reassesses. |
+Per-fold margin = model_iou_fold − persistence_iou_fold. Mean margin = mean over 3
+folds. Persistence IoU per fold uses the previous-native-epoch definition above.
 
-**Secondary: architecture ranking.** If multiple architectures clear both conditions,
-the one with the highest mean cross-validated IoU proceeds to Phase 3. If they are
-within 0.02 of each other, prefer CA (fewest parameters, best multi-city transfer
-properties).
+**Trivial-solution override.** If a model meets the margin threshold but the trivial-
+solution check fires (model IoU ≈ persistence IoU to within 0.01 for any fold), that
+fold is excluded from the margin count and the "beats persistence" count. A model that
+copies mask_{N-5} cannot receive a "clear win" or "suggestive" verdict, even if the
+raw IoU number formally exceeds the persistence value due to rounding noise.
+
+**Architecture ranking.** If multiple architectures reach the same tier, use mean margin
+to rank. Within 0.02 of each other: prefer CA (fewest parameters, best multi-city
+transfer). If polar+LSTM wins outright, keep it (familiarity, existing code).
 
 ## Outputs
 
@@ -149,37 +191,44 @@ runs/phase-2-5b/
 
 ## Implementation note: train/val split per fold
 
-For fold A (holdout 2015):
-- `TRAIN_IDX`: all stack indices corresponding to years 1975–2014 (40 years)
-- `VAL_IDX`: [index of 2015] (1 year — primary metric)
-- `VAL_SECONDARY_IDX`: indices for 2016–2019 (4 supplementary years, secondary only)
-- The 2026 index (51) is excluded from all splits
+Stack indices: year 1975 = index 0, year 2026 = index 51. ALL_YEARS = list(range(1975, 2027)).
 
-For fold B (holdout 2020):
-- `TRAIN_IDX`: all stack indices for years 1975–2019 (45 years)
-- `VAL_IDX`: [index of 2020]
-- `VAL_SECONDARY_IDX`: indices for 2021–2024 (secondary only)
+**Fold A (holdout 2015, index 40):**
+- `TRAIN_IDX`: stack indices for years 1975–2010 (indices 0–35) + 2020–2025 (indices 45–50)
+  = years not derived from 2015. Interpolated years 2011–2019 (indices 36–44) excluded.
+- `VAL_IDX`: [40] — year 2015, primary metric
+- `VAL_SECONDARY_IDX`: [] — no clean supplementary years available without contamination
+- `VAL_LAG_YEARS`: lag-1=2010, lag-2=2005, lag-3=2000 (all from TRAIN_IDX, clean)
+- `PERSISTENCE_PAIR`: (index 35, index 40) = (urban_2010, urban_2015)
 
-For fold C (holdout 2025):
-- `TRAIN_IDX`: all stack indices for years 1975–2024 (50 years)
-- `VAL_IDX`: [index of 2025]
-- `VAL_SECONDARY_IDX`: [] (no interpolated years after 2025 before 2026 boundary)
+**Fold B (holdout 2020, index 45):**
+- `TRAIN_IDX`: stack indices for years 1975–2015 (indices 0–40) + 2025 (index 50)
+  = years not derived from 2020. Interpolated years 2016–2024 (indices 41–49) excluded.
+- `VAL_IDX`: [45] — year 2020, primary metric
+- `VAL_SECONDARY_IDX`: [] — 2016–2024 are all contaminated
+- `VAL_LAG_YEARS`: lag-1=2015, lag-2=2010, lag-3=2005 (all from TRAIN_IDX, clean)
+- `PERSISTENCE_PAIR`: (index 40, index 45) = (urban_2015, urban_2020)
 
-The lag-of-mask inputs for the first val year in each fold use the last training year's
-mask as lag-1. Assert that no val-set mask is accessed as a lag for a training sample.
+**Fold C (holdout 2025, index 50):**
+- `TRAIN_IDX`: stack indices for years 1975–2020 (indices 0–45)
+  = years not derived from 2025. Interpolated years 2021–2024 (indices 46–49) excluded.
+- `VAL_IDX`: [50] — year 2025, primary metric
+- `VAL_SECONDARY_IDX`: [] — 2021–2024 contaminated, 2026 excluded (SAR)
+- `VAL_LAG_YEARS`: lag-1=2020, lag-2=2015, lag-3=2010 (all from TRAIN_IDX, clean)
+- `PERSISTENCE_PAIR`: (index 45, index 50) = (urban_2020, urban_2025)
 
-## Leakage guard (critical)
+Index 51 (year 2026, SAR) is excluded from all folds.
 
-The linear interpolation means `mask[t] = mask[t+1]` for years immediately before
-a native epoch. This is documented in Phase 1 results.md. It means lag-1 for the
-held-out native epoch will often equal the held-out target exactly (i.e., persistence
-is a near-perfect predictor for interpolated neighbours of native epochs). This is
-expected and is not leakage — the interpolation is a property of the labels, not of
-the model. The persistence baseline reports this directly. The cross-validated IoU
-difference (model vs persistence) is the signal we care about.
+## Leakage guard (critical, two assertions required)
 
-ml-reviewer must verify: no future mask (including the held-out epoch) appears as
-a lag input for any training sample.
+**Assertion 1 — no val-epoch mask in training:** Assert that `VAL_IDX[0]` does not
+appear in `TRAIN_IDX`. Trivial but explicit.
+
+**Assertion 2 — no contaminated lag at val time:** At val-sample construction, assert
+that all three lag indices (lag-1, lag-2, lag-3) are in `TRAIN_IDX` (i.e., are
+non-contaminated years). If the code falls back to using the excluded interpolated range
+(e.g., 2019 as lag-1 for fold B), this assertion fires visibly. ml-reviewer must confirm
+both assertions are present and fire at runtime during a dry run.
 
 ## Dependencies
 
@@ -193,11 +242,20 @@ for fold A and similar for fold C; no new architecture work needed).
 
 ## Reviewers
 
-- **@ml-reviewer**: no temporal leakage between folds, persistence baseline computed
-  correctly per fold, cross-validated mean ± std computed over seeds then over folds
-  (not over all 9 runs jointly), decision rule applied honestly without hedging.
-  Confirm: 2026 SAR label excluded from primary metric and appears only in footnote.
-- **@data-validator**: train/val split indices correct per fold, lag inputs respect
-  fold boundaries, run_config.json records the fold definition and held-out epoch
-  for every seed, aggregate_summary.json machine-readable and consistent with
-  results.md headline table.
+- **@ml-reviewer**: (a) Both leakage assertions present and confirmed firing at runtime.
+  (b) Persistence baseline uses IoU(mask_{N-5}, mask_N) — previous native epoch, NOT
+  IoU(mask_{N-1}, mask_N). Reviewer must check which pair is used in the code.
+  (c) Val-time lag inputs are the clean native-epoch lags specified above — NOT the
+  excluded interpolated years. (d) Cross-validated mean ± std computed over seeds then
+  over folds (not over all 27 runs jointly). (e) Trivial-solution check run: if any
+  model IoU ≈ persistence IoU to within 0.01 on any fold, confirm it is flagged and
+  investigated via recall/precision. (f) Decision rule applied honestly per the three-
+  tier table without hedging. (g) 2026 SAR label excluded from primary metric and
+  appears only in the required footnote.
+- **@data-validator**: (a) TRAIN_IDX, VAL_IDX, VAL_LAG_YEARS and PERSISTENCE_PAIR
+  match the per-fold spec above exactly — cross-check year-to-index mapping.
+  (b) Excluded interpolated ranges (2011–2019 / 2016–2024 / 2021–2024) are absent
+  from TRAIN_IDX. (c) run_config.json records fold definition, held-out epoch, and
+  lag-year choices for every seed. (d) aggregate_summary.json machine-readable and
+  consistent with results.md headline table. (e) Index 51 (2026 SAR) not present in
+  any fold's TRAIN_IDX or VAL_IDX.
