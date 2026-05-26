@@ -1,8 +1,8 @@
-# Handoff: Phase 2.5 training run
+# Handoff: Phase 2.5 + Phase 2.5b training runs
 
-Two PyTorch training scripts to run on your machine. You have an NVIDIA GPU —
-the scripts will use it automatically. Total wall time: roughly 10–30 minutes
-for both on GPU.
+Two sets of scripts to run. Phase 2.5 (Tasks 014/015) is the original handoff.
+Phase 2.5b (Task 018) is the new Path B GHSL-holdout evaluation — **this is the
+priority**. Read the Phase 2.5b section first.
 
 ---
 
@@ -26,7 +26,7 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install --upgrade pip
-pip install numpy scipy matplotlib
+pip install numpy scipy matplotlib scikit-learn
 ```
 
 Install PyTorch with CUDA support. Check your CUDA version first:
@@ -81,7 +81,128 @@ load time if any file is missing or the wrong size.
 
 ---
 
-## 3. Run task014 (U-Net + FiLM)
+## 3. Phase 2.5b — Task 018 (PRIORITY — run these first)
+
+**What this is:** Three-fold cross-validation on native GHSL epochs.
+Three holdout folds (2015, 2020, 2025), three architectures (Polar+LSTM,
+U-Net+FiLM, CA), 3 seeds each = 27 deep runs. Plus 3 LR baseline runs.
+30 runs total.
+
+Each run is a single Python command accepting `--fold`, `--model`, `--seed`.
+Run all 30 sequentially (or in parallel if you have multiple GPUs).
+
+### 3a. Run the 3 LR baseline runs (fast — seconds each on CPU)
+
+```bash
+python scripts/task018_lr.py --fold A
+python scripts/task018_lr.py --fold B
+python scripts/task018_lr.py --fold C
+```
+
+### 3b. Run the 27 deep model runs
+
+Each run takes roughly 5–20 minutes on GPU (smaller train sets for Fold A,
+similar for Fold C). Run them in any order — they are independent. If a run
+crashes, just re-run the same command (it will skip if already done).
+
+**Fold A (holdout 2015):**
+
+```bash
+python scripts/task018_train.py --fold A --model polar --seed 0
+python scripts/task018_train.py --fold A --model polar --seed 1
+python scripts/task018_train.py --fold A --model polar --seed 2
+python scripts/task018_train.py --fold A --model unet  --seed 0
+python scripts/task018_train.py --fold A --model unet  --seed 1
+python scripts/task018_train.py --fold A --model unet  --seed 2
+python scripts/task018_train.py --fold A --model ca    --seed 0
+python scripts/task018_train.py --fold A --model ca    --seed 1
+python scripts/task018_train.py --fold A --model ca    --seed 2
+```
+
+**Fold B (holdout 2020):**
+
+```bash
+python scripts/task018_train.py --fold B --model polar --seed 0
+python scripts/task018_train.py --fold B --model polar --seed 1
+python scripts/task018_train.py --fold B --model polar --seed 2
+python scripts/task018_train.py --fold B --model unet  --seed 0
+python scripts/task018_train.py --fold B --model unet  --seed 1
+python scripts/task018_train.py --fold B --model unet  --seed 2
+python scripts/task018_train.py --fold B --model ca    --seed 0
+python scripts/task018_train.py --fold B --model ca    --seed 1
+python scripts/task018_train.py --fold B --model ca    --seed 2
+```
+
+**Fold C (holdout 2025):**
+
+```bash
+python scripts/task018_train.py --fold C --model polar --seed 0
+python scripts/task018_train.py --fold C --model polar --seed 1
+python scripts/task018_train.py --fold C --model polar --seed 2
+python scripts/task018_train.py --fold C --model unet  --seed 0
+python scripts/task018_train.py --fold C --model unet  --seed 1
+python scripts/task018_train.py --fold C --model unet  --seed 2
+python scripts/task018_train.py --fold C --model ca    --seed 0
+python scripts/task018_train.py --fold C --model ca    --seed 1
+python scripts/task018_train.py --fold C --model ca    --seed 2
+```
+
+### 3c. Aggregate results (run after all 30 jobs complete)
+
+```bash
+python scripts/task018_aggregate.py
+```
+
+This reads all `metrics.json` files and writes:
+- `runs/phase-2-5b/aggregate_summary.json`
+- `runs/phase-2-5b/results.md`
+
+You can also run it after partial completion to see interim results —
+it will report which runs are still missing.
+
+### 3d. If a run crashes (VRAM)
+
+If you see `torch.cuda.OutOfMemoryError` or `CUDA out of memory`, reduce the
+batch size:
+
+```bash
+# First retry:
+python scripts/task018_train.py --fold A --model unet --seed 0 --batch-size 4
+
+# If that still OOMs:
+python scripts/task018_train.py --fold A --model unet --seed 0 --batch-size 2
+```
+
+The default batch size is 8. The CA model is lightweight and rarely OOMs.
+The U-Net+FiLM is the most memory-hungry.
+
+### 3e. Expected output
+
+Each seed run prints something like:
+
+```
+  [leakage-check] PASS — holdout=2015, val_lags=[2010, 2005, 2000], 2026 excluded
+  [data] urban_stack=(52, 256, 256)  feature_matrix=(52, 61)
+  [persistence] IoU(year_2010, year_2015) = 0.xxx
+  [seed=0] params=...  det=strict  device=cuda
+  [seed=0] ep=   1 focal=...  mono=...  area=...  val_iou=0.xxx ...
+  ...
+  [seed=0] early stop ep=... best_val_iou=0.xxx
+  [eval] primary val_iou=0.xxx  recall=0.xxx  prec=0.xxx ...
+```
+
+The leakage-check `PASS` line and persistence IoU line confirm the fold
+definitions are correct. If either assertion fails, the script will raise an
+`AssertionError` with a clear message — don't ignore it.
+
+---
+
+## 4. Phase 2.5 — Tasks 014/015 (original handoff, lower priority)
+
+These are the original training runs. If Phase 2.5b runs are all done and you
+have time, also run these.
+
+### 4a. Run task014 (U-Net + FiLM)
 
 From the repo root:
 
@@ -110,9 +231,7 @@ Runtime: roughly 5–15 minutes total on GPU.
 
 Outputs land in `runs/phase-2-fixes/unet/`.
 
----
-
-## 4. Run task015 (Cellular Automaton)
+### 4b. Run task015 (Cellular Automaton)
 
 ```bash
 python scripts/task015_train.py --seeds 0 1 2 --out-dir runs/phase-2-fixes/ca
@@ -123,9 +242,7 @@ faster: roughly 3–8 minutes total on GPU.
 
 Outputs land in `runs/phase-2-fixes/ca/`.
 
----
-
-## 5. If it crashes (VRAM)
+### 4c. If it crashes (VRAM)
 
 If you see `torch.cuda.OutOfMemoryError` or `CUDA out of memory`, lower the
 batch size (the scripts use gradient accumulation so results are equivalent):
@@ -140,8 +257,7 @@ python scripts/task014_train.py --seeds 0 1 2 --out-dir runs/phase-2-fixes/unet 
 python scripts/task015_train.py --seeds 0 1 2 --out-dir runs/phase-2-fixes/ca   --batch-size 2
 ```
 
-The default is 8 for task014 and 10 for task015. Both should comfortably fit
-on any GPU with ≥ 4 GB VRAM at the default batch size.
+The default is 8 for task014 and 10 for task015.
 
 If a single seed crashes mid-run, you can re-run just the failed seeds:
 
@@ -151,15 +267,47 @@ python scripts/task014_train.py --seeds 1 --out-dir runs/phase-2-fixes/unet
 
 ---
 
-## 6. What to send back
+## 5. What to send back
+
+### Phase 2.5b (Task 018) outputs
+
+The files I need from the Phase 2.5b runs. For each seed directory
+(`fold_A/polar/seeds/0/`, etc.):
+
+- `metrics.json`
+- `run_config.json`
+- `training_diagnostics.csv`
+
+And the top-level:
+- `runs/phase-2-5b/aggregate_summary.json`
+- `runs/phase-2-5b/results.md`
+
+You can **omit** the following (large, regenerable):
+- `best_model.pt` (~10–50 MB each)
+
+Minimal zip:
+
+```
+runs/phase-2-5b/
+├── aggregate_summary.json
+├── results.md
+├── fold_A/
+│   ├── polar/seeds/{0,1,2}/{metrics,run_config}.json + training_diagnostics.csv
+│   ├── unet/seeds/{0,1,2}/...
+│   ├── ca/seeds/{0,1,2}/...
+│   └── lr/{metrics,run_config}.json
+├── fold_B/ (same structure)
+└── fold_C/ (same structure)
+```
+
+### Phase 2.5 (Tasks 014/015) outputs
 
 Please zip and return the two output directories:
 
 - `runs/phase-2-fixes/unet/`
 - `runs/phase-2-fixes/ca/`
 
-To keep the zip small, you can **omit** the following per-seed files (they
-are large and I can regenerate them locally if needed):
+To keep the zip small, you can **omit** the following per-seed files:
 
 - `predictions.npy` (~3 MB each)
 - `best_model.pt` (model weights)
@@ -178,19 +326,6 @@ And from each top-level run directory (`runs/phase-2-fixes/unet/` and
 - `aggregate_summary.json`
 - anything in `plots/` (small PNGs)
 
-So a minimal zip looks like:
-
-```
-runs/phase-2-fixes/
-├── unet/
-│   ├── aggregate_summary.json
-│   ├── plots/*.png
-│   └── seeds/
-│       ├── 0/{metrics,run_config,val_year_diagnostics}.json + training_diagnostics.csv
-│       ├── 1/...
-│       └── 2/...
-└── ca/
-    └── (same structure)
-```
+---
 
 Thanks!
