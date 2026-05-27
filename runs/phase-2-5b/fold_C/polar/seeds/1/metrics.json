@@ -1,0 +1,64 @@
+{
+  "per_year": {
+    "2025": {
+      "iou": 0.9643052488704162,
+      "f1": 0.9818283024145091,
+      "precision": 0.99999999999979,
+      "recall": 0.9643052488704162,
+      "split": "primary_holdout"
+    },
+    "2020": {
+      "iou": 0.9647344953382723,
+      "f1": 0.9820507480445279,
+      "precision": 0.99999999999979,
+      "recall": 0.9647344953382723,
+      "split": "secondary_window"
+    },
+    "2021": {
+      "iou": 0.964754762869687,
+      "f1": 0.9820612487536888,
+      "precision": 0.99999999999979,
+      "recall": 0.964754762869687,
+      "split": "secondary_window"
+    },
+    "2022": {
+      "iou": 0.964754762869687,
+      "f1": 0.9820612487536888,
+      "precision": 0.99999999999979,
+      "recall": 0.964754762869687,
+      "split": "secondary_window"
+    },
+    "2023": {
+      "iou": 0.9643052488704162,
+      "f1": 0.9818283024145091,
+      "precision": 0.99999999999979,
+      "recall": 0.9643052488704162,
+      "split": "secondary_window"
+    },
+    "2024": {
+      "iou": 0.9643052488704162,
+      "f1": 0.9818283024145091,
+      "precision": 0.99999999999979,
+      "recall": 0.9643052488704162,
+      "split": "secondary_window"
+    }
+  },
+  "aggregate": {
+    "primary_holdout_iou": 0.9643052488704162,
+    "primary_holdout_recall": 0.9643052488704162,
+    "primary_holdout_precision": 0.99999999999979,
+    "primary_holdout_f1": 0.9818283024145091,
+    "predicted_area_px": 47601.0,
+    "label_area_px": 49363.0,
+    "predicted_area_frac": 0.7263336181640625,
+    "label_area_frac": 0.7532196044921875,
+    "area_ratio_pred_over_label": 0.9643052360681668,
+    "calibration": {
+      "ece": 0.1679412439036696,
+      "brier": 0.03424204885959625
+    },
+    "trivial_solution_flag": false,
+    "persistence_iou": 0.9995340639748396,
+    "margin_over_persistence": -0.03522881510442333
+  }
+}

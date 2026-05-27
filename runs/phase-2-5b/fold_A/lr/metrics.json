@@ -1,0 +1,23 @@
+{
+  "per_year": {
+    "2015": {
+      "iou": 0.9962760978387131,
+      "f1": 0.998134570590277,
+      "precision": 0.9999999999997958,
+      "recall": 0.9962760978387131,
+      "split": "primary_holdout"
+    }
+  },
+  "aggregate": {
+    "primary_holdout_iou": 0.9962760978387131,
+    "primary_holdout_recall": 0.9962760978387131,
+    "primary_holdout_precision": 0.9999999999997958,
+    "primary_holdout_f1": 0.998134570590277,
+    "predicted_area_frac": 0.7470550537109375,
+    "label_area_frac": 0.749847412109375,
+    "area_ratio_pred_over_label": 0.9962760845525315,
+    "trivial_solution_flag": true,
+    "persistence_iou": 0.9962760978387131,
+    "margin_over_persistence": 0.0
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "task": "018-path-b-ghsl-holdout",
+  "generated_at": "2026-05-27T07:13:07Z",
+  "folds": {
+    "A": {
+      "holdout_year": 2015,
+      "persistence_iou": 0.9962760978387131
+    },
+    "B": {
+      "holdout_year": 2020,
+      "persistence_iou": 0.9959870287796928
+    },
+    "C": {
+      "holdout_year": 2025,
+      "persistence_iou": 0.9995340639748396
+    }
+  },
+  "persistence_cross_fold": {
+    "mean": 0.9972657301977484,
+    "std": 0.001608289738291364
+  },
+  "lr": {
+    "fold_A_iou": 0.9962760978387131,
+    "fold_B_iou": 0.9959870287796928,
+    "fold_C_iou": 0.9995340639748396,
+    "cross_fold_mean": 0.9972657301977484
+  },
+  "deep_models": {
+    "polar": {
+      "per_fold": {
+        "A": {
+          "mean_iou": 0.9962693400336202,
+          "std_iou": 9.610611734694934e-06,
+          "n_seeds": 3,
+          "trivial_solution_flag": true,
+          "beats_persistence": false,
+          "margin": -6.7578050928496225e-06,
+          "seed_ious": [
+            0.9962760978387131,
+            0.9962557486465761,
+            0.9962761736155717
+          ]
+        },
+        "B": {
+          "mean_iou": 0.9937373600400433,
+          "std_iou": 0.0031529072252522543,
+          "n_seeds": 3,
+          "trivial_solution_flag": true,
+          "beats_persistence": false,
+          "margin": -0.0022496687396494908,
+          "seed_ious": [
+            0.9959667612482781,
+            0.9892784758814371,
+            0.9959668429904145
+          ]
+        },
+        "C": {
+          "mean_iou": 0.9877911256066985,
+          "std_iou": 0.01660702270233654,
+          "n_seeds": 3,
+          "trivial_solution_flag": false,
+          "beats_persistence": false,
+          "margin": -0.01174293836814111,
+          "seed_ious": [
+            0.9995340639748396,
+            0.9643052488704162,
+            0.9995340639748396
+          ]
+        }
+      },
+      "cross_fold_mean_iou": 0.9925992752267874,
+      "cross_fold_std_iou": 0.0035535388698065477,
+      "beats_count": 0,
+      "decision_tier": "no_win"
+    },
+    "unet": {
+      "per_fold": {
+        "A": {
+          "mean_iou": 0.9889312625237547,
+          "std_iou": 0.010387165715810831,
+          "n_seeds": 3,
+          "trivial_solution_flag": true,
+          "beats_persistence": false,
+          "margin": -0.007344835314958331,
+          "seed_ious": [
+            0.9742415918938383,
+            0.9962760978387131,
+            0.9962760978387131
+          ]
+        },
+        "B": {
+          "mean_iou": 0.984784206058404,
+          "std_iou": 0.011355603148872868,
+          "n_seeds": 3,
+          "trivial_solution_flag": false,
+          "beats_persistence": false,
+          "margin": -0.011202822721288808,
+          "seed_ious": [
+            0.9687424328030978,
+            0.993453720029794,
+            0.9921564653423203
+          ]
+        },
+        "C": {
+          "mean_iou": 0.9982714821631506,
+          "std_iou": 0.0017855603216960683,
+          "n_seeds": 3,
+          "trivial_solution_flag": true,
+          "beats_persistence": false,
+          "margin": -0.0012625818116889231,
+          "seed_ious": [
+            0.9995340639748396,
+            0.9957463185397728,
+            0.9995340639748396
+          ]
+        }
+      },
+      "cross_fold_mean_iou": 0.9906623169151031,
+      "cross_fold_std_iou": 0.005640571257167273,
+      "beats_count": 0,
+      "decision_tier": "no_win"
+    },
+    "ca": {
+      "per_fold": {
+        "A": {
+          "mean_iou": 0.9962693147746674,
+          "std_iou": 9.592701167828808e-06,
+          "n_seeds": 3,
+          "trivial_solution_flag": true,
+          "beats_persistence": false,
+          "margin": -6.783064045667864e-06,
+          "seed_ious": [
+            0.9962760978387131,
+            0.9962760978387131,
+            0.9962557486465761
+          ]
+        },
+        "B": {
+          "mean_iou": 0.9959870287796928,
+          "std_iou": 0.0,
+          "n_seeds": 3,
+          "trivial_solution_flag": true,
+          "beats_persistence": false,
+          "margin": 0.0,
+          "seed_ious": [
+            0.9959870287796928,
+            0.9959870287796928,
+            0.9959870287796928
+          ]
+        },
+        "C": {
+          "mean_iou": 0.998453954410531,
+          "std_iou": 0.001498947596452897,
+          "n_seeds": 3,
+          "trivial_solution_flag": true,
+          "beats_persistence": false,
+          "margin": -0.0010801095643085956,
+          "seed_ious": [
+            0.9963342514579966,
+            0.9994935477987563,
+            0.9995340639748396
+          ]
+        }
+      },
+      "cross_fold_mean_iou": 0.9969034326549638,
+      "cross_fold_std_iou": 0.0011024244892070695,
+      "beats_count": 0,
+      "decision_tier": "no_win"
+    }
+  },
+  "decision_rule": {
+    "polar": {
+      "tier": "no_win",
+      "beats_count": 0,
+      "mean_margin": -0.01174293836814111,
+      "reason": "N on 3+ folds (Y on 0/3 only); mean margin=-0.0117 < 0.03"
+    },
+    "unet": {
+      "tier": "no_win",
+      "beats_count": 0,
+      "mean_margin": -0.011202822721288808,
+      "reason": "N on 3+ folds (Y on 0/3 only); mean margin=-0.0112 < 0.03"
+    },
+    "ca": {
+      "tier": "no_win",
+      "reason": "no data"
+    }
+  },
+  "leading_architecture": "none \u2014 no architecture clears the decision rule"
+}
