@@ -60,6 +60,7 @@ This reframes Phase 1 (CRISP ingestion is now **required**, not optional), Phase
 - **Brier score is not an honest calibration metric under persistence-copy.** When a model learns to copy lag-1 masks, predicted probabilities approach 0 or 1 everywhere, which mechanically lowers Brier even without genuine calibration improvement. Do not cite Brier improvement as evidence of calibration progress if recall ≈ 1.0 or if the 2026 CASE 1 override pattern applies. The honest calibration baseline is the ECE and Brier of the post-Phase-2.5 winning architecture on 2026 specifically (where persistence-copy cannot inflate the scores). Phase 5 must not use Task 011 Brier (0.065) as its calibration starting point.
 - **Data-construction-verification gate (standing operating procedure, applies to all phase transitions).** When a val metric changes status from "soft data point / excluded" to "primary metric," run a quick LR oracle check before building any architecture experiments around it: train LR on the available features, verify the ceiling is above the inter-sensor floor, and confirm the target is learnable. If the LR oracle matches persistence to within noise (as happened at Phase 2.5 with Cat-B/2026), the target is not learnable from the training data and the metric must not become the primary signal. This check takes <1 minute for per-pixel LR and gates weeks of experiment time. Future Task Briefs that promote a metric from soft to primary must include this check as an acceptance criterion, and reviewers must confirm it ran.
 - **Evaluation-protocol gate (generalisation of the above).** Any task design that introduces a metric, holdout, or evaluation protocol not validated by the LR oracle check is rejected at brief review stage — not during developer review, at the brief stage. The same 30-second check applies: train LR on the features available to the model under the proposed protocol, confirm the ceiling is learnable. This gate applies regardless of whether the protocol is "new" or "modified from a previous task." Reviewers must flag any brief that lacks this validation as incomplete before work begins.
+- **Pre-registration of analytical predictions (standing operating procedure, applies to all confirmatory experiments).** When a result can be derived analytically from already-available data before running a confirmatory experiment, write the prediction down in the Task Brief *before* implementation begins — not after. Two benefits: (1) the project cannot inadvertently adjust the prediction post-hoc to match the result; (2) a deviation from the prediction is itself a finding worth investigating, not noise to explain away. Application: any Task Brief whose motivation is "we expect the outcome to be X based on current artefacts" must state X explicitly in a "pre-registered prediction" section, with the analytical derivation. If the empirical result matches, the confirmation is on the record. If it contradicts, that contradiction routes to a new diagnostic before proceeding. This pattern was established in Task 019 (delta_IoU ≈ 0, derived analytically from Task 018 precision/area_ratio data before re-running). The cost of pre-registration is one paragraph in the brief; the benefit is methodological credibility for the scope conversation that follows.
 
 ## Status legend
 
@@ -284,15 +285,25 @@ paris_urban_stack.npy is 51 GHSL-derived frames + 1 SAR-derived frame. 0.316 = I
 1. **SAR retained as secondary visualisation layer.** Not dropped. The Sentinel-1 composites are held in `data/raw/satellite-images/`. Phase 6 frontend exposes three toggleable layers: (a) GHSL-methodology forecast (our model, 100m), (b) SAR-methodology observation (Sentinel-1, where available), (c) GHS-WUP-R2025A projection (1km). Modality gap becomes a feature — three honest views of the same question — not a flaw to hide.
 2. **Three holdouts, not one.** Hold out 2015, 2020, and 2025 in turn. Train three models; report cross-validated IoU. Small-dataset robustness check.
 
-**Next task: Task 018 — Path B re-evaluation.** See `misc/coding-team/phase-2-5b/018-path-b-ghsl-holdout-evaluation.md`.
+**Task 018 complete (2026-05-27): "No win" — all architectures trigger trivial-solution flag.** Cross-fold mean IoU ≈ persistence (0.997) for all three architectures and LR. Primary finding: at 100m/5-year granularity, Paris urban change is ~0.4% of cells — aggregate IoU is structurally unable to detect growth prediction. Trivial-solution flag fires on all folds for all architectures (|model_IoU − persistence_IoU| ≤ 0.01). See `runs/phase-2-5b/results.md`.
 
-**Dependencies:** Task 018 implementation.
+**Evaluation-artefact hypothesis.** The "no win" result may be driven by the metric rather than genuine model failure. Models could be learning real growth patterns while aggregate IoU averages them out. Task 019 (delta-IoU diagnostic) runs before the scope conversation.
+
+**Next task: Task 019 — Delta-IoU diagnostic re-evaluation.** See `misc/coding-team/phase-2-5b/019-delta-iou-diagnostic.md`. Re-runs the 27+3 Task 018 jobs with delta-IoU added. Pre-registered prediction: delta_IoU ≈ 0 across the board (analytically implied by Task 018 metrics). Three-tier decision rule:
+
+| Tier | Condition | Routes to |
+|------|-----------|-----------|
+| Clear positive | Any arch cross-fold delta_IoU ≥ 0.30 | Task 017 reactivated; delta-target Phase 3 reconsidered |
+| Suggestive | Any arch cross-fold delta_IoU ∈ [0.10, 0.30) | Architect decides case by case |
+| Confirms no-win | All archs cross-fold delta_IoU < 0.10 | Scope conversation: options 1–4 (longer horizon / aggregate-area / delta-target / multi-resolution eval) |
+
+**Dependencies:** Task 019 implementation; `paris_urban_stack.npy` unchanged from Task 018.
 
 ---
 
 ## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Task 018 outcome
 
-**Gate condition (updated 2026-05-25):** Phase 3 is unlocked after Task 018 (Path B GHSL-holdout evaluation) completes and at least one architecture demonstrates val IoU on held-out native GHSL epochs that meaningfully exceeds the persistence baseline computed on those same epochs. The dataset is now internally consistent (all GHSL), so multi-city pretraining is appropriate once the within-GHSL learning signal is confirmed. Do not proceed to Phase 3 if Task 018 shows the deep model cannot beat persistence even within a sensor-matched evaluation.
+**Gate condition (updated 2026-05-27):** Phase 3 is unlocked after Task 019 (delta-IoU diagnostic) completes and at least one architecture achieves cross-fold mean delta_IoU ≥ 0.10 (suggestive tier) or ≥ 0.30 (clear positive). Task 018 aggregate-IoU "no win" is a necessary but not sufficient gate — Task 019 determines whether the failure is metric sensitivity or genuine model failure. If Task 019 confirms no-win (all delta_IoU < 0.10), scope conversation is required before Phase 3 decision. Do not proceed to Phase 3 before Task 019 routes.
 
 **Goal:** Address data scarcity. ~50 samples → ~2,500 samples by pretraining on European cities and fine-tuning on Paris.
 

@@ -197,7 +197,113 @@ definitions are correct. If either assertion fails, the script will raise an
 
 ---
 
-## 4. Phase 2.5 — Tasks 014/015 (original handoff, lower priority)
+## 4. Task 019 — Delta-IoU Diagnostic (run this after Task 018)
+
+**What this is:** Re-runs all 27 Task 018 deep model training jobs + 3 LR baseline
+runs with one addition: at the val-inference step, compute delta-IoU — how well did
+the model predict *which cells grew*, not just the total urban extent.
+
+Same data files as Task 018. Same seeds and fold configs (loaded directly from the
+Task 018 `run_config.json` files — not re-derived). Results go to
+`runs/phase-2-5b-delta/` (separate from Task 018).
+
+Each run is about the same speed as Task 018 (~150s on CPU or faster on GPU).
+
+### 4a. Run the 3 LR baseline runs (fast — seconds on CPU)
+
+```bash
+python scripts/task019_lr.py --fold A
+python scripts/task019_lr.py --fold B
+python scripts/task019_lr.py --fold C
+```
+
+### 4b. Run the 27 deep model runs
+
+Each run is independent. Re-run any that crash.
+
+**Fold A (holdout 2015):**
+
+```bash
+python scripts/task019_train.py --fold A --model polar --seed 0
+python scripts/task019_train.py --fold A --model polar --seed 1
+python scripts/task019_train.py --fold A --model polar --seed 2
+python scripts/task019_train.py --fold A --model unet  --seed 0
+python scripts/task019_train.py --fold A --model unet  --seed 1
+python scripts/task019_train.py --fold A --model unet  --seed 2
+python scripts/task019_train.py --fold A --model ca    --seed 0
+python scripts/task019_train.py --fold A --model ca    --seed 1
+python scripts/task019_train.py --fold A --model ca    --seed 2
+```
+
+**Fold B (holdout 2020):**
+
+```bash
+python scripts/task019_train.py --fold B --model polar --seed 0
+python scripts/task019_train.py --fold B --model polar --seed 1
+python scripts/task019_train.py --fold B --model polar --seed 2
+python scripts/task019_train.py --fold B --model unet  --seed 0
+python scripts/task019_train.py --fold B --model unet  --seed 1
+python scripts/task019_train.py --fold B --model unet  --seed 2
+python scripts/task019_train.py --fold B --model ca    --seed 0
+python scripts/task019_train.py --fold B --model ca    --seed 1
+python scripts/task019_train.py --fold B --model ca    --seed 2
+```
+
+**Fold C (holdout 2025):**
+
+```bash
+python scripts/task019_train.py --fold C --model polar --seed 0
+python scripts/task019_train.py --fold C --model polar --seed 1
+python scripts/task019_train.py --fold C --model polar --seed 2
+python scripts/task019_train.py --fold C --model unet  --seed 0
+python scripts/task019_train.py --fold C --model unet  --seed 1
+python scripts/task019_train.py --fold C --model unet  --seed 2
+python scripts/task019_train.py --fold C --model ca    --seed 0
+python scripts/task019_train.py --fold C --model ca    --seed 1
+python scripts/task019_train.py --fold C --model ca    --seed 2
+```
+
+### 4c. Aggregate results (run after all 30 jobs complete)
+
+```bash
+python scripts/task019_aggregate.py
+```
+
+This reads all `metrics.json` files from `runs/phase-2-5b-delta/` and writes:
+- `runs/phase-2-5b-delta/aggregate_summary.json`
+- `runs/phase-2-5b-delta/results.md`
+
+You can also run it mid-way to see interim output — it prints which runs are still
+missing.
+
+### 4d. Expected output per run
+
+Each run prints an extra delta block at the end:
+
+```
+  [delta] delta_N_cells=182  delta_N_frac=0.00278  delta_iou=0.0000  pred_delta_N_cells=0
+  Task 019  fold=A  model=polar  seed=0
+  val_iou = 0.9963  persistence = 0.9963
+  delta_N_cells = 182  delta_N_frac = 0.00278
+  delta_iou = 0.0000  pred_delta_N_cells = 0
+  persistence_delta_iou = 0.0  (always 0)
+```
+
+`delta_N_cells` will be the same value for every run within a fold — it's a property
+of the data, not the model. If you see different values across seeds within the same
+fold, something is wrong (flag it).
+
+### 4e. If a run crashes (VRAM)
+
+Same fix as Task 018 — reduce batch size:
+
+```bash
+python scripts/task019_train.py --fold A --model unet --seed 0 --batch-size 4
+```
+
+---
+
+## 5. Phase 2.5 — Tasks 014/015 (original handoff, lower priority)
 
 These are the original training runs. If Phase 2.5b runs are all done and you
 have time, also run these.
@@ -267,7 +373,37 @@ python scripts/task014_train.py --seeds 1 --out-dir runs/phase-2-fixes/unet
 
 ---
 
-## 5. What to send back
+## 6. What to send back
+
+### Task 019 outputs (priority — new)
+
+The files I need from the Task 019 runs. For each seed directory
+(`fold_A/polar/seeds/0/`, etc.):
+
+- `metrics.json`
+- `run_config.json`
+- `training_diagnostics.csv`
+
+And the top-level:
+- `runs/phase-2-5b-delta/aggregate_summary.json`
+- `runs/phase-2-5b-delta/results.md`
+
+Minimal zip:
+
+```
+runs/phase-2-5b-delta/
+├── aggregate_summary.json
+├── results.md
+├── fold_A/
+│   ├── polar/seeds/{0,1,2}/{metrics,run_config}.json + training_diagnostics.csv
+│   ├── unet/seeds/{0,1,2}/...
+│   ├── ca/seeds/{0,1,2}/...
+│   └── lr/{metrics,run_config}.json
+├── fold_B/ (same structure)
+└── fold_C/ (same structure)
+```
+
+Omit `best_model.pt` (large, not needed).
 
 ### Phase 2.5b (Task 018) outputs
 
