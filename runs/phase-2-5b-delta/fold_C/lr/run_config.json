@@ -1,0 +1,126 @@
+{
+  "task": "019-delta-iou-diagnostic",
+  "phase": "2.5b",
+  "parent_task": "018-path-b-ghsl-holdout",
+  "fold": "C",
+  "model": "lr",
+  "seed": "deterministic (random_state=0)",
+  "holdout_year": 2025,
+  "holdout_idx": 50,
+  "train_idx": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45
+  ],
+  "excluded_idx": [
+    46,
+    47,
+    48,
+    49
+  ],
+  "val_lag_years": [
+    2020,
+    2015,
+    2010
+  ],
+  "val_lag_idx": [
+    45,
+    40,
+    35
+  ],
+  "persistence": {
+    "iou": 0.9995340639748396,
+    "prev_year": 2020,
+    "holdout_year": 2025
+  },
+  "fold_description": "holdout=2025, excluded=2021-2024",
+  "leakage_assertions": {
+    "assertion1_holdout_not_in_train": "PASS",
+    "assertion2_val_lags_in_train": "PASS",
+    "assertion3_2026_excluded": "PASS"
+  },
+  "lr_config": {
+    "solver": "lbfgs",
+    "max_iter": 1000,
+    "C": 1.0,
+    "random_state": 0,
+    "features": [
+      "lag1_native_5yr",
+      "lag2_native_10yr",
+      "lag3_native_15yr",
+      "prior_0",
+      "prior_1",
+      "prior_2",
+      "prior_3",
+      "prior_4",
+      "prior_5",
+      "prior_6"
+    ],
+    "n_features": 10,
+    "note": "lag-1 = urban_{N-5} (previous native epoch, NOT interpolated t-1). Same as Task 018."
+  },
+  "git_sha": "0c066ebc78a82ea33fcdf8aae323e8d1837ce14b",
+  "wall_seconds": 1.0298411846160889,
+  "input_hashes": {
+    "paris_urban_stack.npy": "sha256:41c7cbfe0737439c765654fd45991be935ed1d2e8ebba39b2d40e42f1c398bf1",
+    "static_priors.npy": "sha256:bac1247ae76df448e2b6c9890ded01211ffe64d902d25ad1b5c9bb7e189bc289",
+    "feature_matrix.npy": "sha256:60a66c8052ac78db1c2d23d682e1885ed3aeace04ca074ce71b3e85901fb819f",
+    "feature_matrix_forward_filled_mask.npy": "sha256:c9075b1d11e1159e3bddbd47ec9f3023ab0d4aeaf1ab242370e9ae0789114992"
+  },
+  "library_versions": {
+    "numpy": "2.4.6",
+    "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "task018_config_match": {
+    "fold": "C",
+    "holdout_year": 2025,
+    "val_lag_years": [
+      2020,
+      2015,
+      2010
+    ]
+  }
+}

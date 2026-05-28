@@ -1,0 +1,75 @@
+{
+  "per_year": {
+    "2025": {
+      "iou": 0.9916744317949618,
+      "f1": 0.9958198096885044,
+      "precision": 0.9999387229868459,
+      "recall": 0.9917347000788057,
+      "split": "primary_holdout"
+    },
+    "2020": {
+      "iou": 0.992136675921409,
+      "f1": 0.9960528139788959,
+      "precision": 0.9999387229868459,
+      "recall": 0.9921970004051496,
+      "split": "secondary_window"
+    },
+    "2021": {
+      "iou": 0.992136675921409,
+      "f1": 0.9960528139788959,
+      "precision": 0.9999387229868459,
+      "recall": 0.9921970004051496,
+      "split": "secondary_window"
+    },
+    "2022": {
+      "iou": 0.992136675921409,
+      "f1": 0.9960528139788959,
+      "precision": 0.9999387229868459,
+      "recall": 0.9921970004051496,
+      "split": "secondary_window"
+    },
+    "2023": {
+      "iou": 0.9916744317949618,
+      "f1": 0.9958198096885044,
+      "precision": 0.9999387229868459,
+      "recall": 0.9917347000788057,
+      "split": "secondary_window"
+    },
+    "2024": {
+      "iou": 0.9916744317949618,
+      "f1": 0.9958198096885044,
+      "precision": 0.9999387229868459,
+      "recall": 0.9917347000788057,
+      "split": "secondary_window"
+    }
+  },
+  "aggregate": {
+    "primary_holdout_iou": 0.9916744317949618,
+    "primary_holdout_recall": 0.9917347000788057,
+    "primary_holdout_precision": 0.9999387229868459,
+    "primary_holdout_f1": 0.9958198096885044,
+    "predicted_area_px": 48958.0,
+    "label_area_px": 49363.0,
+    "predicted_area_frac": 0.747039794921875,
+    "label_area_frac": 0.7532196044921875,
+    "area_ratio_pred_over_label": 0.9917954611757172,
+    "calibration": {
+      "ece": 0.33999483962588783,
+      "brier": 0.12844663858413696
+    },
+    "trivial_solution_flag": true,
+    "persistence_iou": 0.9995340639748396,
+    "margin_over_persistence": -0.007859632179877729
+  },
+  "delta": {
+    "delta_N_cells": 23,
+    "delta_N_frac": 0.0003509521484375,
+    "delta_iou": 0.0,
+    "delta_recall": 0.0,
+    "delta_precision": 0.0,
+    "pred_delta_N_cells": 388,
+    "persistence_delta_iou": 0.0,
+    "shrinkage_cells": 0,
+    "note": "persistence always scores 0 by construction"
+  }
+}

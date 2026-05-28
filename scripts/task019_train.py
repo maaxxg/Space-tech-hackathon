@@ -79,7 +79,7 @@ CTX_DIM       = 128
 CA_CHANNELS   = [32, 16]
 CA_KERNELS    = [5, 3]
 
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+DEVICE = torch.device("cpu")
 print(f"[device] {DEVICE}")
 
 
