@@ -299,11 +299,20 @@ paris_urban_stack.npy is 51 GHSL-derived frames + 1 SAR-derived frame. 0.316 = I
 
 **Dependencies:** Task 019 implementation; `paris_urban_stack.npy` unchanged from Task 018.
 
+**Task 020 — Multi-resolution diagnostic (Step 1). `[ ]`** Sequenced two-step plan after Task 019 confirmed no-win. Re-runs all 27 deep + 3 LR Task 018 jobs, computing IoU and delta-IoU at 100m (native, cross-check vs Task 019), 500m (5×5 pooling → 51×51 grid), and 1km (10×10 pooling → 25×25 grid). No architectural changes. Routing rule:
+
+- **1km cross-fold mean delta_IoU ≥ 0.10 (any arch)** → models are learning spatial patterns invisible at 100m → Step 2a: Phase 3 multi-city pretraining, reframed as signal-necessity (not just scale-up).
+- **1km cross-fold mean delta_IoU ≤ 0.01 (all archs)** → single-city spatial forecasting conclusively dead at every resolution → Step 2b: aggregate-area forecasting (km² per 5-year window), CRISP overlay becomes the spatial visual.
+
+Pre-registered prediction (logged in brief before implementation): delta_IoU ≈ 0 at all resolutions for the same structural reason as Task 019 — pred_delta_N ≈ ∅ at 100m, aggregation cannot create spatial alignment that is absent at native resolution. See brief at `misc/coding-team/phase-2-5b/020-multi-resolution-diagnostic.md`.
+
+Note: Fold C (holdout 2025, delta_N = 23 cells) is likely an artefact of the 2025 forward-extrapolated frame, not a real data property. Fold A and B are the load-bearing results.
+
 ---
 
-## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Task 018 outcome
+## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Task 020 routing
 
-**Gate condition (updated 2026-05-27):** Phase 3 is unlocked after Task 019 (delta-IoU diagnostic) completes and at least one architecture achieves cross-fold mean delta_IoU ≥ 0.10 (suggestive tier) or ≥ 0.30 (clear positive). Task 018 aggregate-IoU "no win" is a necessary but not sufficient gate — Task 019 determines whether the failure is metric sensitivity or genuine model failure. If Task 019 confirms no-win (all delta_IoU < 0.10), scope conversation is required before Phase 3 decision. Do not proceed to Phase 3 before Task 019 routes.
+**Gate condition (updated 2026-05-29):** Phase 3 is unlocked only if Task 020 (multi-resolution diagnostic) shows 1km cross-fold mean delta_IoU ≥ 0.10 for at least one architecture. If Task 020 routes Step 2a, Phase 3 is reframed as signal-necessity: single-city Paris has ~10 epochs × ~180 growth cells; 30–50 European cities (many faster-growing: Warsaw, Madrid exurbs, post-1990 Eastern European cities) provide orders-of-magnitude more growth signal. Phase 3 under Step 2a also uses delta-target training (predict growth mask, not full state) and dual 100m+1km evaluation. If Task 020 routes Step 2b instead, Phase 3 is replaced by aggregate-area forecasting (see Phase 2.5b Step 2b entry below). Do not proceed to Phase 3 before Task 020 reports its 1km routing decision.
 
 **Goal:** Address data scarcity. ~50 samples → ~2,500 samples by pretraining on European cities and fine-tuning on Paris.
 
@@ -329,6 +338,36 @@ paris_urban_stack.npy is 51 GHSL-derived frames + 1 SAR-derived frame. 0.316 = I
 **Dependencies:** Phase 1 (real data — pretraining on synthetic data is doubly circular), Phase 2.5 (architecture choice settled).
 
 **Parallelisable with:** nothing critical. Heaviest phase.
+
+---
+
+## Phase 3b — Aggregate-area forecasting  `[ ]` — GATED on Task 020 Step 2b routing
+
+This phase activates only if Task 020 shows 1km cross-fold mean delta_IoU ≤ 0.01 across
+all architectures (single-city spatial forecasting conclusively dead at all resolutions).
+
+**Goal:** Replace the spatial growth prediction with a 1-D time-series forecast of km²
+of urban area added per 5-year window. Task 019 Section 2 showed the per-window cell counts
+are reasonably stable across Folds A and B (183, 198) — the signal is there, just not
+spatial. Fold C's 23-cell anomaly is a 2025-frame artefact and should be excluded or
+down-weighted. "Forecast km² added per 5-year window to 2100" is a tractable, honest target.
+
+**Scope:**
+- Time-series model (VAR or Prophet) on the urban area growth sequence extracted from
+  `paris_urban_stack.npy`: total urban cells per GHSL native epoch (1975, 1980, …, 2020).
+- Produce median + uncertainty-band forecast to 2100, explicitly compared against GHS-WUP-BUILT.
+- Spatial visualisation: CRISP overlay becomes the spatial-visual deliverable; our model
+  contributes the area-growth trajectory annotated with confidence. The 3-layer frontend
+  toggle (Phase 6) is unchanged — our contribution is the aggregate trajectory, not a
+  spatial heatmap.
+- Keep the finding: "100m/5-year single-city expansion is below the learnable threshold for
+  spatial ML. The aggregate signal exists. Multi-city pretraining (Phase 3, Step 2a) is the
+  path to spatial forecasting; we take the aggregate-area path because it is honest for the
+  data we have."
+
+**Effort:** ~2 days. No deep model needed.
+
+**Dependencies:** Task 020 Step 2b routing.
 
 ---
 

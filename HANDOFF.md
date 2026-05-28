@@ -303,7 +303,127 @@ python scripts/task019_train.py --fold A --model unet --seed 0 --batch-size 4
 
 ---
 
-## 5. Phase 2.5 — Tasks 014/015 (original handoff, lower priority)
+## 5. Task 020 — Multi-Resolution Diagnostic (run this after Task 019)
+
+**What this is:** Re-runs all 27 Task 018 deep model training jobs + 3 LR runs with one
+addition: at val-inference time, aggregate binary predictions and labels to 500m (5×5 blocks
+→ 51×51 grid) and 1km (10×10 blocks → 25×25 grid) via majority vote, then compute IoU and
+delta-IoU at each of the three resolutions (100m, 500m, 1km). This is a ~3-hour run; results
+go to `runs/phase-2-5b-multires/`.
+
+**Why:** Task 019 confirmed delta_IoU ≈ 0 at 100m. The question is whether models show
+non-zero signal at coarser resolution (1km ≈ CRISP's native resolution). This determines
+whether the project routes to multi-city pretraining (Step 2a) or aggregate-area forecasting
+(Step 2b).
+
+Same data files as Tasks 018/019. Same seeds and fold configs (loaded from Task 018
+`run_config.json` files — not re-derived).
+
+### 5a. Run the 3 LR baseline runs (fast — seconds on CPU)
+
+```bash
+python scripts/task020_lr.py --fold A
+python scripts/task020_lr.py --fold B
+python scripts/task020_lr.py --fold C
+```
+
+### 5b. Run the 27 deep model runs
+
+Each run is independent (~150s on CPU). Run them in any order.
+
+**Fold A (holdout 2015):**
+
+```bash
+python scripts/task020_train.py --fold A --model polar --seed 0
+python scripts/task020_train.py --fold A --model polar --seed 1
+python scripts/task020_train.py --fold A --model polar --seed 2
+python scripts/task020_train.py --fold A --model unet  --seed 0
+python scripts/task020_train.py --fold A --model unet  --seed 1
+python scripts/task020_train.py --fold A --model unet  --seed 2
+python scripts/task020_train.py --fold A --model ca    --seed 0
+python scripts/task020_train.py --fold A --model ca    --seed 1
+python scripts/task020_train.py --fold A --model ca    --seed 2
+```
+
+**Fold B (holdout 2020):**
+
+```bash
+python scripts/task020_train.py --fold B --model polar --seed 0
+python scripts/task020_train.py --fold B --model polar --seed 1
+python scripts/task020_train.py --fold B --model polar --seed 2
+python scripts/task020_train.py --fold B --model unet  --seed 0
+python scripts/task020_train.py --fold B --model unet  --seed 1
+python scripts/task020_train.py --fold B --model unet  --seed 2
+python scripts/task020_train.py --fold B --model ca    --seed 0
+python scripts/task020_train.py --fold B --model ca    --seed 1
+python scripts/task020_train.py --fold B --model ca    --seed 2
+```
+
+**Fold C (holdout 2025):**
+
+```bash
+python scripts/task020_train.py --fold C --model polar --seed 0
+python scripts/task020_train.py --fold C --model polar --seed 1
+python scripts/task020_train.py --fold C --model polar --seed 2
+python scripts/task020_train.py --fold C --model unet  --seed 0
+python scripts/task020_train.py --fold C --model unet  --seed 1
+python scripts/task020_train.py --fold C --model unet  --seed 2
+python scripts/task020_train.py --fold C --model ca    --seed 0
+python scripts/task020_train.py --fold C --model ca    --seed 1
+python scripts/task020_train.py --fold C --model ca    --seed 2
+```
+
+### 5c. Aggregate results (run after all 30 jobs complete)
+
+```bash
+python scripts/task020_aggregate.py
+```
+
+This reads all `metrics.json` files from `runs/phase-2-5b-multires/` and writes:
+- `runs/phase-2-5b-multires/aggregate_summary.json`
+- `runs/phase-2-5b-multires/results.md`
+
+You can also run it mid-way to see interim output.
+
+### 5d. Expected output per run
+
+Each run prints a multi-resolution block at the end:
+
+```
+  [multires 100m] delta_N=183  delta_iou=0.0000  pred_delta_N=0
+  [multires 500m] delta_N=XX   delta_iou=0.0000  pred_delta_N=XX
+  [multires 1km]  delta_N=XX   delta_iou=0.0000  pred_delta_N=XX
+```
+
+`delta_N` at 100m must match Task 019 exactly (A=183, B=198, C=23). If it doesn't,
+the run_config.json loading has a bug — flag it before continuing.
+
+### 5e. If a run crashes (VRAM)
+
+```bash
+python scripts/task020_train.py --fold A --model unet --seed 0 --batch-size 4
+```
+
+### 5f. What to send back (Task 020 outputs)
+
+```
+runs/phase-2-5b-multires/
+├── aggregate_summary.json
+├── results.md
+├── fold_A/
+│   ├── polar/seeds/{0,1,2}/{metrics,run_config}.json
+│   ├── unet/seeds/{0,1,2}/...
+│   ├── ca/seeds/{0,1,2}/...
+│   └── lr/{metrics,run_config}.json
+├── fold_B/ (same structure)
+└── fold_C/ (same structure)
+```
+
+Omit `best_model.pt` and `training_diagnostics.csv` (not needed for routing decision).
+
+---
+
+## 6. Phase 2.5 — Tasks 014/015 (original handoff, lower priority)
 
 These are the original training runs. If Phase 2.5b runs are all done and you
 have time, also run these.
@@ -373,9 +493,13 @@ python scripts/task014_train.py --seeds 1 --out-dir runs/phase-2-fixes/unet
 
 ---
 
-## 6. What to send back
+## 7. What to send back
 
-### Task 019 outputs (priority — new)
+### Task 020 outputs (highest priority — routes the project)
+
+See section 5f above.
+
+### Task 019 outputs
 
 The files I need from the Task 019 runs. For each seed directory
 (`fold_A/polar/seeds/0/`, etc.):
