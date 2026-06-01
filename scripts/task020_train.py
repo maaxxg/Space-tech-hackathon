@@ -92,6 +92,9 @@ CA_KERNELS    = [5, 3]
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print(f"[device] {DEVICE}")
 
+# Required for deterministic cuBLAS on CUDA >= 10.2; no-op on CPU.
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+
 
 # ── Load fold config from Task 018 run_config.json ───────────────────────────
 def load_task018_fold_config(config_dir, fold, model, seed=0):
@@ -773,13 +776,13 @@ def train_model(model, model_name, weight_decay, fold_cfg,
     torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
     aug_rng = np.random.default_rng(seed)
 
+    # Strict determinism: CUBLAS_WORKSPACE_CONFIG env var is set at module load
+    # (required for deterministic cuBLAS on CUDA >= 10.2). benchmark=False prevents
+    # non-deterministic autotuning. use_deterministic_algorithms raises at the *op*
+    # level during the training loop, not here — the retry logic below handles that.
+    torch.backends.cudnn.benchmark = False
+    torch.use_deterministic_algorithms(True)
     det_mode, det_fallback = "strict", None
-    try:
-        torch.use_deterministic_algorithms(True)
-    except Exception as e:
-        det_mode, det_fallback = "fallback", str(e)
-        torch.backends.cudnn.deterministic = True
-        torch.backends.cudnn.benchmark = False
 
     train_idx   = fold_cfg["train_idx"]
     holdout_idx = fold_cfg["holdout_idx"]
@@ -791,98 +794,124 @@ def train_model(model, model_name, weight_decay, fold_cfg,
     total_params = sum(p.numel() for p in model.parameters())
     print(f"  [seed={seed}] params={total_params:,}  det={det_mode}  device={DEVICE}")
 
-    best_val_iou, best_state, no_improve = 0.0, None, 0
-    train_losses, val_ious_ep = [], []
-    early_stop_ep = N_EPOCHS
-    wall_start    = time.time()
-    diag_rows     = []
+    def _run_epochs(start_epoch=1):
+        """Inner loop — extracted so it can be retried on det-fallback."""
+        nonlocal det_mode, det_fallback
+        best_val_iou_ = 0.0
+        best_state_   = None
+        no_improve_   = 0
+        early_stop_   = N_EPOCHS
+        losses_       = []
+        val_ious_     = []
+        diag_         = []
 
-    for epoch in range(1, N_EPOCHS + 1):
-        model.train()
-        epoch_focal = epoch_mono = epoch_area = 0.0
-        optimizer.zero_grad()
-        total_n = len(train_idx)
-        chunks  = [train_idx[i:i + MINI_BATCH_SIZE]
-                   for i in range(0, total_n, MINI_BATCH_SIZE)]
-        for chunk in chunks:
-            w = len(chunk) / total_n
-            feat_b, label_b, _, bw_b, lag_b = make_batch(
-                chunk, features_t, labels_t, bweights_t, aug_rng,
-                urban_stack_t, augment=True, fold_cfg=fold_cfg)
-            pred = model(feat_b, priors_t, lag_b)
+        for epoch in range(start_epoch, N_EPOCHS + 1):
+            try:
+                model.train()
+                epoch_focal = epoch_mono = epoch_area = 0.0
+                optimizer.zero_grad()
+                total_n = len(train_idx)
+                chunks  = [train_idx[i:i + MINI_BATCH_SIZE]
+                           for i in range(0, total_n, MINI_BATCH_SIZE)]
+                for chunk in chunks:
+                    w = len(chunk) / total_n
+                    feat_b, label_b, _, bw_b, lag_b = make_batch(
+                        chunk, features_t, labels_t, bweights_t, aug_rng,
+                        urban_stack_t, augment=True, fold_cfg=fold_cfg)
+                    pred = model(feat_b, priors_t, lag_b)
 
-            excl_set = set(fold_cfg["excluded_idx"])
-            prev_chunk = [_clean_lag(t - 1, excl_set) for t in chunk]
-            prev_feat_b, _, _, _, lag_prev_b = make_batch(
-                prev_chunk, features_t, labels_t,
-                bweights_t, aug_rng, urban_stack_t, augment=False, fold_cfg=fold_cfg)
+                    excl_set = set(fold_cfg["excluded_idx"])
+                    prev_chunk = [_clean_lag(t - 1, excl_set) for t in chunk]
+                    prev_feat_b, _, _, _, lag_prev_b = make_batch(
+                        prev_chunk, features_t, labels_t,
+                        bweights_t, aug_rng, urban_stack_t, augment=False, fold_cfg=fold_cfg)
+                    with torch.no_grad():
+                        prev_pred = model(prev_feat_b, priors_t, lag_prev_b)
+
+                    focal_l = criterion(pred, label_b, bw_b)
+                    mono_l  = monotonicity_loss(pred, prev_pred)
+                    area_l  = area_constraint_loss(pred, label_b)
+                    loss    = w * (focal_l + MONO_WEIGHT * mono_l + AREA_WEIGHT * area_l)
+                    loss.backward()
+
+                    epoch_focal += focal_l.item() * w
+                    epoch_mono  += mono_l.item() * w
+                    epoch_area  += area_l.item() * w
+
+            except RuntimeError as e:
+                if "does not have a deterministic implementation" in str(e) and det_mode == "strict":
+                    # First non-det op hit — switch to cuDNN fallback and restart epoch
+                    det_mode, det_fallback = "fallback", str(e)
+                    print(f"  [det-fallback] non-deterministic op on epoch {epoch}: {e}")
+                    print(f"  [det-fallback] switching to cudnn.deterministic=True and retrying")
+                    torch.use_deterministic_algorithms(False)
+                    torch.backends.cudnn.deterministic = True
+                    # Re-seed to keep reproducibility from this epoch
+                    torch.manual_seed(seed + epoch)
+                    torch.cuda.manual_seed_all(seed + epoch)
+                    continue
+                raise
+
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            optimizer.step()
+            losses_.append(epoch_focal + MONO_WEIGHT * epoch_mono + AREA_WEIGHT * epoch_area)
+
+            model.eval()
             with torch.no_grad():
-                prev_pred = model(prev_feat_b, priors_t, lag_prev_b)
+                feat_v, label_v, _, bw_v, lag_v = make_batch(
+                    [holdout_idx], features_t, labels_t, bweights_t, aug_rng,
+                    urban_stack_t, augment=False, val_inference=True, fold_cfg=fold_cfg)
+                val_pred   = model(feat_v, priors_t, lag_v)
+                val_focal  = criterion(val_pred, label_v).item()
+                hard_v     = labels_hard_t[holdout_idx].unsqueeze(0)
+                pred_bin_v = (val_pred > 0.5).float()
+                tp = (pred_bin_v * hard_v).sum().item()
+                fp = (pred_bin_v * (1 - hard_v)).sum().item()
+                fn = ((1 - pred_bin_v) * hard_v).sum().item()
+                ep_val_iou  = tp / (tp + fp + fn + 1e-8)
+                ep_val_rec  = tp / (tp + fn + 1e-8)
+                ep_val_prec = tp / (tp + fp + 1e-8)
+                pred_area   = val_pred.mean().item()
+                label_area  = label_v.mean().item()
 
-            focal_l = criterion(pred, label_b, bw_b)
-            mono_l  = monotonicity_loss(pred, prev_pred)
-            area_l  = area_constraint_loss(pred, label_b)
-            loss    = w * (focal_l + MONO_WEIGHT * mono_l + AREA_WEIGHT * area_l)
-            loss.backward()
+            val_ious_.append(ep_val_iou)
+            scheduler.step(val_focal)
 
-            epoch_focal += focal_l.item() * w
-            epoch_mono  += mono_l.item() * w
-            epoch_area  += area_l.item() * w
+            diag_.append({
+                "epoch":         epoch,
+                "focal_loss":    epoch_focal,
+                "mono_loss":     epoch_mono,
+                "area_loss":     epoch_area,
+                "val_iou":       ep_val_iou,
+                "val_recall":    ep_val_rec,
+                "val_precision": ep_val_prec,
+                "pred_area_mean":  pred_area,
+                "label_area_mean": label_area,
+            })
 
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-        optimizer.step()
-        train_losses.append(epoch_focal + MONO_WEIGHT * epoch_mono + AREA_WEIGHT * epoch_area)
+            if ep_val_iou > best_val_iou_:
+                best_val_iou_ = ep_val_iou
+                best_state_   = {k: v.clone() for k, v in model.state_dict().items()}
+                no_improve_   = 0
+            else:
+                no_improve_ += 1
 
-        model.eval()
-        with torch.no_grad():
-            feat_v, label_v, _, bw_v, lag_v = make_batch(
-                [holdout_idx], features_t, labels_t, bweights_t, aug_rng,
-                urban_stack_t, augment=False, val_inference=True, fold_cfg=fold_cfg)
-            val_pred   = model(feat_v, priors_t, lag_v)
-            val_focal  = criterion(val_pred, label_v).item()
-            hard_v     = labels_hard_t[holdout_idx].unsqueeze(0)
-            pred_bin_v = (val_pred > 0.5).float()
-            tp = (pred_bin_v * hard_v).sum().item()
-            fp = (pred_bin_v * (1 - hard_v)).sum().item()
-            fn = ((1 - pred_bin_v) * hard_v).sum().item()
-            ep_val_iou  = tp / (tp + fp + fn + 1e-8)
-            ep_val_rec  = tp / (tp + fn + 1e-8)
-            ep_val_prec = tp / (tp + fp + 1e-8)
-            pred_area   = val_pred.mean().item()
-            label_area  = label_v.mean().item()
+            if epoch % 100 == 0 or epoch == 1:
+                elapsed = time.time() - wall_start
+                print(f"  [seed={seed}] ep={epoch:4d} focal={epoch_focal:.4f} "
+                      f"mono={epoch_mono:.4f} area={epoch_area:.4f} "
+                      f"val_iou={ep_val_iou:.4f} best={best_val_iou_:.4f} {elapsed:.0f}s")
 
-        val_ious_ep.append(ep_val_iou)
-        scheduler.step(val_focal)
+            if no_improve_ >= PATIENCE:
+                early_stop_ = epoch
+                print(f"  [seed={seed}] early stop ep={epoch} best_val_iou={best_val_iou_:.4f}")
+                break
 
-        diag_rows.append({
-            "epoch":         epoch,
-            "focal_loss":    epoch_focal,
-            "mono_loss":     epoch_mono,
-            "area_loss":     epoch_area,
-            "val_iou":       ep_val_iou,
-            "val_recall":    ep_val_rec,
-            "val_precision": ep_val_prec,
-            "pred_area_mean":  pred_area,
-            "label_area_mean": label_area,
-        })
+        return best_val_iou_, best_state_, losses_, val_ious_, diag_, early_stop_
 
-        if ep_val_iou > best_val_iou:
-            best_val_iou = ep_val_iou
-            best_state   = {k: v.clone() for k, v in model.state_dict().items()}
-            no_improve   = 0
-        else:
-            no_improve += 1
-
-        if epoch % 100 == 0 or epoch == 1:
-            elapsed = time.time() - wall_start
-            print(f"  [seed={seed}] ep={epoch:4d} focal={epoch_focal:.4f} "
-                  f"mono={epoch_mono:.4f} area={epoch_area:.4f} "
-                  f"val_iou={ep_val_iou:.4f} best={best_val_iou:.4f} {elapsed:.0f}s")
-
-        if no_improve >= PATIENCE:
-            early_stop_ep = epoch
-            print(f"  [seed={seed}] early stop ep={epoch} best_val_iou={best_val_iou:.4f}")
-            break
+    wall_start = time.time()
+    (best_val_iou, best_state, train_losses,
+     val_ious_ep, diag_rows, early_stop_ep) = _run_epochs()
 
     model.load_state_dict(best_state)
     wall_end = time.time()
