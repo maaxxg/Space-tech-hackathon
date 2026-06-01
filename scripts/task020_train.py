@@ -17,7 +17,7 @@ Arguments:
     --seed   integer seed (use 0, 1, 2)
     --out-dir  output root (default: runs/phase-2-5b-multires)
     --config-dir  Task 018 run_config.json root (default: runs/phase-2-5b)
-    --batch-size  mini-batch size (default: 8)
+    --batch-size  mini-batch size (default: 32)
 
 Fold specs are loaded from Task 018 run_config.json — NOT re-derived.
 
@@ -82,14 +82,14 @@ LABEL_EPSILON = 0.05
 MONO_WEIGHT  = 0.1
 AREA_WEIGHT  = 0.5
 DROPOUT      = 0.2
-MINI_BATCH_SIZE = 8
+MINI_BATCH_SIZE = 32
 
 UNET_CHANNELS = [32, 64, 128]
 CTX_DIM       = 128
 CA_CHANNELS   = [32, 16]
 CA_KERNELS    = [5, 3]
 
-DEVICE = torch.device("cpu")
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print(f"[device] {DEVICE}")
 
 

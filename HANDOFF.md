@@ -319,73 +319,34 @@ whether the project routes to multi-city pretraining (Step 2a) or aggregate-area
 Same data files as Tasks 018/019. Same seeds and fold configs (loaded from Task 018
 `run_config.json` files — not re-derived).
 
-### 5a. Run the 3 LR baseline runs (fast — seconds on CPU)
+### 5a. Run everything with one command
 
 ```bash
-python scripts/task020_lr.py --fold A
-python scripts/task020_lr.py --fold B
-python scripts/task020_lr.py --fold C
+python scripts/task020_run_all.py
 ```
 
-### 5b. Run the 27 deep model runs
+That's it. This runs the 3 LR jobs, then the 27 deep model jobs sequentially, then
+the aggregator. Jobs that already have a `metrics.json` are skipped automatically,
+so if a run crashes mid-way just re-run the same command to pick up where you left off.
 
-Each run is independent (~150s on CPU). Run them in any order.
-
-**Fold A (holdout 2015):**
+**If you have multiple GPUs or a multi-core machine**, run jobs in parallel:
 
 ```bash
-python scripts/task020_train.py --fold A --model polar --seed 0
-python scripts/task020_train.py --fold A --model polar --seed 1
-python scripts/task020_train.py --fold A --model polar --seed 2
-python scripts/task020_train.py --fold A --model unet  --seed 0
-python scripts/task020_train.py --fold A --model unet  --seed 1
-python scripts/task020_train.py --fold A --model unet  --seed 2
-python scripts/task020_train.py --fold A --model ca    --seed 0
-python scripts/task020_train.py --fold A --model ca    --seed 1
-python scripts/task020_train.py --fold A --model ca    --seed 2
+python scripts/task020_run_all.py --workers 4   # 4 parallel jobs
+python scripts/task020_run_all.py --workers 9   # one per fold×model (3×3)
 ```
 
-**Fold B (holdout 2020):**
+**If a run OOMs**, reduce batch size:
 
 ```bash
-python scripts/task020_train.py --fold B --model polar --seed 0
-python scripts/task020_train.py --fold B --model polar --seed 1
-python scripts/task020_train.py --fold B --model polar --seed 2
-python scripts/task020_train.py --fold B --model unet  --seed 0
-python scripts/task020_train.py --fold B --model unet  --seed 1
-python scripts/task020_train.py --fold B --model unet  --seed 2
-python scripts/task020_train.py --fold B --model ca    --seed 0
-python scripts/task020_train.py --fold B --model ca    --seed 1
-python scripts/task020_train.py --fold B --model ca    --seed 2
+python scripts/task020_run_all.py --batch-size 16
+python scripts/task020_run_all.py --batch-size 8   # original size, guaranteed to fit
 ```
 
-**Fold C (holdout 2025):**
+The script uses your GPU automatically if CUDA is available (`torch.cuda.is_available()`),
+otherwise falls back to CPU. Default batch size is 32 (up from 8 in Tasks 018/019).
 
-```bash
-python scripts/task020_train.py --fold C --model polar --seed 0
-python scripts/task020_train.py --fold C --model polar --seed 1
-python scripts/task020_train.py --fold C --model polar --seed 2
-python scripts/task020_train.py --fold C --model unet  --seed 0
-python scripts/task020_train.py --fold C --model unet  --seed 1
-python scripts/task020_train.py --fold C --model unet  --seed 2
-python scripts/task020_train.py --fold C --model ca    --seed 0
-python scripts/task020_train.py --fold C --model ca    --seed 1
-python scripts/task020_train.py --fold C --model ca    --seed 2
-```
-
-### 5c. Aggregate results (run after all 30 jobs complete)
-
-```bash
-python scripts/task020_aggregate.py
-```
-
-This reads all `metrics.json` files from `runs/phase-2-5b-multires/` and writes:
-- `runs/phase-2-5b-multires/aggregate_summary.json`
-- `runs/phase-2-5b-multires/results.md`
-
-You can also run it mid-way to see interim output.
-
-### 5d. Expected output per run
+### 5b. Expected output per run
 
 Each run prints a multi-resolution block at the end:
 
@@ -396,15 +357,9 @@ Each run prints a multi-resolution block at the end:
 ```
 
 `delta_N` at 100m must match Task 019 exactly (A=183, B=198, C=23). If it doesn't,
-the run_config.json loading has a bug — flag it before continuing.
+something is wrong with the fold config loading — flag it before continuing.
 
-### 5e. If a run crashes (VRAM)
-
-```bash
-python scripts/task020_train.py --fold A --model unet --seed 0 --batch-size 4
-```
-
-### 5f. What to send back (Task 020 outputs)
+### 5c. What to send back (Task 020 outputs)
 
 ```
 runs/phase-2-5b-multires/
