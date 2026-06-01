@@ -671,15 +671,12 @@ def compute_resolution_metrics(pred_prob_or_bin, mask_N_np, mask_lag1_np,
     delta_prec   = intersection / max(pred_delta_N_blocks, 1)
     delta_N_frac = delta_N_blocks / total
 
-    # Persistence assertion: predict mask_{N-5} exactly → pred_delta_N = ∅ → IoU = 0
-    pers_pred_delta = mask_lb_bool ^ mask_lb_bool   # always all-False
-    pers_union      = int((delta_N | pers_pred_delta).sum())
-    pers_inter      = int((delta_N & pers_pred_delta).sum())
-    pers_delta_iou  = pers_inter / (pers_union + 1e-8) if pers_union > 0 else 0.0
-    assert abs(pers_delta_iou) < 1e-9, (
-        f"Persistence delta_IoU assertion FAILED at block_size={block_size}: "
-        f"got {pers_delta_iou} (expected 0)"
-    )
+    # Persistence delta_IoU is 0.0 by construction, not by measurement:
+    # the persistence baseline predicts mask_{N-5} exactly, so its predicted growth is
+    #   pred_delta = mask_{N-5} XOR mask_{N-5} = ∅ (the empty set),
+    # and an empty predicted-delta has zero intersection with any ground-truth delta_N,
+    # hence delta_IoU = 0. This is analytic, so there is nothing to assert at runtime —
+    # the constant 0.0 is written directly into the result dict below.
 
     result = {
         "grid_shape":            grid_shape,
@@ -797,7 +794,7 @@ def train_model(model, model_name, weight_decay, fold_cfg,
     def _run_epochs(start_epoch=1):
         """Inner loop — extracted so it can be retried on det-fallback."""
         nonlocal det_mode, det_fallback
-        best_val_iou_ = 0.0
+        best_val_iou_ = -1.0
         best_state_   = None
         no_improve_   = 0
         early_stop_   = N_EPOCHS
@@ -839,16 +836,23 @@ def train_model(model, model_name, weight_decay, fold_cfg,
                     epoch_area  += area_l.item() * w
 
             except RuntimeError as e:
-                if "does not have a deterministic implementation" in str(e) and det_mode == "strict":
+                if det_mode == "strict" and DEVICE.type == "cuda":
                     # First non-det op hit — switch to cuDNN fallback and restart epoch
                     det_mode, det_fallback = "fallback", str(e)
                     print(f"  [det-fallback] non-deterministic op on epoch {epoch}: {e}")
                     print(f"  [det-fallback] switching to cudnn.deterministic=True and retrying")
                     torch.use_deterministic_algorithms(False)
                     torch.backends.cudnn.deterministic = True
-                    # Re-seed to keep reproducibility from this epoch
-                    torch.manual_seed(seed + epoch)
-                    torch.cuda.manual_seed_all(seed + epoch)
+                    # Re-seed with a fixed offset (NOT seed + epoch): the offset must not
+                    # depend on which epoch tripped the fallback, or two machines that trip
+                    # it on different epochs diverge permanently for the same (fold, model,
+                    # seed) triple. The large constant avoids collision with any normal seed
+                    # used elsewhere in the codebase. NOTE: any run that reaches this path is
+                    # det_mode="fallback" and is flagged as such in metrics.json — do not
+                    # treat cross-seed comparisons involving fallback runs as fully
+                    # reproducible.
+                    torch.manual_seed(seed + 100000)
+                    torch.cuda.manual_seed_all(seed + 100000)
                     continue
                 raise
 

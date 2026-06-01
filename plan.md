@@ -308,6 +308,8 @@ Pre-registered prediction (logged in brief before implementation): delta_IoU ≈
 
 Note: Fold C (holdout 2025, delta_N = 23 cells) is likely an artefact of the 2025 forward-extrapolated frame, not a real data property. Fold A and B are the load-bearing results.
 
+**Task 020b — task020_train.py pre-run fixes. `[ ]`** Code review of `scripts/task020_train.py` surfaced four bugs to fix before the 30 jobs run: (1) `best_state` stays `None` under all-zero-IoU collapse, crashing `load_state_dict` — fix by initialising `best_val_iou_ = -1.0` so the first epoch always checkpoints; (2) the persistence delta-IoU assertion is a tautology (`mask ^ mask` is always all-False) — replace with a comment stating the analytic reason persistence delta_IoU = 0, keep the hardcoded `0.0`; (3) the det-fallback catch gates on a fragile PyTorch error-string substring — replace with `det_mode == "strict" and DEVICE.type == "cuda"`; (4) post-fallback re-seed uses `seed + epoch`, causing cross-machine divergence — replace with fixed offset `seed + 100000`. Single file, ~30 min, no data artefacts touched. Brief: `misc/coding-team/phase-2-5b/020b-task020-script-fixes.md`. Gates the Task 020 run.
+
 ---
 
 ## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Task 020 routing
