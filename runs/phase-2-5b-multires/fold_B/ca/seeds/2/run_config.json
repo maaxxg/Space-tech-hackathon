@@ -1,0 +1,167 @@
+{
+  "task": "020-multi-resolution-diagnostic",
+  "phase": "2.5b",
+  "parent_task": "018-path-b-ghsl-holdout",
+  "fold": "B",
+  "model": "ca",
+  "seed": 2,
+  "holdout_year": 2020,
+  "holdout_idx": 45,
+  "train_idx": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    50
+  ],
+  "excluded_idx": [
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "val_lag_years": [
+    2015,
+    2010,
+    2005
+  ],
+  "val_lag_idx": [
+    40,
+    35,
+    30
+  ],
+  "persistence": {
+    "iou": 0.9959870287796928,
+    "prev_year": 2015,
+    "holdout_year": 2020,
+    "prev_idx": 40,
+    "holdout_idx": 45
+  },
+  "fold_description": "holdout=2020, excluded=2016-2024",
+  "leakage_assertions": {
+    "assertion1_holdout_not_in_train": "PASS",
+    "assertion2_val_lags_in_train": "PASS",
+    "assertion3_2026_excluded": "PASS"
+  },
+  "hyperparameters": {
+    "lr": 0.0005,
+    "weight_decay": 1e-05,
+    "patience": 50,
+    "epochs_max": 500,
+    "epochs_run": 304,
+    "focal_alpha": 0.75,
+    "focal_gamma": 2.0,
+    "smooth_sigma": 0.2,
+    "mono_weight": 0.1,
+    "area_weight": 0.5,
+    "augmentations": "identity_only",
+    "checkpoint_by": "val_iou",
+    "window": 8,
+    "n_lag_channels": 3
+  },
+  "model_summary": {
+    "total_params": 112002
+  },
+  "best_val_iou": 0.9959870287796928,
+  "area_loss_at_convergence": 0.0009611930664894836,
+  "best_epoch_diagnostics": {
+    "epoch": 254,
+    "focal_loss": 0.07165342285519553,
+    "mono_loss": 0.001358287530906853,
+    "area_loss": 0.0015707543851541622,
+    "val_iou": 0.9959870287796928,
+    "val_recall": 0.9959870287796928,
+    "val_precision": 0.9999999999997966,
+    "pred_area_mean": 0.6810200214385986,
+    "label_area_mean": 0.7275818586349487
+  },
+  "device": "cuda",
+  "determinism_mode": "strict",
+  "determinism_fallback": null,
+  "library_versions": {
+    "torch": "2.12.0+cu132",
+    "numpy": "2.4.6",
+    "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "git_sha": "f395798748748040d48159b3fb4d580f448f542b",
+  "wall_start": 1780330494.3497167,
+  "wall_end": 1780330512.9150648,
+  "wall_seconds": 18.565348148345947,
+  "input_hashes": {
+    "paris_urban_stack.npy": "sha256:41c7cbfe0737439c765654fd45991be935ed1d2e8ebba39b2d40e42f1c398bf1",
+    "static_priors.npy": "sha256:bac1247ae76df448e2b6c9890ded01211ffe64d902d25ad1b5c9bb7e189bc289",
+    "feature_matrix.npy": "sha256:60a66c8052ac78db1c2d23d682e1885ed3aeace04ca074ce71b3e85901fb819f",
+    "feature_matrix_forward_filled_mask.npy": "sha256:c9075b1d11e1159e3bddbd47ec9f3023ab0d4aeaf1ab242370e9ae0789114992"
+  },
+  "masked_cols_count": 48,
+  "task018_config_match": {
+    "fold": "B",
+    "holdout_year": 2020,
+    "val_lag_years": [
+      2015,
+      2010,
+      2005
+    ]
+  },
+  "multires_spec": {
+    "100m": {
+      "block_size": 1,
+      "grid": "256x256",
+      "note": "native"
+    },
+    "500m": {
+      "block_size": 5,
+      "grid": "51x51",
+      "crop": "255x255",
+      "edge_loss_px": 1
+    },
+    "1km": {
+      "block_size": 10,
+      "grid": "25x25",
+      "crop": "250x250",
+      "edge_loss_px": 6
+    }
+  }
+}

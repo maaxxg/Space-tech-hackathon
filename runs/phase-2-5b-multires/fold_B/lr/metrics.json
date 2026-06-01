@@ -1,0 +1,72 @@
+{
+  "task": "020-multi-resolution-diagnostic",
+  "fold": "B",
+  "model": "lr",
+  "per_year": {
+    "2020": {
+      "iou": 0.9959870287796928,
+      "f1": 0.9979894753109405,
+      "precision": 0.9999999999997966,
+      "recall": 0.9959870287796928,
+      "split": "primary_holdout"
+    }
+  },
+  "aggregate": {
+    "primary_holdout_iou": 0.9959870287796928,
+    "primary_holdout_recall": 0.9959870287796928,
+    "primary_holdout_precision": 0.9999999999997966,
+    "primary_holdout_f1": 0.9979894753109405,
+    "predicted_area_frac": 0.749847412109375,
+    "label_area_frac": 0.75286865234375,
+    "area_ratio_pred_over_label": 0.9959870155506677,
+    "trivial_solution_flag": true,
+    "persistence_iou": 0.9959870287796928,
+    "margin_over_persistence": 0.0
+  },
+  "multires": {
+    "resolution_100m": {
+      "grid_shape": [
+        256,
+        256
+      ],
+      "iou": 0.9959870287796928,
+      "delta_N_blocks": 198,
+      "delta_N_frac": 0.003021240234375,
+      "delta_iou": 0.0,
+      "delta_recall": 0.0,
+      "delta_precision": 0.0,
+      "pred_delta_N_blocks": 0,
+      "persistence_delta_iou": 0.0
+    },
+    "resolution_500m": {
+      "grid_shape": [
+        51,
+        51
+      ],
+      "iou": 0.9975949975901992,
+      "delta_N_blocks": 5,
+      "delta_N_frac": 0.0019223375624759708,
+      "delta_iou": 0.0,
+      "delta_recall": 0.0,
+      "delta_precision": 0.0,
+      "pred_delta_N_blocks": 0,
+      "persistence_delta_iou": 0.0,
+      "block_size": 5
+    },
+    "resolution_1km": {
+      "grid_shape": [
+        25,
+        25
+      ],
+      "iou": 0.9981060605871571,
+      "delta_N_blocks": 1,
+      "delta_N_frac": 0.0016,
+      "delta_iou": 0.0,
+      "delta_recall": 0.0,
+      "delta_precision": 0.0,
+      "pred_delta_N_blocks": 0,
+      "persistence_delta_iou": 0.0,
+      "block_size": 10
+    }
+  }
+}
