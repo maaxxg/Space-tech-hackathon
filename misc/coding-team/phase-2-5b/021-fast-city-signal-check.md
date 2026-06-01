@@ -27,7 +27,9 @@ Post-1990 Eastern European cities (Warsaw, Bucharest) and Istanbul underwent sig
 
 **Prediction:** At least 2 of the 4 selected cities will show delta_N_frac ≥ 0.03 (10× Paris) in at least one 5-year window between 1990 and 2020.
 
-If the empirical result contradicts this prediction (all 4 cities show delta_N_frac ≤ 0.006), that is a finding that forecloses Phase 3 with high confidence — document it explicitly rather than explaining it away.
+**Learnability rationale for the 0.030 threshold:** 10× Paris = ~1,800 changed cells per window, still only 2.7% of the 256×256 grid. This is a reasonable estimate of the learnability floor, not a known one — there is no established minimum changed-cell count for a spatial model to learn growth patterns. The threshold is chosen because (a) it gives the model an order-of-magnitude more signal than Paris, which is the qualitative claim being tested, and (b) it is conservative: if even 10× Paris is marginal, 3× or 5× is almost certainly not enough. The true floor depends on spatial clustering, model architecture, and training set size — none of which are known ahead of Phase 3. Results in the 5×–9× range (delta_N_frac ≈ 0.015–0.027) are genuinely ambiguous and must be reasoned about on their merits, not auto-routed.
+
+If the empirical result contradicts this prediction (all 4 cities show delta_N_frac ≤ 0.006, i.e., ≤ 2× Paris), that is a finding that forecloses Phase 3 with high confidence — document it explicitly rather than explaining it away.
 
 ---
 
@@ -140,11 +142,13 @@ A completed task produces:
 
 ### Routing threshold
 
+**0.030 is a reasonable estimate, not a hard line.** The architect evaluates results in the 5×–9× range (delta_N_frac ≈ 0.015–0.027) on their merits. Report the exact numbers and let the reasoning be transparent — do not round results up to the nearest tier.
+
 | Outcome | Condition | Next step |
 |---------|-----------|-----------|
 | Phase 3 justified | ≥2 cities show delta_N_frac ≥ 0.030 (10× Paris) in any post-1985 window | Proceed to Phase 3 scope discussion with empirical evidence |
-| Weak signal | 1 city hits 0.030, others ≤ 0.015 | Architect decides case by case |
-| Phase 3 not justified | All cities show delta_N_frac ≤ 0.015 in all windows | Multi-city spatial forecasting ruled out; Phase 3b (aggregate-area) confirmed as the path |
+| Ambiguous — architect decides | Any city shows delta_N_frac ∈ [0.015, 0.030), or ≥2 cities in [0.009, 0.015) | Report the exact values. Architect reasons: is the signal plausibly an order-of-magnitude above Paris after accounting for city size and extent? Is there a spatial clustering argument? Would a 3-epoch warm-start on a high-signal city before Paris fine-tune be worth the engineering cost? A 5–6× result (~900–1100 cells) with good spatial clustering may justify a limited Phase 3 experiment even if it doesn't hit 0.030. |
+| Phase 3 not justified | All cities show delta_N_frac ≤ 0.009 (≤ 3× Paris) in all windows | Multi-city spatial forecasting ruled out; Phase 3b (aggregate-area) confirmed as the path |
 
 ---
 

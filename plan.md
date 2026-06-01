@@ -330,6 +330,8 @@ Routing:
 
 **Both Tasks 021 and 022 run in parallel (~1.5 days combined) before the scope conversation.** Together they determine whether the scope conversation has one option (aggregate-area only) or up to three (aggregate-area, multi-city spatial, continuous-surface regression).
 
+**Tasks 021/022 are the last diagnostics.** After they land, the project commits to whatever direction the data supports and builds it. Opening a Task 023/024 to search for a better answer than the data supports is not the right move — the descent has been rigorous and the question has been asked at every level. Both fail = aggregate-area is the honest, shippable deliverable; that is a good outcome worth building, not a consolation prize. Both pass = three live directions, scope conversation picks one and executes. Either way, the next step after the scope conversation is implementation, not another diagnostic.
+
 ---
 
 ## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Task 021 routing
