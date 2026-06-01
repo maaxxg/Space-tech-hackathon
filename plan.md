@@ -299,22 +299,42 @@ paris_urban_stack.npy is 51 GHSL-derived frames + 1 SAR-derived frame. 0.316 = I
 
 **Dependencies:** Task 019 implementation; `paris_urban_stack.npy` unchanged from Task 018.
 
-**Task 020 — Multi-resolution diagnostic (Step 1). `[ ]`** Sequenced two-step plan after Task 019 confirmed no-win. Re-runs all 27 deep + 3 LR Task 018 jobs, computing IoU and delta-IoU at 100m (native, cross-check vs Task 019), 500m (5×5 pooling → 51×51 grid), and 1km (10×10 pooling → 25×25 grid). No architectural changes. Routing rule:
+**Task 020 — Multi-resolution diagnostic (Step 1). `[x]` Complete 2026-06-01.** Sequenced two-step plan after Task 019 confirmed no-win. Re-ran all 27 deep + 3 LR Task 018 jobs, computing IoU and delta-IoU at 100m (native, cross-check vs Task 019), 500m (5×5 pooling → 51×51 grid), and 1km (10×10 pooling → 25×25 grid). No architectural changes.
 
-- **1km cross-fold mean delta_IoU ≥ 0.10 (any arch)** → models are learning spatial patterns invisible at 100m → Step 2a: Phase 3 multi-city pretraining, reframed as signal-necessity (not just scale-up).
-- **1km cross-fold mean delta_IoU ≤ 0.01 (all archs)** → single-city spatial forecasting conclusively dead at every resolution → Step 2b: aggregate-area forecasting (km² per 5-year window), CRISP overlay becomes the spatial visual.
+**Outcome:** 1km cross-fold mean delta_IoU = 0.0000 for all three architectures (Polar+LSTM, U-Net+FiLM, CA). Pre-registered prediction confirmed. Routing rule thresholds:
+- **1km cross-fold mean delta_IoU ≥ 0.10** → Step 2a — not reached.
+- **1km cross-fold mean delta_IoU ≤ 0.01** → Step 2b — **FIRED**. Single-city spatial forecasting is conclusively dead at all resolutions (100m, 500m, 1km).
 
-Pre-registered prediction (logged in brief before implementation): delta_IoU ≈ 0 at all resolutions for the same structural reason as Task 019 — pred_delta_N ≈ ∅ at 100m, aggregation cannot create spatial alignment that is absent at native resolution. See brief at `misc/coding-team/phase-2-5b/020-multi-resolution-diagnostic.md`.
+**Signal sparsity facts from results.md:** Fold A: 3 changed 1km blocks out of 625 (0.48%); Fold B: 1 block (0.16%); Fold C: 0 blocks (artefact, see below). The 183/198 changed 100m cells are clustered in 1–3 1km blocks — there is no learnable spatial pattern even at coarse resolution.
 
-Note: Fold C (holdout 2025, delta_N = 23 cells) is likely an artefact of the 2025 forward-extrapolated frame, not a real data property. Fold A and B are the load-bearing results.
+**Fold C contamination note (known dataset limitation, on record):** Fold C holds out the 2025 frame — a forward extrapolation of the 2015→2020 GHSL trend, not a native GHSL epoch. The anomalously low delta_N (23 cells vs 183–198 for Folds A/B) is an artefact of the projection smoothness. Fold C has zero changed 1km blocks. Folds A and B are the load-bearing results; Task 020 conclusion is unchanged without Fold C. Documented in `runs/phase-2-5b-multires/results.md` Section 6.
 
-**Task 020b — task020_train.py pre-run fixes. `[ ]`** Code review of `scripts/task020_train.py` surfaced four bugs to fix before the 30 jobs run: (1) `best_state` stays `None` under all-zero-IoU collapse, crashing `load_state_dict` — fix by initialising `best_val_iou_ = -1.0` so the first epoch always checkpoints; (2) the persistence delta-IoU assertion is a tautology (`mask ^ mask` is always all-False) — replace with a comment stating the analytic reason persistence delta_IoU = 0, keep the hardcoded `0.0`; (3) the det-fallback catch gates on a fragile PyTorch error-string substring — replace with `det_mode == "strict" and DEVICE.type == "cuda"`; (4) post-fallback re-seed uses `seed + epoch`, causing cross-machine divergence — replace with fixed offset `seed + 100000`. Single file, ~30 min, no data artefacts touched. Brief: `misc/coding-team/phase-2-5b/020b-task020-script-fixes.md`. Gates the Task 020 run.
+**Pre-registered prediction:** Confirmed. See `runs/phase-2-5b-multires/results.md`.
+
+**Routing clarification:** Task 020 proves **single-city Paris** spatial forecasting is dead. It does not address multi-city. The signal-sparsity is intrinsically a Paris property — Paris is mature and densifying, not expanding. Fast-growing cities (Warsaw, Bucharest, Istanbul) may have 10–50× Paris's growth signal. Tasks 021 and 022 are two cheap diagnostics (~1.5 days total) that determine the available options before any expensive commitment. See entries below.
+
+**Task 020b — task020_train.py pre-run fixes. `[x]` Complete (gated Task 020 run).** Four bugs fixed: (1) `best_val_iou_` initialised to -1.0 to ensure first-epoch checkpoint; (2) persistence delta-IoU tautology replaced with analytic comment; (3) det-fallback catch condition replaced with `det_mode == "strict" and DEVICE.type == "cuda"`; (4) post-fallback re-seed uses fixed offset `seed + 100000`. See brief: `misc/coding-team/phase-2-5b/020b-task020-script-fixes.md`.
+
+**Task 021 — Fast-city growth signal check. `[ ]`** ~1 day. Pick 4 fast-growing European cities (Warsaw, Bucharest, Istanbul, Kyiv). Extract GHSL binary masks (10 native epochs 1975–2020, 256×256 @ ~100m). Compute delta_N_frac per 5-year window for each city. Compare to Paris's Fold A/B mean of 0.00290. Pre-registered prediction: ≥2 cities show delta_N_frac ≥ 0.030 (10× Paris) in at least one post-1985 window. See brief: `misc/coding-team/phase-2-5b/021-fast-city-signal-check.md`.
+
+Routing:
+- **≥2 cities at ≥0.030:** Phase 3 (multi-city spatial forecasting) is empirically justified — signal exists in faster-growing cities
+- **All cities ≤0.015:** Multi-city spatial forecasting ruled out — Phase 3b (aggregate-area) confirmed as sole path
+- **1 city at 0.030 or edge cases:** Architect decides
+
+**Task 022 — Continuous-target check. `[ ]`** ~half day. Load `paris_urban_stack_continuous.npy` [11×256×256] float32 (GHSL m²-built native epochs). In cells already binary-urban in 2015, compute continuous m²-built delta 2015→2020. Compare to binary 183–198 changed cells. Pre-registered prediction: non-trivial but not dominant continuous delta in already-urban cells (mostly at fringe, headroom limited). See brief: `misc/coding-team/phase-2-5b/022-continuous-target-check.md`.
+
+Routing:
+- **Continuous delta in already-urban cells > 20% of total 2015 built area AND cells have headroom:** Regression on continuous built-up surface is a viable Direction 3 — include in scope conversation alongside aggregate-area and multi-city
+- **< 5% or cells are near-saturated:** Binary formulation is adequate; Tasks 018–020 conclusion stands; no Direction 3
+
+**Both Tasks 021 and 022 run in parallel (~1.5 days combined) before the scope conversation.** Together they determine whether the scope conversation has one option (aggregate-area only) or up to three (aggregate-area, multi-city spatial, continuous-surface regression).
 
 ---
 
-## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Task 020 routing
+## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Task 021 routing
 
-**Gate condition (updated 2026-05-29):** Phase 3 is unlocked only if Task 020 (multi-resolution diagnostic) shows 1km cross-fold mean delta_IoU ≥ 0.10 for at least one architecture. If Task 020 routes Step 2a, Phase 3 is reframed as signal-necessity: single-city Paris has ~10 epochs × ~180 growth cells; 30–50 European cities (many faster-growing: Warsaw, Madrid exurbs, post-1990 Eastern European cities) provide orders-of-magnitude more growth signal. Phase 3 under Step 2a also uses delta-target training (predict growth mask, not full state) and dual 100m+1km evaluation. If Task 020 routes Step 2b instead, Phase 3 is replaced by aggregate-area forecasting (see Phase 2.5b Step 2b entry below). Do not proceed to Phase 3 before Task 020 reports its 1km routing decision.
+**Gate condition (updated 2026-06-01):** Task 020 proved single-city Paris spatial forecasting is dead at all resolutions. Task 021 (fast-city signal check) determines whether the problem is Paris-specific or universal. Phase 3 is unlocked only if Task 021 shows ≥2 fast-growing European cities with delta_N_frac ≥ 0.030 (10× Paris) in any post-1985 5-year window. If Task 021 passes, Phase 3 is justified as signal-necessity: Paris has ~183 growth cells per 5-year window; fast-growing Eastern European cities plausibly have 1,000–5,000. Phase 3 under this gate uses delta-target training (predict growth mask, not full state) and dual 100m+1km evaluation. If Task 021 fails (all cities ≤ 0.015), Phase 3 is replaced by Phase 3b (aggregate-area forecasting). Do not proceed to Phase 3 before Task 021 reports its routing recommendation.
 
 **Goal:** Address data scarcity. ~50 samples → ~2,500 samples by pretraining on European cities and fine-tuning on Paris.
 
@@ -343,10 +363,9 @@ Note: Fold C (holdout 2025, delta_N = 23 cells) is likely an artefact of the 202
 
 ---
 
-## Phase 3b — Aggregate-area forecasting  `[ ]` — GATED on Task 020 Step 2b routing
+## Phase 3b — Aggregate-area forecasting  `[ ]` — GATED on Task 021 routing (Task 020 Step 2b already fired)
 
-This phase activates only if Task 020 shows 1km cross-fold mean delta_IoU ≤ 0.01 across
-all architectures (single-city spatial forecasting conclusively dead at all resolutions).
+Task 020 fired Step 2b: single-city spatial forecasting is conclusively dead at all resolutions. This phase activates if Task 021 (fast-city signal check) also fails (all 4 cities show delta_N_frac ≤ 0.015), confirming that multi-city spatial forecasting is also non-viable. If Task 021 passes, Phase 3 activates instead.
 
 **Goal:** Replace the spatial growth prediction with a 1-D time-series forecast of km²
 of urban area added per 5-year window. Task 019 Section 2 showed the per-window cell counts
