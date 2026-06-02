@@ -378,7 +378,190 @@ Omit `best_model.pt` and `training_diagnostics.csv` (not needed for routing deci
 
 ---
 
-## 6. Phase 2.5 — Tasks 014/015 (original handoff, lower priority)
+## 6. Task 021 — Fast-City Growth Signal Check (no GPU needed)
+
+**What this is:** Pure data characterisation — no model training. Extracts GHSL
+binary urban masks for 4 fast-growing European cities (Warsaw, Bucharest, Istanbul,
+Kyiv), computes `delta_N_frac` (fraction of cells that changed) per 5-year window
+for each city, and compares to Paris's ~0.003 baseline. Determines whether multi-city
+pretraining (Phase 3) is worth pursuing: if fast-growing cities have 10× Paris's
+growth signal, Phase 3 is justified; if they show the same sparsity, it is not.
+
+Runtime: a few minutes on CPU. No GPU needed. No PyTorch needed for this task —
+only `numpy`, `rasterio`, and `pyproj`.
+
+**Install extra deps if not already present:**
+
+```bash
+pip install rasterio pyproj
+```
+
+### 6a. Check which GHSL data option applies — do this first
+
+Run this before anything else:
+
+```bash
+ls data/raw/ghsl/ | grep -i "GLOBE" 2>/dev/null || echo "No GLOBE files found"
+```
+
+- **Files with `GLOBE` in the name are present** → Option A will run automatically
+  (windowed reads from the global GHSL mosaic — fast, no download needed).
+- **No GLOBE files / directory is empty** → the script falls back to Option C
+  (uses GHS-WUP 1km data). If that also fails, the script prints the exact files
+  needed and exits cleanly.
+
+If Option C applies and you want a definitive result (100m resolution, routing
+threshold is calibrated for 100m), the GHSL global files need to be downloaded. Flag
+this so I can arrange the transfer; in the meantime run the script anyway — Option C
+still produces valid city-to-city ratios, just not a definitive routing decision.
+
+### 6b. Data files needed
+
+```
+data/processed/
+├── paris_urban_stack.npy      (52, 256, 256) uint8  — already there from Task 020
+└── meta.json                  — already there
+
+data/raw/ghsl/                 — needed for Option A (100m)
+    GHS_BUILT_S_E{year}_GLOBE_R2023A_54009_100_V1_0.tif  (one per epoch: 1975–2020)
+
+data/raw/ghs_wup/built/        — needed for Option C fallback (1km)
+    (GHS-WUP global 1km rasters, if present)
+```
+
+If neither GHSL nor GHS-WUP global files are present, the script exits with a clear
+message listing what to download and from where.
+
+### 6c. Run the script
+
+```bash
+python scripts/task021_fast_city_signal.py
+```
+
+The script auto-detects the data access path and prints which option it took at
+startup. No arguments needed; the output directory `runs/phase-2-5b-fastcity/` is
+created automatically.
+
+### 6d. Expected console output
+
+```
+[config] GHSL_RAW_DIR = data/raw/ghsl
+[option] Option A detected — 10/10 GHSL GLOBE epochs found
+[paris]  SHA-256 OK — paris_urban_stack.npy verified
+[paris]  reference: delta_N_frac=0.00289 (2015→2020, 190 cells)
+[Warsaw] epoch 1975 → mask shape (256,256) urban_frac=0.xxx
+...
+[Warsaw] 9 windows computed
+...
+[routing] Post-1985 best: Warsaw=0.xxx, Bucharest=0.xxx, Istanbul=0.xxx, Kyiv=0.xxx
+[routing] Tier: PHASE 3 JUSTIFIED  (or NOT JUSTIFIED, or AMBIGUOUS)
+[output] runs/phase-2-5b-fastcity/results.md written
+[output] runs/phase-2-5b-fastcity/city_delta_n_frac.csv written
+```
+
+If Option C runs instead, you will see:
+
+```
+[option] Option A: GLOBE files not found. Trying Option C (GHS-WUP 1km)...
+[option] Option C detected — ...
+...
+[routing] OPTION C — INDICATIVE ONLY
+          (0.030 threshold not comparable at 1km; re-run with Option A for definitive routing)
+```
+
+The Option C output still shows city-to-city ratios — send those back regardless.
+
+### 6e. What to send back
+
+```
+runs/phase-2-5b-fastcity/
+├── results.md
+└── city_delta_n_frac.csv
+```
+
+Also include a one-line note on which data access option ran (Option A or C) and
+the GHSL file listing output if Option A was used, so I can confirm the correct
+product was read.
+
+---
+
+## 7. Task 022 — Continuous-Target Check (no GPU needed)
+
+**What this is:** Pure data characterisation — no model training. Loads
+`paris_urban_stack_continuous.npy` (native GHS-BUILT-S m²-built values, 11 epochs)
+and compares the continuous built-up delta 2015→2020 against the binary mask's 183–198
+changed cells. Checks whether densification in already-urban cells is significant
+— if yes, regression on continuous surface is a potential Direction 3 worth raising
+before the scope conversation.
+
+Runtime: under a minute on CPU. No GPU, no PyTorch needed.
+
+### 7a. Data files needed
+
+```
+data/processed/
+├── paris_urban_stack_continuous.npy   (11, 256, 256) float32  — native m²-built
+├── paris_urban_stack.npy              (52, 256, 256) uint8
+└── meta.json
+```
+
+`paris_urban_stack_continuous.npy` is the file that might not be present if the
+processed directory was only partially transferred. Check:
+
+```bash
+ls -lh data/processed/paris_urban_stack_continuous.npy
+```
+
+If missing, it can be regenerated by running `02_rasters.ipynb` (Cell 9 writes it
+from the raw GHSL rasters). Let me know if that is needed.
+
+### 7b. Run the script
+
+```bash
+python scripts/task022_continuous_check.py
+```
+
+No arguments. Output goes to `runs/phase-2-5b-continuous/`.
+
+### 7c. Expected console output
+
+The script always prints a provenance banner and SHA-256 result first:
+
+```
+======================================================================
+PROVENANCE NOTE: paris_urban_stack_continuous.npy must be native GHS-BUILT-S
+m²-built values (from 02_rasters.ipynb, before any binary thresholding).
+...
+======================================================================
+[SHA-256] Computing hash of paris_urban_stack_continuous.npy...
+[SHA-256] OK — hash matches meta.json
+[align]  Epoch alignment check: corr(cont_2015, bin_2015) = 0.xxx  PASS
+[step2]  Binary delta 2015→2020: 190 changed cells (187 added, 3 removed)
+[step3]  Continuous delta: total_pos=xxx m²  cont_delta_frac=0.xxx
+[step4]  Decomposition:
+           already_urban: N=xxxxx  sum_delta=xxx m²  share=xxx%
+           new_urban:     N=xxx    sum_delta=xxx m²  share=xxx%
+           neither:       N=xxxxx  sum_delta=xxx m²  share=xxx%
+[step5]  Cont_2015 in already-urban: mean=xxx  median=xxx  frac>8000=0.xxx
+[step6]  Direction 3 routing: NOT VIABLE / VIABLE / Weak signal
+[output] runs/phase-2-5b-continuous/results.md written
+```
+
+If SHA-256 fails, the script exits immediately before loading any data — flag it if
+this happens (it means the file on disk doesn't match the one the pipeline generated).
+
+### 7d. What to send back
+
+```
+runs/phase-2-5b-continuous/
+└── results.md
+```
+
+That's the only output file. The script doesn't write a CSV.
+
+---
+
+## 8. Phase 2.5 — Tasks 014/015 (original handoff, lower priority)
 
 These are the original training runs. If Phase 2.5b runs are all done and you
 have time, also run these.
@@ -448,11 +631,15 @@ python scripts/task014_train.py --seeds 1 --out-dir runs/phase-2-fixes/unet
 
 ---
 
-## 7. What to send back
+## 9. What to send back
 
-### Task 020 outputs (highest priority — routes the project)
+### Task 021 and 022 outputs (run these next — diagnostic results)
 
-See section 5f above.
+See sections 6e and 7d above.
+
+### Task 020 outputs (routes the project — already done)
+
+See section 5c above.
 
 ### Task 019 outputs
 
