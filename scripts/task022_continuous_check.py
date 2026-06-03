@@ -522,7 +522,7 @@ would require training and evaluation, which is out of scope here.
 *End of Task 022 results.*
 """
 
-with open(OUT_MD, "w") as f:
+with open(OUT_MD, "w", encoding="utf-8", newline="\n") as f:
     f.write(md)
 
 print(f"Results written to: {OUT_MD}")
