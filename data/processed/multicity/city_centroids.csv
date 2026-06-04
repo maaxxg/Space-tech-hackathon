@@ -1,0 +1,41 @@
+city,country,lon,lat,role,holdout_signal_class,centroid_source
+Warsaw,Poland,21.0122,52.2297,pretrain,,Task 021 centroid (historical city core)
+Bucharest,Romania,26.0963,44.4268,pretrain,,Task 021 centroid (historical city core)
+Kyiv,Ukraine,30.5234,50.4501,pretrain,,Task 021 centroid (historical city core)
+Belgrade,Serbia,20.4612,44.8125,pretrain,,OpenStreetMap historical city core
+Tirana,Albania,19.8187,41.3275,pretrain,,OpenStreetMap historical city core
+Skopje,North Macedonia,21.4314,41.9965,pretrain,,OpenStreetMap historical city core
+Zagreb,Croatia,15.9779,45.815,pretrain,,OpenStreetMap historical city core
+Ljubljana,Slovenia,14.5058,46.0511,pretrain,,OpenStreetMap historical city core
+Riga,Latvia,24.1052,56.946,pretrain,,OpenStreetMap historical city core
+Tallinn,Estonia,24.7536,59.437,pretrain,,OpenStreetMap historical city core
+Lodz,Poland,19.456,51.7592,pretrain,,OpenStreetMap historical city core
+Poznan,Poland,16.9252,52.4069,pretrain,,OpenStreetMap historical city core
+Katowice,Poland,19.0238,50.2649,pretrain,,OpenStreetMap historical city core
+Dnipro,Ukraine,35.0462,48.4647,pretrain,,OpenStreetMap historical city core
+Minsk,Belarus,27.5615,53.9045,pretrain,,OpenStreetMap historical city core
+Chisinau,Moldova,28.8638,47.0105,pretrain,,OpenStreetMap historical city core
+Budapest,Hungary,19.0402,47.4979,pretrain,,OpenStreetMap historical city core
+Prague,Czech Republic,14.4208,50.088,pretrain,,OpenStreetMap historical city core
+Brno,Czech Republic,16.6068,49.1951,pretrain,,OpenStreetMap historical city core
+Cluj-Napoca,Romania,23.5987,46.7712,pretrain,,OpenStreetMap historical city core
+Timisoara,Romania,21.2087,45.7489,pretrain,,OpenStreetMap historical city core
+Plovdiv,Bulgaria,24.7489,42.1354,pretrain,,OpenStreetMap historical city core
+Thessaloniki,Greece,22.9444,40.6401,pretrain,,OpenStreetMap historical city core
+Madrid,Spain,-3.7038,40.4168,pretrain,,OpenStreetMap historical city core
+Barcelona,Spain,2.1734,41.3851,pretrain,,OpenStreetMap historical city core
+Milan,Italy,9.19,45.4654,pretrain,,OpenStreetMap historical city core
+Berlin,Germany,13.405,52.52,pretrain,,OpenStreetMap historical city core
+Hamburg,Germany,9.9937,53.5507,pretrain,,OpenStreetMap historical city core
+Munich,Germany,11.582,48.1351,pretrain,,OpenStreetMap historical city core
+Rome,Italy,12.4964,41.9028,pretrain,,OpenStreetMap historical city core
+Vienna,Austria,16.3738,48.2082,pretrain,,OpenStreetMap historical city core
+Amsterdam,Netherlands,4.9041,52.3676,pretrain,,OpenStreetMap historical city core
+Istanbul,Turkey,28.9784,41.0082,pretrain,,Task 021 centroid (European core, Sultanahmet/Fatih)
+Sofia,Bulgaria,23.3219,42.6977,holdout_transfer,high,OpenStreetMap historical city core
+Bratislava,Slovakia,17.1077,48.1486,holdout_transfer,high,OpenStreetMap historical city core
+Krakow,Poland,19.9449,50.0647,holdout_transfer,high,OpenStreetMap historical city core
+Vilnius,Lithuania,25.2797,54.6872,holdout_transfer,high,OpenStreetMap historical city core
+Wroclaw,Poland,17.0385,51.1079,holdout_transfer,high,OpenStreetMap historical city core
+Lyon,France,4.8357,45.764,holdout_transfer,low,OpenStreetMap historical city core
+Paris,France,2.3522,48.8566,finetune_target,,Main-pipeline centroid (meta.json centre_lonlat)

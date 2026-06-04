@@ -1,0 +1,2205 @@
+{
+  "version": "phase-3-corpus-v1.0",
+  "generated_at": "2026-06-03T21:16:10Z",
+  "git_sha": "a83c2d576e1dbf0dcb96f0a67f6e4423368dd255",
+  "working_crs": "EPSG:3035",
+  "frame": {
+    "crs": "EPSG:3035",
+    "shape": [
+      256,
+      256
+    ],
+    "cell_size_m": [
+      100.0,
+      100.0
+    ],
+    "extent_km": 25.6,
+    "note": "All cities share this frame specification; grids differ only in geographic centre."
+  },
+  "ghsl_source": {
+    "product": "GHS-BUILT-S",
+    "release": "R2023A",
+    "resolution_m": 100,
+    "native_epochs": [
+      1975,
+      1980,
+      1985,
+      1990,
+      1995,
+      2000,
+      2005,
+      2010,
+      2015,
+      2020,
+      2025
+    ],
+    "threshold": 0.2,
+    "interpolation": {
+      "method": "per-pixel linear between native epochs, re-threshold at 0.5",
+      "output_years": [
+        1975,
+        1976,
+        1977,
+        1978,
+        1979,
+        1980,
+        1981,
+        1982,
+        1983,
+        1984,
+        1985,
+        1986,
+        1987,
+        1988,
+        1989,
+        1990,
+        1991,
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_output_frames": 51
+    }
+  },
+  "notes": {
+    "kyiv_caveat": "Kyiv training epochs are pre-2022 (GHSL R2023A native 1975-2020; 2025 = forward projection of 2015->2020 trend, not a post-invasion observation). Post-2022 wartime period is not in this record. Kyiv is retained in pretraining (not held out) because pretraining dilutes single-city anomalies across ~35 cities.",
+    "paris_dual_crs": "Paris is re-extracted in EPSG:3035 for corpus CRS homogeneity. The main-pipeline paris_urban_stack.npy (EPSG:2154) is separate and untouched.",
+    "degurba_status": "EXTRACTED \u2014 GHS-WUP-DEGURBA R2025A found on disk at data/raw/ghs_wup/degurba/.",
+    "kharkiv": "Absent from all splits (wartime confound \u2014 DO NOT add)."
+  },
+  "splits": {
+    "pretrain": [
+      "Amsterdam",
+      "Barcelona",
+      "Belgrade",
+      "Berlin",
+      "Brno",
+      "Bucharest",
+      "Budapest",
+      "Chisinau",
+      "Cluj-Napoca",
+      "Dnipro",
+      "Hamburg",
+      "Istanbul",
+      "Katowice",
+      "Kyiv",
+      "Ljubljana",
+      "Lodz",
+      "Madrid",
+      "Milan",
+      "Minsk",
+      "Munich",
+      "Plovdiv",
+      "Poznan",
+      "Prague",
+      "Riga",
+      "Rome",
+      "Skopje",
+      "Tallinn",
+      "Thessaloniki",
+      "Timisoara",
+      "Tirana",
+      "Vienna",
+      "Warsaw",
+      "Zagreb"
+    ],
+    "holdout_transfer": {
+      "high_signal": [
+        "Bratislava",
+        "Krakow",
+        "Sofia",
+        "Vilnius",
+        "Wroclaw"
+      ],
+      "low_signal": [
+        "Lyon"
+      ],
+      "all": [
+        "Bratislava",
+        "Krakow",
+        "Lyon",
+        "Sofia",
+        "Vilnius",
+        "Wroclaw"
+      ]
+    },
+    "finetune_target": [
+      "Paris"
+    ]
+  },
+  "signal_summary": {
+    "paris_reference_delta_n_frac": 0.002914,
+    "threshold_5x_paris": 0.015,
+    "n_pretrain_clearing_5x": 19,
+    "pretrain_cities_clearing_5x": [
+      "Amsterdam",
+      "Belgrade",
+      "Berlin",
+      "Bucharest",
+      "Budapest",
+      "Chisinau",
+      "Hamburg",
+      "Kyiv",
+      "Madrid",
+      "Milan",
+      "Minsk",
+      "Munich",
+      "Poznan",
+      "Prague",
+      "Rome",
+      "Thessaloniki",
+      "Tirana",
+      "Vienna",
+      "Warsaw"
+    ],
+    "n_holdout_high_clearing_5x": 4,
+    "holdout_high_results": {
+      "Sofia": 0.022385,
+      "Bratislava": 0.009613,
+      "Krakow": 0.02121,
+      "Vilnius": 0.016281,
+      "Wroclaw": 0.019836
+    },
+    "lyon_best_post1985": 0.030136
+  },
+  "cities": [
+    {
+      "name": "Warsaw",
+      "country": "Poland",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        21.0122,
+        52.2297
+      ],
+      "centroid_source": "Task 021 centroid (historical city core)",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.033035,
+      "epoch_urban_fracs": {
+        "1975": 0.181610107421875,
+        "1980": 0.1985015869140625,
+        "1985": 0.216766357421875,
+        "1990": 0.2363433837890625,
+        "1995": 0.2656097412109375,
+        "2000": 0.29864501953125,
+        "2005": 0.3166656494140625,
+        "2010": 0.3415679931640625,
+        "2015": 0.365875244140625,
+        "2020": 0.385162353515625,
+        "2025": 0.3889312744140625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Warsaw_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Warsaw_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Warsaw_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:7696de52778f7c01a47ffd60bef4fbc5e1e7b6765fa91e0e88eb29e55d3b5734",
+        "continuous": "sha256:c28dcfd9ccc198e933d2c50aefbdd893310ba50c7d153885adcb39027e1aee3a",
+        "degurba": "sha256:fe68dab4654dd65294a225c47770a77193f043ca9e0cfd81257ef507709c85a8"
+      }
+    },
+    {
+      "name": "Bucharest",
+      "country": "Romania",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        26.0963,
+        44.4268
+      ],
+      "centroid_source": "Task 021 centroid (historical city core)",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "2005-2010",
+      "best_window_delta_n_frac": 0.033386,
+      "epoch_urban_fracs": {
+        "1975": 0.18072509765625,
+        "1980": 0.1920166015625,
+        "1985": 0.20343017578125,
+        "1990": 0.213653564453125,
+        "1995": 0.230438232421875,
+        "2000": 0.2476806640625,
+        "2005": 0.2661285400390625,
+        "2010": 0.2995147705078125,
+        "2015": 0.3324737548828125,
+        "2020": 0.3580169677734375,
+        "2025": 0.3648529052734375
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Bucharest_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Bucharest_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Bucharest_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:563e295749574659aa760fdbbebcb3051571bacce0545b7450cab01d221e7ff2",
+        "continuous": "sha256:2e66898f82ee8cfc9071c061039a91df6e66697035f50c178635b80fceb0ed45",
+        "degurba": "sha256:b5a621139127e4762d072fdaea7f3735c77584f43216177a22cec12e0bb5d683"
+      }
+    },
+    {
+      "name": "Kyiv",
+      "country": "Ukraine",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        30.5234,
+        50.4501
+      ],
+      "centroid_source": "Task 021 centroid (historical city core)",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.035049,
+      "epoch_urban_fracs": {
+        "1975": 0.1680145263671875,
+        "1980": 0.185516357421875,
+        "1985": 0.2030487060546875,
+        "1990": 0.2199554443359375,
+        "1995": 0.247406005859375,
+        "2000": 0.2824554443359375,
+        "2005": 0.293121337890625,
+        "2010": 0.3107452392578125,
+        "2015": 0.330902099609375,
+        "2020": 0.352996826171875,
+        "2025": 0.3553924560546875
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Kyiv_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Kyiv_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Kyiv_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:115b69e0179fbbe9b70e01a5c0fcdcf17c5b21a7d968e5b2a85c48a1cac72f2d",
+        "continuous": "sha256:cccac965a9c89be59bc40cf5a942d5b68843637c9071f059ab4a3b35e5025ba6",
+        "degurba": "sha256:ccea20a8ecbb639fa8be34aae8b122d2f447182445b0bd4f820bfea87ef13716"
+      },
+      "note": "KYIV CAVEAT: Training epochs are pre-2022 (GHSL R2023A native 1975-2020; 2025 = forward projection of 2015->2020 trend, not a post-invasion observation). Post-2022 wartime period is absent from this record."
+    },
+    {
+      "name": "Belgrade",
+      "country": "Serbia",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        20.4612,
+        44.8125
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.023331,
+      "epoch_urban_fracs": {
+        "1975": 0.0895843505859375,
+        "1980": 0.093963623046875,
+        "1985": 0.0992889404296875,
+        "1990": 0.1053619384765625,
+        "1995": 0.12261962890625,
+        "2000": 0.1459503173828125,
+        "2005": 0.160430908203125,
+        "2010": 0.18310546875,
+        "2015": 0.2041778564453125,
+        "2020": 0.216583251953125,
+        "2025": 0.2199249267578125
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Belgrade_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Belgrade_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Belgrade_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:22121f16f46353939d06493646a5bf4079c81e1766c18c2d98123cca0ab3cff8",
+        "continuous": "sha256:c8233fc80679c759e377a4ca20239ad86cb021756e628a16a33e78dbba1436ed",
+        "degurba": "sha256:4fb1bc0e13498edc795a4996f23ffbf3d987a94a9eda508fa6e448e70b00f02a"
+      }
+    },
+    {
+      "name": "Tirana",
+      "country": "Albania",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        19.8187,
+        41.3275
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.018753,
+      "epoch_urban_fracs": {
+        "1975": 0.0163726806640625,
+        "1980": 0.01788330078125,
+        "1985": 0.0196990966796875,
+        "1990": 0.0214996337890625,
+        "1995": 0.0316162109375,
+        "2000": 0.0503692626953125,
+        "2005": 0.05938720703125,
+        "2010": 0.076507568359375,
+        "2015": 0.092376708984375,
+        "2020": 0.1008148193359375,
+        "2025": 0.1025543212890625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Tirana_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Tirana_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Tirana_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:11c30a94817e690d7b7fa4a022d49d4dd6fc1d18bfc79afb56d4844a990eae5d",
+        "continuous": "sha256:76b84046b02b8d674934007b30bee60f146569ce05552979f7cf4b6a6ad43439",
+        "degurba": "sha256:941988b55b1ca5dad1e4b6ba1ac3411a7fb6ab275cfce762ed813d35d58568fe"
+      }
+    },
+    {
+      "name": "Skopje",
+      "country": "North Macedonia",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        21.4314,
+        41.9965
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "2015-2020",
+      "best_window_delta_n_frac": 0.009903,
+      "epoch_urban_fracs": {
+        "1975": 0.06488037109375,
+        "1980": 0.0688934326171875,
+        "1985": 0.0745086669921875,
+        "1990": 0.0807342529296875,
+        "1995": 0.0868072509765625,
+        "2000": 0.0933990478515625,
+        "2005": 0.099822998046875,
+        "2010": 0.1081390380859375,
+        "2015": 0.117218017578125,
+        "2020": 0.1271209716796875,
+        "2025": 0.128570556640625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Skopje_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Skopje_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Skopje_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:bddef2fc2e02243d640e4fafa6f396edf1db379b823314648590a1d130605e9c",
+        "continuous": "sha256:9d36da447e46f55e8347da8b0880546ccc0d985e270a3945b87a90b33f6805be",
+        "degurba": "sha256:0fcccfd1abcbfa5f6549710c7cb3a3262dbb21b28cb1bccbfac73c3a206dca2c"
+      }
+    },
+    {
+      "name": "Zagreb",
+      "country": "Croatia",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        15.9779,
+        45.815
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.011917,
+      "epoch_urban_fracs": {
+        "1975": 0.081878662109375,
+        "1980": 0.0859527587890625,
+        "1985": 0.0908660888671875,
+        "1990": 0.0968170166015625,
+        "1995": 0.1060638427734375,
+        "2000": 0.11798095703125,
+        "2005": 0.125732421875,
+        "2010": 0.1358184814453125,
+        "2015": 0.145660400390625,
+        "2020": 0.15179443359375,
+        "2025": 0.154541015625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Zagreb_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Zagreb_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Zagreb_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:f080d7282e9a769b08bf0be33405b3b686d2cc90e9583990d8816318defe3c92",
+        "continuous": "sha256:24a3d8810c65fbafc1bdd6561c170e3106bd6ef8677a41acb6005bc1be6e9db0",
+        "degurba": "sha256:80587179aa8a402aa29bfecd1ccd438d8df5a045fa150c78033023eefffd32b5"
+      }
+    },
+    {
+      "name": "Ljubljana",
+      "country": "Slovenia",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        14.5058,
+        46.0511
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "2005-2010",
+      "best_window_delta_n_frac": 0.005386,
+      "epoch_urban_fracs": {
+        "1975": 0.0581817626953125,
+        "1980": 0.0609588623046875,
+        "1985": 0.064117431640625,
+        "1990": 0.0670928955078125,
+        "1995": 0.07220458984375,
+        "2000": 0.0772552490234375,
+        "2005": 0.081695556640625,
+        "2010": 0.0870819091796875,
+        "2015": 0.0924530029296875,
+        "2020": 0.0975341796875,
+        "2025": 0.098846435546875
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Ljubljana_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Ljubljana_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Ljubljana_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:23dab3f3cf205549c36b8aff6c4a76d98ab4b6f5d4dd6389c5c7103922827327",
+        "continuous": "sha256:44d9579b24f59e581966b4378d94182b82a5d73ceec17764f9d28ac242c390a2",
+        "degurba": "sha256:88b9f661f47378b9d103bd1ff1132e581518502e5ddd1bc528d4b94794faea37"
+      }
+    },
+    {
+      "name": "Riga",
+      "country": "Latvia",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        24.1052,
+        56.946
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.008392,
+      "epoch_urban_fracs": {
+        "1975": 0.0831298828125,
+        "1980": 0.085357666015625,
+        "1985": 0.0877838134765625,
+        "1990": 0.0909271240234375,
+        "1995": 0.097686767578125,
+        "2000": 0.1060791015625,
+        "2005": 0.1106414794921875,
+        "2010": 0.1171417236328125,
+        "2015": 0.1240081787109375,
+        "2020": 0.129852294921875,
+        "2025": 0.1312255859375
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Riga_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Riga_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Riga_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:7264538f2bbcc9f70dbd14a6df3569cf6237d1eaba86dd262e11ad4766e94cc2",
+        "continuous": "sha256:b12340383d2a4e0b317b3671999c2e4dffe20ed0434f04f55d440ae0ca7a39ce",
+        "degurba": "sha256:424dd1f92dccc7b4bf6f996339aa01f5ad5e7a762af691f65c6b3004e7f30219"
+      }
+    },
+    {
+      "name": "Tallinn",
+      "country": "Estonia",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        24.7536,
+        59.437
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "2015-2020",
+      "best_window_delta_n_frac": 0.008835,
+      "epoch_urban_fracs": {
+        "1975": 0.052734375,
+        "1980": 0.0543060302734375,
+        "1985": 0.055694580078125,
+        "1990": 0.057403564453125,
+        "1995": 0.0615234375,
+        "2000": 0.0668182373046875,
+        "2005": 0.069915771484375,
+        "2010": 0.074951171875,
+        "2015": 0.080810546875,
+        "2020": 0.0896453857421875,
+        "2025": 0.092193603515625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Tallinn_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Tallinn_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Tallinn_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:42cc47567940efbb73c3891efbefe17530773b17ed3e0755e21a783f0c4dbc1a",
+        "continuous": "sha256:6f5a324802931d22cadc9b4d7c64de4f13b674a6d1bbb250ea505ddb210836fa",
+        "degurba": "sha256:fb65d518326a4a75ada462348954e7a5f3d242e517f4de60b55d85f37138c20d"
+      }
+    },
+    {
+      "name": "Lodz",
+      "country": "Poland",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        19.456,
+        51.7592
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "2010-2015",
+      "best_window_delta_n_frac": 0.012894,
+      "epoch_urban_fracs": {
+        "1975": 0.0951385498046875,
+        "1980": 0.1035308837890625,
+        "1985": 0.11297607421875,
+        "1990": 0.12255859375,
+        "1995": 0.1336212158203125,
+        "2000": 0.14593505859375,
+        "2005": 0.154510498046875,
+        "2010": 0.1653289794921875,
+        "2015": 0.17822265625,
+        "2020": 0.188507080078125,
+        "2025": 0.1908416748046875
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Lodz_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Lodz_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Lodz_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:621d3e5ee0489ca1c27cd5295fde6f843a2fc753e6bf94b59e7bc7c3eb588054",
+        "continuous": "sha256:d4ff34cb078474a9197f327ff67209a812917ab422cd6cde04002fa163de6065",
+        "degurba": "sha256:16a573aef3bb1167e58bb838d50d360234a82abebfee3729515ccda91ba2e507"
+      }
+    },
+    {
+      "name": "Poznan",
+      "country": "Poland",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        16.9252,
+        52.4069
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "2015-2020",
+      "best_window_delta_n_frac": 0.024399,
+      "epoch_urban_fracs": {
+        "1975": 0.0826416015625,
+        "1980": 0.089263916015625,
+        "1985": 0.09619140625,
+        "1990": 0.103607177734375,
+        "1995": 0.118560791015625,
+        "2000": 0.1380767822265625,
+        "2005": 0.1500244140625,
+        "2010": 0.1659393310546875,
+        "2015": 0.1868743896484375,
+        "2020": 0.211273193359375,
+        "2025": 0.216522216796875
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Poznan_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Poznan_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Poznan_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:cd14c41a837aeb7a394e8e134a2b68d3d22cf8ac1f4aea5715d5e97cbedb8545",
+        "continuous": "sha256:723fab85b42e0d375311fef8412847b3029ea07c6b3cdf7e8cc4008c470d9398",
+        "degurba": "sha256:043fbde340f992c32e9c312d45883fc02c9a27ae45c209500453e0d426581ea5"
+      }
+    },
+    {
+      "name": "Katowice",
+      "country": "Poland",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        19.0238,
+        50.2649
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.014343,
+      "epoch_urban_fracs": {
+        "1975": 0.1411590576171875,
+        "1980": 0.1487884521484375,
+        "1985": 0.1561431884765625,
+        "1990": 0.164459228515625,
+        "1995": 0.1776123046875,
+        "2000": 0.19195556640625,
+        "2005": 0.1982879638671875,
+        "2010": 0.205810546875,
+        "2015": 0.21533203125,
+        "2020": 0.225250244140625,
+        "2025": 0.2263031005859375
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Katowice_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Katowice_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Katowice_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:3a24414163fcc7c34b1992a1aaf8cd5d596e4eb844f7074a3734d089f395149e",
+        "continuous": "sha256:566526b867f57bcbf4453105b805dedd7a5cacfe8d138ae7dfd2eccc9098e778",
+        "degurba": "sha256:994895a1aea54ee018f9873398ecdd534f09635f45c2ad465d56892bbb233088"
+      }
+    },
+    {
+      "name": "Dnipro",
+      "country": "Ukraine",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        35.0462,
+        48.4647
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.010483,
+      "epoch_urban_fracs": {
+        "1975": 0.15716552734375,
+        "1980": 0.16351318359375,
+        "1985": 0.169525146484375,
+        "1990": 0.176025390625,
+        "1995": 0.1849212646484375,
+        "2000": 0.195404052734375,
+        "2005": 0.2028656005859375,
+        "2010": 0.211700439453125,
+        "2015": 0.2208404541015625,
+        "2020": 0.2286529541015625,
+        "2025": 0.229583740234375
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Dnipro_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Dnipro_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Dnipro_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:e6cd4ec94839fed45de26035f9ed712c2636cb3d308020123c10780b201f29fd",
+        "continuous": "sha256:e11cac67ce9cd5b138052c46f2bac234e840e80f727fc9cc2dcdba1d2f2cc562",
+        "degurba": "sha256:1d186970cec52c2f5ef5fea20eca99ee562ba6a36820748f9b4b09722984656b"
+      }
+    },
+    {
+      "name": "Minsk",
+      "country": "Belarus",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        27.5615,
+        53.9045
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.031555,
+      "epoch_urban_fracs": {
+        "1975": 0.11566162109375,
+        "1980": 0.1216278076171875,
+        "1985": 0.1278839111328125,
+        "1990": 0.1352081298828125,
+        "1995": 0.154632568359375,
+        "2000": 0.186187744140625,
+        "2005": 0.2020111083984375,
+        "2010": 0.2299041748046875,
+        "2015": 0.258575439453125,
+        "2020": 0.27569580078125,
+        "2025": 0.28155517578125
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Minsk_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Minsk_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Minsk_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:2c9f37f2c378990dfb14be02367f1b4b166cb6faeedb134afa80368aee28d90a",
+        "continuous": "sha256:c20e12a9c27f124c904aa498023eb75aec88b7164bb8d573a9ca361bcf848a42",
+        "degurba": "sha256:6cdde250ae9a2c7c46c0a3a193a56fc726a288dad66525e7d34282c4c9bb4230"
+      }
+    },
+    {
+      "name": "Chisinau",
+      "country": "Moldova",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        28.8638,
+        47.0105
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.015182,
+      "epoch_urban_fracs": {
+        "1975": 0.07916259765625,
+        "1980": 0.0841522216796875,
+        "1985": 0.0895233154296875,
+        "1990": 0.096954345703125,
+        "1995": 0.1096649169921875,
+        "2000": 0.124847412109375,
+        "2005": 0.1345062255859375,
+        "2010": 0.149383544921875,
+        "2015": 0.1615447998046875,
+        "2020": 0.1675567626953125,
+        "2025": 0.17010498046875
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Chisinau_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Chisinau_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Chisinau_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:6fdb4e9e6a25f2aa983813e24a275c3424c543a4a36c12ff5a0bf7cbd3980101",
+        "continuous": "sha256:e04b510b88a0990746f675e0ce3f5f89afb277d3eee12cc6b24405291c2148c0",
+        "degurba": "sha256:0c2e372a32b228ef9a4ac820e9cb12cadfcbe37bd26b53421e9f5d94521c846d"
+      }
+    },
+    {
+      "name": "Budapest",
+      "country": "Hungary",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        19.0402,
+        47.4979
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.034729,
+      "epoch_urban_fracs": {
+        "1975": 0.2658233642578125,
+        "1980": 0.273895263671875,
+        "1985": 0.2825164794921875,
+        "1990": 0.2929229736328125,
+        "1995": 0.3274383544921875,
+        "2000": 0.3621673583984375,
+        "2005": 0.3734893798828125,
+        "2010": 0.388946533203125,
+        "2015": 0.4033355712890625,
+        "2020": 0.4153594970703125,
+        "2025": 0.4184417724609375
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Budapest_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Budapest_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Budapest_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:8e756dbbb36cecba52be4e1705becf9e0f9863db080a7783d46def4c38112efc",
+        "continuous": "sha256:18b0f8373f0a8a1db1560406777a67e223dc04931525afda3a5ab81cf933f413",
+        "degurba": "sha256:18de6deb203522a20e518c17f8c2765f8bd143ae5efa559f21c4c3e7f3e13c14"
+      }
+    },
+    {
+      "name": "Prague",
+      "country": "Czech Republic",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        14.4208,
+        50.088
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.018005,
+      "epoch_urban_fracs": {
+        "1975": 0.1600799560546875,
+        "1980": 0.1695098876953125,
+        "1985": 0.179779052734375,
+        "1990": 0.19012451171875,
+        "1995": 0.2060394287109375,
+        "2000": 0.2240447998046875,
+        "2005": 0.234130859375,
+        "2010": 0.2501983642578125,
+        "2015": 0.26611328125,
+        "2020": 0.2773590087890625,
+        "2025": 0.2818145751953125
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Prague_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Prague_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Prague_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:157624e3fdbfe84cc6b7b95a22d16e18aabed24013747ae940b29419e1dd5d84",
+        "continuous": "sha256:b679cf8bf529e19f62eab59f1e0f4b4302612c9ab3d96fc99fe703a057c30ea1",
+        "degurba": "sha256:d128af7fdbfe1fab051a510fc10094d5ffd3e4cacba62398e9e2fdbeae1aa52e"
+      }
+    },
+    {
+      "name": "Brno",
+      "country": "Czech Republic",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        16.6068,
+        49.1951
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.00946,
+      "epoch_urban_fracs": {
+        "1975": 0.0753631591796875,
+        "1980": 0.0782318115234375,
+        "1985": 0.0809326171875,
+        "1990": 0.0842132568359375,
+        "1995": 0.093017578125,
+        "2000": 0.10247802734375,
+        "2005": 0.1095123291015625,
+        "2010": 0.11865234375,
+        "2015": 0.1266021728515625,
+        "2020": 0.132720947265625,
+        "2025": 0.1347198486328125
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Brno_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Brno_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Brno_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:ebfdfb689636320bb567f4c522caef4784af555e1a84132bf7908a6e9dd308a7",
+        "continuous": "sha256:aef118564b55ee8e392ebd550f205487353a76bcb435e01409605705a959a111",
+        "degurba": "sha256:d621baabc6093055cb04ab45d5e02502b1f591f04fc709c87df628b5ae48ffdc"
+      }
+    },
+    {
+      "name": "Cluj-Napoca",
+      "country": "Romania",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        23.5987,
+        46.7712
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "2015-2020",
+      "best_window_delta_n_frac": 0.00824,
+      "epoch_urban_fracs": {
+        "1975": 0.039276123046875,
+        "1980": 0.0405731201171875,
+        "1985": 0.042083740234375,
+        "1990": 0.0437469482421875,
+        "1995": 0.0463409423828125,
+        "2000": 0.0501251220703125,
+        "2005": 0.05413818359375,
+        "2010": 0.061248779296875,
+        "2015": 0.06884765625,
+        "2020": 0.07708740234375,
+        "2025": 0.0787506103515625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Cluj_Napoca_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Cluj_Napoca_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Cluj_Napoca_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:b584876e8bfe0462f75f50aeea2cef76db2d6270c479ab79e90d4dcafd5f21d7",
+        "continuous": "sha256:36ec3448fa08d8e944f8cb5eb8f447256116a5735c603cbb141f5aba1843765f",
+        "degurba": "sha256:bfcdd7c858c5e6a82b293efe8899c599df0f40bbd89edcd3932d69e890ff5a06"
+      }
+    },
+    {
+      "name": "Timisoara",
+      "country": "Romania",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        21.2087,
+        45.7489
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "2015-2020",
+      "best_window_delta_n_frac": 0.013153,
+      "epoch_urban_fracs": {
+        "1975": 0.0363006591796875,
+        "1980": 0.0402984619140625,
+        "1985": 0.044281005859375,
+        "1990": 0.047882080078125,
+        "1995": 0.0558929443359375,
+        "2000": 0.0655059814453125,
+        "2005": 0.07171630859375,
+        "2010": 0.0812530517578125,
+        "2015": 0.0925445556640625,
+        "2020": 0.1056976318359375,
+        "2025": 0.1090087890625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Timisoara_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Timisoara_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Timisoara_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:bb558daada3f78b0c90427561d60d3572ca4ab6695d29524508839fffb1396ac",
+        "continuous": "sha256:87595c914fcb2a2acd0effad90cbc6ff316ccc9d873e79c8a38844d8d3f65d44",
+        "degurba": "sha256:5cb2194fbd7fb280df7b2e311f968e818924d0fd3af0c9ba1b7370d03a5a3a30"
+      }
+    },
+    {
+      "name": "Plovdiv",
+      "country": "Bulgaria",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        24.7489,
+        42.1354
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "2015-2020",
+      "best_window_delta_n_frac": 0.009674,
+      "epoch_urban_fracs": {
+        "1975": 0.053619384765625,
+        "1980": 0.0584259033203125,
+        "1985": 0.06298828125,
+        "1990": 0.068084716796875,
+        "1995": 0.076446533203125,
+        "2000": 0.084564208984375,
+        "2005": 0.0894622802734375,
+        "2010": 0.0960693359375,
+        "2015": 0.1038970947265625,
+        "2020": 0.1135711669921875,
+        "2025": 0.11688232421875
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Plovdiv_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Plovdiv_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Plovdiv_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:0fbafa95c40e62e50f6415e1c9937eb64d4c11820b974ffe738ca9e33e1ca2a6",
+        "continuous": "sha256:ba8d6c3a8b2580de109b2c83db848f9a0df9f71724460477efda5c03b8c57c12",
+        "degurba": "sha256:9e0cc0558bbb19055c44686ffa0ac93680b5bbc9405d6f5e2090422824d25eb8"
+      }
+    },
+    {
+      "name": "Thessaloniki",
+      "country": "Greece",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        22.9444,
+        40.6401
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.017929,
+      "epoch_urban_fracs": {
+        "1975": 0.0970001220703125,
+        "1980": 0.10052490234375,
+        "1985": 0.1043853759765625,
+        "1990": 0.1096954345703125,
+        "1995": 0.1236114501953125,
+        "2000": 0.14154052734375,
+        "2005": 0.1515045166015625,
+        "2010": 0.1638641357421875,
+        "2015": 0.174072265625,
+        "2020": 0.1785736083984375,
+        "2025": 0.1820220947265625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Thessaloniki_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Thessaloniki_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Thessaloniki_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:941b60eec1b4226551493e073d9d5340e4270e05aab746df55b37b44c7d4eb33",
+        "continuous": "sha256:6060c6efcab785402a90b15b64d790b6ed8983a23764a350a8c468dc7c4c10c2",
+        "degurba": "sha256:ce5e00f91ea4856df6101e1fc7d4e3fffbb9dba0e75a15c6470a3819acbc1576"
+      }
+    },
+    {
+      "name": "Madrid",
+      "country": "Spain",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        -3.7038,
+        40.4168
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.035889,
+      "epoch_urban_fracs": {
+        "1975": 0.223876953125,
+        "1980": 0.2341156005859375,
+        "1985": 0.2445526123046875,
+        "1990": 0.2550506591796875,
+        "1995": 0.2847442626953125,
+        "2000": 0.3206329345703125,
+        "2005": 0.3333892822265625,
+        "2010": 0.35443115234375,
+        "2015": 0.3715972900390625,
+        "2020": 0.378509521484375,
+        "2025": 0.3814697265625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Madrid_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Madrid_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Madrid_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:19ae4b1567da9ba429179e75882773e68d7917dc73214e4ffe2bb437aa4df4c4",
+        "continuous": "sha256:e1abfaa76a7a41414e555de922e3ba9b98c82317e9c82267a0b6af2cc3421326",
+        "degurba": "sha256:ca3ef9527ea380dafdb954e4e2b496536a0f66192e70cb9eb08bce9a75b31bdf"
+      }
+    },
+    {
+      "name": "Barcelona",
+      "country": "Spain",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        2.1734,
+        41.3851
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.012238,
+      "epoch_urban_fracs": {
+        "1975": 0.1934051513671875,
+        "1980": 0.196441650390625,
+        "1985": 0.199005126953125,
+        "1990": 0.20184326171875,
+        "1995": 0.213165283203125,
+        "2000": 0.22540283203125,
+        "2005": 0.2318878173828125,
+        "2010": 0.24017333984375,
+        "2015": 0.247161865234375,
+        "2020": 0.250244140625,
+        "2025": 0.2516021728515625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Barcelona_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Barcelona_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Barcelona_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:f55ea4e4e30e7fc1bf322431844d8aa80a193d9ed5c09bf72bb320b94b050b6d",
+        "continuous": "sha256:0d01a6d80879979998f8cd8513d67274f7d146b48be56d1a24f7e0000ab8c995",
+        "degurba": "sha256:6ffcbb30a99475bd7b280c270d334dc55bde2a2802404e82c792c19609b2265a"
+      }
+    },
+    {
+      "name": "Milan",
+      "country": "Italy",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        9.19,
+        45.4654
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.020844,
+      "epoch_urban_fracs": {
+        "1975": 0.339935302734375,
+        "1980": 0.3463897705078125,
+        "1985": 0.353240966796875,
+        "1990": 0.3604278564453125,
+        "1995": 0.3796844482421875,
+        "2000": 0.4005279541015625,
+        "2005": 0.4074859619140625,
+        "2010": 0.4150543212890625,
+        "2015": 0.422637939453125,
+        "2020": 0.42864990234375,
+        "2025": 0.4308319091796875
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Milan_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Milan_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Milan_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:a50aa581fea3f8fe5acd078755745b0eec41d3b07b79afc5ec218a117ed9bf3c",
+        "continuous": "sha256:c034baae19f59535687740b37452c468a1cd3f8a05d1e4509377d39209137fe4",
+        "degurba": "sha256:be2686cc2bf7242f7d02bf2521f7802b3bc4e8e7861faf2011fd0c73552e7c7a"
+      }
+    },
+    {
+      "name": "Berlin",
+      "country": "Germany",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        13.405,
+        52.52
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.029373,
+      "epoch_urban_fracs": {
+        "1975": 0.3670196533203125,
+        "1980": 0.3814849853515625,
+        "1985": 0.39703369140625,
+        "1990": 0.414337158203125,
+        "1995": 0.44244384765625,
+        "2000": 0.4718170166015625,
+        "2005": 0.4846343994140625,
+        "2010": 0.4993896484375,
+        "2015": 0.5137786865234375,
+        "2020": 0.5271453857421875,
+        "2025": 0.528656005859375
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Berlin_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Berlin_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Berlin_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:1db32683ad5a39be9a186c08da8b07b73dd5f1d948ca20e41098435cc37014f9",
+        "continuous": "sha256:19420eef2fa98c9a1d34dc3bf0e10f9beb6d1a4874ab887e6b414d35e54aafc9",
+        "degurba": "sha256:14be4b5cb17e8dd50c7f8feb888e004a2570b2a083a645f8fbbd4440bc558641"
+      }
+    },
+    {
+      "name": "Hamburg",
+      "country": "Germany",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        9.9937,
+        53.5507
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.029251,
+      "epoch_urban_fracs": {
+        "1975": 0.23095703125,
+        "1980": 0.238677978515625,
+        "1985": 0.247283935546875,
+        "1990": 0.25714111328125,
+        "1995": 0.284027099609375,
+        "2000": 0.3132781982421875,
+        "2005": 0.331207275390625,
+        "2010": 0.352203369140625,
+        "2015": 0.370330810546875,
+        "2020": 0.38031005859375,
+        "2025": 0.3817291259765625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Hamburg_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Hamburg_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Hamburg_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:d91f3306ac6953cad02d2d99ba0be50c7a004a68bc129e88db40e8f79cdf4dfa",
+        "continuous": "sha256:72484aeac99dcd1cb526a6008cdf04a184f9d11e955f1888c6e923d87c46a5cf",
+        "degurba": "sha256:3fce153ad3002dfb453b650c0775034ad5202d69125b1c611083b10abc7082d5"
+      }
+    },
+    {
+      "name": "Munich",
+      "country": "Germany",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        11.582,
+        48.1351
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.017792,
+      "epoch_urban_fracs": {
+        "1975": 0.2113037109375,
+        "1980": 0.218841552734375,
+        "1985": 0.226348876953125,
+        "1990": 0.2336273193359375,
+        "1995": 0.2510223388671875,
+        "2000": 0.2688140869140625,
+        "2005": 0.28045654296875,
+        "2010": 0.2935638427734375,
+        "2015": 0.3046875,
+        "2020": 0.3127899169921875,
+        "2025": 0.314208984375
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Munich_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Munich_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Munich_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:80dcc145f3fd9978c8093c2d8526ce59711ab8d30cd7a2707b46679e27f659b1",
+        "continuous": "sha256:9d3ce4ed23e4e907b9582f5659f1c5debe2dcf728aa31f282d403533ccc71669",
+        "degurba": "sha256:8d3ab0b490984845a4b09fb95d59bba557ccff06f2ab46b4143d44b83fa17ee1"
+      }
+    },
+    {
+      "name": "Rome",
+      "country": "Italy",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        12.4964,
+        41.9028
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.020477,
+      "epoch_urban_fracs": {
+        "1975": 0.241302490234375,
+        "1980": 0.2458343505859375,
+        "1985": 0.25006103515625,
+        "1990": 0.25482177734375,
+        "1995": 0.2719268798828125,
+        "2000": 0.2924041748046875,
+        "2005": 0.30322265625,
+        "2010": 0.317626953125,
+        "2015": 0.33087158203125,
+        "2020": 0.3365936279296875,
+        "2025": 0.33935546875
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Rome_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Rome_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Rome_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:1e6a6e52956c58954b5cabf80a635752c49418b30514ebb8e6339b8fded2a9fe",
+        "continuous": "sha256:d0818433601fb99240f2925e807f05e01e16a7ffe7894c0311b26b99b806be08",
+        "degurba": "sha256:fe78250895763c6b809491b6a4b524f828ec36d2ea757ab2cf32e067c0e0c1ca"
+      }
+    },
+    {
+      "name": "Vienna",
+      "country": "Austria",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        16.3738,
+        48.2082
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1990-1995",
+      "best_window_delta_n_frac": 0.018738,
+      "epoch_urban_fracs": {
+        "1975": 0.2188262939453125,
+        "1980": 0.2302093505859375,
+        "1985": 0.2428131103515625,
+        "1990": 0.2574615478515625,
+        "1995": 0.2761993408203125,
+        "2000": 0.294891357421875,
+        "2005": 0.304595947265625,
+        "2010": 0.3156280517578125,
+        "2015": 0.3251953125,
+        "2020": 0.3319854736328125,
+        "2025": 0.3344573974609375
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Vienna_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Vienna_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Vienna_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:46db1034182d18f266b6b849cd0e6a0b7f3aee0626ef0b9c669049a943c81985",
+        "continuous": "sha256:1d1bbbdd0fb557904b9382e07209c8cf90fdd68e80dd85657a106f5df80f759e",
+        "degurba": "sha256:3da14ca6767681eaf8b5dc2714bb789de92560757f5a582b5103ee7d35dfa9ff"
+      }
+    },
+    {
+      "name": "Amsterdam",
+      "country": "Netherlands",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        4.9041,
+        52.3676
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1990-1995",
+      "best_window_delta_n_frac": 0.022766,
+      "epoch_urban_fracs": {
+        "1975": 0.1373443603515625,
+        "1980": 0.1460418701171875,
+        "1985": 0.15496826171875,
+        "1990": 0.1634979248046875,
+        "1995": 0.1862640380859375,
+        "2000": 0.208404541015625,
+        "2005": 0.218658447265625,
+        "2010": 0.230865478515625,
+        "2015": 0.2415924072265625,
+        "2020": 0.249908447265625,
+        "2025": 0.253326416015625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Amsterdam_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Amsterdam_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Amsterdam_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:0dd5b15e50209eb6eb153fd68fb0640065b822338a2a8c3500e1b71863cc437d",
+        "continuous": "sha256:603a4271092803789361b0f4fdef6ffdb4396b8c462d972f190f7154cf2c1089",
+        "degurba": "sha256:5d4e77a32c5b265a007a3eecb1ee4123e0cfa17c8d015994a8e27799e75c12d3"
+      }
+    },
+    {
+      "name": "Istanbul",
+      "country": "Turkey",
+      "role": "pretrain",
+      "centroid_lonlat": [
+        28.9784,
+        41.0082
+      ],
+      "centroid_source": "Task 021 centroid (European core, Sultanahmet/Fatih)",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.010895,
+      "epoch_urban_fracs": {
+        "1975": 0.3125152587890625,
+        "1980": 0.31573486328125,
+        "1985": 0.319671630859375,
+        "1990": 0.3243408203125,
+        "1995": 0.3345489501953125,
+        "2000": 0.3454437255859375,
+        "2005": 0.3493804931640625,
+        "2010": 0.354095458984375,
+        "2015": 0.3589935302734375,
+        "2020": 0.3637847900390625,
+        "2025": 0.3643951416015625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Istanbul_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Istanbul_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Istanbul_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:0e217773991fdf69a328958338bf67036150cff651c8987fee5aad87a7e7bcd7",
+        "continuous": "sha256:602b27562d2d5eaf62ef0111c5df7e4206def03128b50687bbcfe12ff550a686",
+        "degurba": "sha256:2835fe197dd6096655a59055220e0d2c2d88a0a93e26dae7672e6fb244333fe0"
+      }
+    },
+    {
+      "name": "Sofia",
+      "country": "Bulgaria",
+      "role": "holdout_transfer",
+      "centroid_lonlat": [
+        23.3219,
+        42.6977
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "holdout_signal_class": "high",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.022385,
+      "epoch_urban_fracs": {
+        "1975": 0.08380126953125,
+        "1980": 0.08978271484375,
+        "1985": 0.0978240966796875,
+        "1990": 0.1071624755859375,
+        "1995": 0.129364013671875,
+        "2000": 0.1517486572265625,
+        "2005": 0.1649169921875,
+        "2010": 0.1822967529296875,
+        "2015": 0.199371337890625,
+        "2020": 0.2110595703125,
+        "2025": 0.215606689453125
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Sofia_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Sofia_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Sofia_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:f361698679f5c11a6dae8410e493d2e578caab6c106959cca288157e5bbe82c1",
+        "continuous": "sha256:09c0b31da86c01018da9cdfef38acb73326e14ca971aae7c002eac7efb7c4fe3",
+        "degurba": "sha256:8f69dd1a6c189c22c259caaac9e003b51c9647833e0b605765dd43131481b5ea"
+      }
+    },
+    {
+      "name": "Bratislava",
+      "country": "Slovakia",
+      "role": "holdout_transfer",
+      "centroid_lonlat": [
+        17.1077,
+        48.1486
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "holdout_signal_class": "high",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "2015-2020",
+      "best_window_delta_n_frac": 0.009613,
+      "epoch_urban_fracs": {
+        "1975": 0.08392333984375,
+        "1980": 0.0878143310546875,
+        "1985": 0.0923614501953125,
+        "1990": 0.097320556640625,
+        "1995": 0.1038665771484375,
+        "2000": 0.11065673828125,
+        "2005": 0.1155242919921875,
+        "2010": 0.1234893798828125,
+        "2015": 0.132781982421875,
+        "2020": 0.14239501953125,
+        "2025": 0.1443634033203125
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Bratislava_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Bratislava_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Bratislava_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:63fb7f86ec63bf9409da9e45d88835baded4d8bc866e63358129600dc33de93b",
+        "continuous": "sha256:13e1f123c6b3f1fb89b1f1d041468b4336e2dc3b4dba4c9965487519caf1a361",
+        "degurba": "sha256:154b8e4c788aa382e40bb34e866d972dd3ba50edc59a1f48eb7ba4a6e2f977ae"
+      }
+    },
+    {
+      "name": "Krakow",
+      "country": "Poland",
+      "role": "holdout_transfer",
+      "centroid_lonlat": [
+        19.9449,
+        50.0647
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "holdout_signal_class": "high",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "2015-2020",
+      "best_window_delta_n_frac": 0.02121,
+      "epoch_urban_fracs": {
+        "1975": 0.0513916015625,
+        "1980": 0.055206298828125,
+        "1985": 0.0599365234375,
+        "1990": 0.0659027099609375,
+        "1995": 0.07916259765625,
+        "2000": 0.096527099609375,
+        "2005": 0.1063995361328125,
+        "2010": 0.1213836669921875,
+        "2015": 0.139495849609375,
+        "2020": 0.16070556640625,
+        "2025": 0.16412353515625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Krakow_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Krakow_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Krakow_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:7e1c499116f036e88231b418468ed09265b7597656589d469870ec0e791bb614",
+        "continuous": "sha256:4c974d8185139f38812edafd32dcf167fc5517f562c486078cdb5ddc0ca8c082",
+        "degurba": "sha256:5fa431bc3445c815100479cf779c72e53afcac928ef046c30d7259cbd453227c"
+      }
+    },
+    {
+      "name": "Vilnius",
+      "country": "Lithuania",
+      "role": "holdout_transfer",
+      "centroid_lonlat": [
+        25.2797,
+        54.6872
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "holdout_signal_class": "high",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.016281,
+      "epoch_urban_fracs": {
+        "1975": 0.0528717041015625,
+        "1980": 0.0561065673828125,
+        "1985": 0.059783935546875,
+        "1990": 0.0634307861328125,
+        "1995": 0.0744476318359375,
+        "2000": 0.090728759765625,
+        "2005": 0.1006622314453125,
+        "2010": 0.1148223876953125,
+        "2015": 0.1308746337890625,
+        "2020": 0.1408233642578125,
+        "2025": 0.142608642578125
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Vilnius_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Vilnius_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Vilnius_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:416a26e79048a15af379d07d102f491ec4531775630add2b3ec38ef11f4c33ba",
+        "continuous": "sha256:d64a31160365b54ac1ed8e9d3ddf76be9ac3f2db5dffcbf381dc209cdb70fd1c",
+        "degurba": "sha256:5f16f13333892d4553e2880a03d61f4e334a25f4ae946dd67295aa1425c54b89"
+      }
+    },
+    {
+      "name": "Wroclaw",
+      "country": "Poland",
+      "role": "holdout_transfer",
+      "centroid_lonlat": [
+        17.0385,
+        51.1079
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "holdout_signal_class": "high",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "2010-2015",
+      "best_window_delta_n_frac": 0.019836,
+      "epoch_urban_fracs": {
+        "1975": 0.0625,
+        "1980": 0.066925048828125,
+        "1985": 0.0723724365234375,
+        "1990": 0.0794219970703125,
+        "1995": 0.0911712646484375,
+        "2000": 0.1052398681640625,
+        "2005": 0.1168060302734375,
+        "2010": 0.1341400146484375,
+        "2015": 0.1539764404296875,
+        "2020": 0.1735992431640625,
+        "2025": 0.1781158447265625
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Wroclaw_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Wroclaw_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Wroclaw_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:8542863d45bba4001c01b2263ed030cdec5512dcbbe95f3611a81f51e98cf72b",
+        "continuous": "sha256:b95f87038a70469674739a92453e76329de484ccc61dab7b0e00358d790014a5",
+        "degurba": "sha256:6507eea419b7df0c825b9f8ab71ef338c5e9712a0fe5ca61b22c436e1660d1d0"
+      }
+    },
+    {
+      "name": "Lyon",
+      "country": "France",
+      "role": "holdout_transfer",
+      "centroid_lonlat": [
+        4.8357,
+        45.764
+      ],
+      "centroid_source": "OpenStreetMap historical city core",
+      "holdout_signal_class": "low",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "high",
+      "best_window": "1995-2000",
+      "best_window_delta_n_frac": 0.030136,
+      "epoch_urban_fracs": {
+        "1975": 0.2227783203125,
+        "1980": 0.2301025390625,
+        "1985": 0.238800048828125,
+        "1990": 0.2469482421875,
+        "1995": 0.272186279296875,
+        "2000": 0.3023223876953125,
+        "2005": 0.3174285888671875,
+        "2010": 0.3337249755859375,
+        "2015": 0.347808837890625,
+        "2020": 0.3584136962890625,
+        "2025": 0.361602783203125
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Lyon_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Lyon_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Lyon_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:20cbb3386da19007faea3b791969d98a1a4b4c68db1b04ce28437d777d2fed53",
+        "continuous": "sha256:c0628903395be8984c2a60752cb260ecb0c08d77504c6ffdb88b00853ae27b0d",
+        "degurba": "sha256:5d25f28d2aa169521ec027b10332535bc0e8aba7b80195216c131ea79a955653"
+      }
+    },
+    {
+      "name": "Paris",
+      "country": "France",
+      "role": "finetune_target",
+      "centroid_lonlat": [
+        2.3522,
+        48.8566
+      ],
+      "centroid_source": "Main-pipeline centroid (meta.json centre_lonlat)",
+      "coverage_complete": true,
+      "available_epochs": [
+        1975,
+        1980,
+        1985,
+        1990,
+        1995,
+        2000,
+        2005,
+        2010,
+        2015,
+        2020,
+        2025
+      ],
+      "signal_tier": "low",
+      "best_window": "1990-1995",
+      "best_window_delta_n_frac": 0.01387,
+      "epoch_urban_fracs": {
+        "1975": 0.69873046875,
+        "1980": 0.705078125,
+        "1985": 0.711212158203125,
+        "1990": 0.7172088623046875,
+        "1995": 0.7310791015625,
+        "2000": 0.7439117431640625,
+        "2005": 0.746826171875,
+        "2010": 0.7497711181640625,
+        "2015": 0.75311279296875,
+        "2020": 0.7560272216796875,
+        "2025": 0.756378173828125
+      },
+      "files": {
+        "binary": "data\\processed\\multicity\\masks_binary\\Paris_binary_1975_2025.npy",
+        "continuous": "data\\processed\\multicity\\masks_continuous\\Paris_continuous_native.npy",
+        "degurba": "data\\processed\\multicity\\degurba\\Paris_degurba.npy"
+      },
+      "sha256": {
+        "binary": "sha256:92a064816f24ad6837770cc6a3d3a42bbdd45951431cfa935c9460d6d3c3c248",
+        "continuous": "sha256:8240f7f8f32f82ef476aac45dd8656a977d4161d535af0203ddafdddbf496b89",
+        "degurba": "sha256:7fa01edf25870d22700df335410f9af0f34d6d31c0c79e0e76ced7d321db4a36"
+      }
+    }
+  ]
+}

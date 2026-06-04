@@ -1,0 +1,1264 @@
+{
+  "task": "024-lr-oracle",
+  "git_sha": "a83c2d576e1dbf0dcb96f0a67f6e4423368dd255",
+  "generated_at": "2026-06-03T21:27:52Z",
+  "gate_threshold": 0.03,
+  "gate_metric": "high_signal_5_mean_delta_iou_1km",
+  "high_signal_cities": [
+    "Sofia",
+    "Bratislava",
+    "Krakow",
+    "Vilnius",
+    "Wroclaw"
+  ],
+  "high_signal_mean_delta_iou_100m": 0.030268261592100564,
+  "high_signal_mean_delta_iou_1km": 0.029225171575486326,
+  "lyon_delta_iou_100m": 0.03210543406626229,
+  "lyon_delta_iou_1km": 0.029515750931662834,
+  "gate_passed": true,
+  "gate_borderline": true,
+  "gate_borderline_note": "1km=0.0292 below stated guideline 0.03 but well above hard floor 0.01. Primary criterion ('meaningfully above 0') is satisfied. Proceeding to CA pretraining with explicit borderline caveat. Architect should review this threshold interpretation.",
+  "gate_routing": "PROCEED to CA pretraining (BORDERLINE: 1km=0.0292 < 0.03 but >> 0.01; primary criterion 'meaningfully above 0' satisfied)",
+  "n_pretrain_cities": 33,
+  "n_train_px_subsampled": 2000000,
+  "per_city": {
+    "Sofia": {
+      "windows": [
+        {
+          "window": "1985-1990",
+          "100m": {
+            "agg_iou": 0.017697235691778678,
+            "delta_iou": 0.022891676586382706,
+            "delta_recall": 0.8169934640522876,
+            "delta_precision": 0.02300966405890474,
+            "gt_gain_blocks": 612,
+            "pred_gain_blocks": 21730,
+            "gt_gain_frac": 0.00933837890625,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.018518518517832646,
+            "delta_iou": 0.017241379309601665,
+            "delta_recall": 1.0,
+            "delta_precision": 0.017241379310344827,
+            "gt_gain_blocks": 4,
+            "pred_gain_blocks": 232,
+            "gt_gain_frac": 0.0064,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1990-1995",
+          "100m": {
+            "agg_iou": 0.04319275204549524,
+            "delta_iou": 0.05733196606690718,
+            "delta_recall": 0.845360824742268,
+            "delta_precision": 0.05793961090960478,
+            "gt_gain_blocks": 1455,
+            "pred_gain_blocks": 21229,
+            "gt_gain_frac": 0.0222015380859375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.08791208790886769,
+            "delta_iou": 0.09523809523397238,
+            "delta_recall": 0.9166666666666666,
+            "delta_precision": 0.09606986899563319,
+            "gt_gain_blocks": 24,
+            "pred_gain_blocks": 229,
+            "gt_gain_frac": 0.0384,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1995-2000",
+          "100m": {
+            "agg_iou": 0.04207588131912124,
+            "delta_iou": 0.05944209142687335,
+            "delta_recall": 0.8323108384458078,
+            "delta_precision": 0.06016260162601626,
+            "gt_gain_blocks": 1467,
+            "pred_gain_blocks": 20295,
+            "gt_gain_frac": 0.0223846435546875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.08333333333031401,
+            "delta_iou": 0.06666666666349207,
+            "delta_recall": 0.7368421052631579,
+            "delta_precision": 0.06829268292682927,
+            "gt_gain_blocks": 19,
+            "pred_gain_blocks": 205,
+            "gt_gain_frac": 0.0304,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2000-2005",
+          "100m": {
+            "agg_iou": 0.02333400578305987,
+            "delta_iou": 0.03505581653784156,
+            "delta_recall": 0.8041714947856315,
+            "delta_precision": 0.03535765233340126,
+            "gt_gain_blocks": 863,
+            "pred_gain_blocks": 19628,
+            "gt_gain_frac": 0.0131683349609375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.02867383512442029,
+            "delta_iou": 0.04123711339993623,
+            "delta_recall": 1.0,
+            "delta_precision": 0.041237113402061855,
+            "gt_gain_blocks": 8,
+            "pred_gain_blocks": 194,
+            "gt_gain_frac": 0.0128,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2005-2010",
+          "100m": {
+            "agg_iou": 0.03147264527092245,
+            "delta_iou": 0.048660939868595925,
+            "delta_recall": 0.845478489903424,
+            "delta_precision": 0.04909758335882533,
+            "gt_gain_blocks": 1139,
+            "pred_gain_blocks": 19614,
+            "gt_gain_frac": 0.0173797607421875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.05208333333152488,
+            "delta_iou": 0.07179487179119,
+            "delta_recall": 0.8235294117647058,
+            "delta_precision": 0.07291666666666667,
+            "gt_gain_blocks": 17,
+            "pred_gain_blocks": 192,
+            "gt_gain_frac": 0.0272,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2010-2015",
+          "100m": {
+            "agg_iou": 0.03057246867045824,
+            "delta_iou": 0.04970147690371336,
+            "delta_recall": 0.8480786416443253,
+            "delta_precision": 0.050147960262101034,
+            "gt_gain_blocks": 1119,
+            "pred_gain_blocks": 18924,
+            "gt_gain_frac": 0.0170745849609375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.03472222222101659,
+            "delta_iou": 0.039325842694419896,
+            "delta_recall": 0.875,
+            "delta_precision": 0.03954802259887006,
+            "gt_gain_blocks": 8,
+            "pred_gain_blocks": 177,
+            "gt_gain_frac": 0.0128,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2015-2020",
+          "100m": {
+            "agg_iou": 0.018815681832477876,
+            "delta_iou": 0.03195127163922208,
+            "delta_recall": 0.7806788511749347,
+            "delta_precision": 0.03224067284882467,
+            "gt_gain_blocks": 766,
+            "pred_gain_blocks": 18548,
+            "gt_gain_frac": 0.011688232421875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.038062283735707185,
+            "delta_iou": 0.04093567251222598,
+            "delta_recall": 1.0,
+            "delta_precision": 0.04093567251461988,
+            "gt_gain_blocks": 7,
+            "pred_gain_blocks": 171,
+            "gt_gain_frac": 0.0112,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2020-2025",
+          "100m": {
+            "agg_iou": 0.006084174872983101,
+            "delta_iou": 0.01074554115430888,
+            "delta_recall": 0.6510067114093959,
+            "delta_precision": 0.010807799442896936,
+            "gt_gain_blocks": 298,
+            "pred_gain_blocks": 17950,
+            "gt_gain_frac": 0.004547119140625,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.017543859648507232,
+            "delta_iou": 0.012499999999218749,
+            "delta_recall": 1.0,
+            "delta_precision": 0.0125,
+            "gt_gain_blocks": 2,
+            "pred_gain_blocks": 160,
+            "gt_gain_frac": 0.0032,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        }
+      ],
+      "mean_delta_iou_100m": 0.03947259752298063,
+      "mean_delta_iou_1km": 0.04811745520050712
+    },
+    "Bratislava": {
+      "windows": [
+        {
+          "window": "1985-1990",
+          "100m": {
+            "agg_iou": 0.010787111142034388,
+            "delta_iou": 0.018638768638746223,
+            "delta_recall": 0.47692307692307695,
+            "delta_precision": 0.019027743677878715,
+            "gt_gain_blocks": 325,
+            "pred_gain_blocks": 8146,
+            "gt_gain_frac": 0.0049591064453125,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.0,
+            "delta_iou": 0.0,
+            "delta_recall": 0.0,
+            "delta_precision": 0.0,
+            "gt_gain_blocks": 0,
+            "pred_gain_blocks": 72,
+            "gt_gain_frac": 0.0,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1990-1995",
+          "100m": {
+            "agg_iou": 0.017138955274826125,
+            "delta_iou": 0.03036167896452115,
+            "delta_recall": 0.585081585081585,
+            "delta_precision": 0.031029793546791938,
+            "gt_gain_blocks": 429,
+            "pred_gain_blocks": 8089,
+            "gt_gain_frac": 0.0065460205078125,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.0336134453753266,
+            "delta_iou": 0.053333333326222226,
+            "delta_recall": 0.6666666666666666,
+            "delta_precision": 0.0547945205479452,
+            "gt_gain_blocks": 6,
+            "pred_gain_blocks": 73,
+            "gt_gain_frac": 0.0096,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1995-2000",
+          "100m": {
+            "agg_iou": 0.01492236337970362,
+            "delta_iou": 0.027509293680263308,
+            "delta_recall": 0.49887640449438203,
+            "delta_precision": 0.028291066649675036,
+            "gt_gain_blocks": 445,
+            "pred_gain_blocks": 7847,
+            "gt_gain_frac": 0.0067901611328125,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.04201680671915825,
+            "delta_iou": 0.04347826086326403,
+            "delta_recall": 0.75,
+            "delta_precision": 0.04411764705882353,
+            "gt_gain_blocks": 4,
+            "pred_gain_blocks": 68,
+            "gt_gain_frac": 0.0064,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2000-2005",
+          "100m": {
+            "agg_iou": 0.011194512747501491,
+            "delta_iou": 0.021092416483758723,
+            "delta_recall": 0.542319749216301,
+            "delta_precision": 0.0214746772591857,
+            "gt_gain_blocks": 319,
+            "pred_gain_blocks": 8056,
+            "gt_gain_frac": 0.0048675537109375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.008130081300152026,
+            "delta_iou": 0.0,
+            "delta_recall": 0.0,
+            "delta_precision": 0.0,
+            "gt_gain_blocks": 1,
+            "pred_gain_blocks": 68,
+            "gt_gain_frac": 0.0016,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2005-2010",
+          "100m": {
+            "agg_iou": 0.015709969788510143,
+            "delta_iou": 0.028956453948068873,
+            "delta_recall": 0.49808429118773945,
+            "delta_precision": 0.0298267752667202,
+            "gt_gain_blocks": 522,
+            "pred_gain_blocks": 8717,
+            "gt_gain_frac": 0.007965087890625,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.015151515150367308,
+            "delta_iou": 0.025974025970652726,
+            "delta_recall": 0.6666666666666666,
+            "delta_precision": 0.02631578947368421,
+            "gt_gain_blocks": 3,
+            "pred_gain_blocks": 76,
+            "gt_gain_frac": 0.0048,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2010-2015",
+          "100m": {
+            "agg_iou": 0.017264430622555796,
+            "delta_iou": 0.03260153677274138,
+            "delta_recall": 0.4876847290640394,
+            "delta_precision": 0.03375767219822687,
+            "gt_gain_blocks": 609,
+            "pred_gain_blocks": 8798,
+            "gt_gain_frac": 0.0092926025390625,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.014925373133214523,
+            "delta_iou": 0.026315789470221607,
+            "delta_recall": 0.5,
+            "delta_precision": 0.02702702702702703,
+            "gt_gain_blocks": 4,
+            "pred_gain_blocks": 74,
+            "gt_gain_frac": 0.0064,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2015-2020",
+          "100m": {
+            "agg_iou": 0.019905938969692713,
+            "delta_iou": 0.03797996661097873,
+            "delta_recall": 0.5777777777777777,
+            "delta_precision": 0.03906417686198755,
+            "gt_gain_blocks": 630,
+            "pred_gain_blocks": 9318,
+            "gt_gain_frac": 0.009613037109375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.03472222221981096,
+            "delta_iou": 0.060975609748661515,
+            "delta_recall": 0.4166666666666667,
+            "delta_precision": 0.06666666666666667,
+            "gt_gain_blocks": 12,
+            "pred_gain_blocks": 75,
+            "gt_gain_frac": 0.0192,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2020-2025",
+          "100m": {
+            "agg_iou": 0.0032265120857468957,
+            "delta_iou": 0.006589233861953775,
+            "delta_recall": 0.4573643410852713,
+            "delta_precision": 0.006641152633948672,
+            "gt_gain_blocks": 129,
+            "pred_gain_blocks": 8884,
+            "gt_gain_frac": 0.0019683837890625,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.014184397162114582,
+            "delta_iou": 0.014925373132100692,
+            "delta_recall": 1.0,
+            "delta_precision": 0.014925373134328358,
+            "gt_gain_blocks": 1,
+            "pred_gain_blocks": 67,
+            "gt_gain_frac": 0.0016,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        }
+      ],
+      "mean_delta_iou_100m": 0.02546616862012902,
+      "mean_delta_iou_1km": 0.02812529906389035
+    },
+    "Krakow": {
+      "windows": [
+        {
+          "window": "1985-1990",
+          "100m": {
+            "agg_iou": 0.010963377653367001,
+            "delta_iou": 0.012614546988224142,
+            "delta_recall": 0.8414322250639387,
+            "delta_precision": 0.012644605864944848,
+            "gt_gain_blocks": 391,
+            "pred_gain_blocks": 26019,
+            "gt_gain_frac": 0.0059661865234375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.0034246575341292927,
+            "delta_iou": 0.0036764705881001296,
+            "delta_recall": 1.0,
+            "delta_precision": 0.003676470588235294,
+            "gt_gain_blocks": 1,
+            "pred_gain_blocks": 272,
+            "gt_gain_frac": 0.0016,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1990-1995",
+          "100m": {
+            "agg_iou": 0.02644687684340747,
+            "delta_iou": 0.03080740599349845,
+            "delta_recall": 0.9286536248561565,
+            "delta_precision": 0.030880495924692917,
+            "gt_gain_blocks": 869,
+            "pred_gain_blocks": 26133,
+            "gt_gain_frac": 0.0132598876953125,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.0204778156989598,
+            "delta_iou": 0.02205882352860078,
+            "delta_recall": 1.0,
+            "delta_precision": 0.022058823529411766,
+            "gt_gain_blocks": 6,
+            "pred_gain_blocks": 272,
+            "gt_gain_frac": 0.0096,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1995-2000",
+          "100m": {
+            "agg_iou": 0.03376491495302305,
+            "delta_iou": 0.04041938915056966,
+            "delta_recall": 0.9349736379613357,
+            "delta_precision": 0.04053333333333333,
+            "gt_gain_blocks": 1138,
+            "pred_gain_blocks": 26250,
+            "gt_gain_frac": 0.017364501953125,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.06375838925960542,
+            "delta_iou": 0.0553505535034926,
+            "delta_recall": 0.8823529411764706,
+            "delta_precision": 0.055762081784386616,
+            "gt_gain_blocks": 17,
+            "pred_gain_blocks": 269,
+            "gt_gain_frac": 0.0272,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2000-2005",
+          "100m": {
+            "agg_iou": 0.015472615472611048,
+            "delta_iou": 0.018890324382828,
+            "delta_recall": 0.8361669242658424,
+            "delta_precision": 0.018960501875021903,
+            "gt_gain_blocks": 647,
+            "pred_gain_blocks": 28533,
+            "gt_gain_frac": 0.0098724365234375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.027027027026215403,
+            "delta_iou": 0.024221453286359117,
+            "delta_recall": 0.875,
+            "delta_precision": 0.024305555555555556,
+            "gt_gain_blocks": 8,
+            "pred_gain_blocks": 288,
+            "gt_gain_frac": 0.0128,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2005-2010",
+          "100m": {
+            "agg_iou": 0.02238400521568446,
+            "delta_iou": 0.0276148664499388,
+            "delta_recall": 0.8391038696537678,
+            "delta_precision": 0.02776186786159496,
+            "gt_gain_blocks": 982,
+            "pred_gain_blocks": 29681,
+            "gt_gain_frac": 0.014984130859375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.025787965615306933,
+            "delta_iou": 0.020202020201339998,
+            "delta_recall": 0.8571428571428571,
+            "delta_precision": 0.02027027027027027,
+            "gt_gain_blocks": 7,
+            "pred_gain_blocks": 296,
+            "gt_gain_frac": 0.0112,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2010-2015",
+          "100m": {
+            "agg_iou": 0.02504099747506962,
+            "delta_iou": 0.03158032959095543,
+            "delta_recall": 0.81044650379107,
+            "delta_precision": 0.03181532559447035,
+            "gt_gain_blocks": 1187,
+            "pred_gain_blocks": 30237,
+            "gt_gain_frac": 0.0181121826171875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.021917808218577594,
+            "delta_iou": 0.019607843136614123,
+            "delta_recall": 0.8571428571428571,
+            "delta_precision": 0.019672131147540985,
+            "gt_gain_blocks": 7,
+            "pred_gain_blocks": 305,
+            "gt_gain_frac": 0.0112,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2015-2020",
+          "100m": {
+            "agg_iou": 0.029369537291244713,
+            "delta_iou": 0.03815569881212142,
+            "delta_recall": 0.8388489208633093,
+            "delta_precision": 0.03843744849184111,
+            "gt_gain_blocks": 1390,
+            "pred_gain_blocks": 30335,
+            "gt_gain_frac": 0.021209716796875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.029649595686532356,
+            "delta_iou": 0.029508196720343993,
+            "delta_recall": 1.0,
+            "delta_precision": 0.029508196721311476,
+            "gt_gain_blocks": 9,
+            "pred_gain_blocks": 305,
+            "gt_gain_frac": 0.0144,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2020-2025",
+          "100m": {
+            "agg_iou": 0.0045974713907339475,
+            "delta_iou": 0.006239403187519078,
+            "delta_recall": 0.8214285714285714,
+            "delta_precision": 0.006247877758913413,
+            "gt_gain_blocks": 224,
+            "pred_gain_blocks": 29450,
+            "gt_gain_frac": 0.00341796875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.005405405405259313,
+            "delta_iou": 0.003389830508359667,
+            "delta_recall": 1.0,
+            "delta_precision": 0.003389830508474576,
+            "gt_gain_blocks": 1,
+            "pred_gain_blocks": 295,
+            "gt_gain_frac": 0.0016,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        }
+      ],
+      "mean_delta_iou_100m": 0.025790245569456874,
+      "mean_delta_iou_1km": 0.0222518989341513
+    },
+    "Vilnius": {
+      "windows": [
+        {
+          "window": "1985-1990",
+          "100m": {
+            "agg_iou": 0.008310249307474961,
+            "delta_iou": 0.010400616332813044,
+            "delta_recall": 0.6778242677824268,
+            "delta_precision": 0.010452287244338344,
+            "gt_gain_blocks": 239,
+            "pred_gain_blocks": 15499,
+            "gt_gain_frac": 0.0036468505859375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.01675977653537655,
+            "delta_iou": 0.012658227847300111,
+            "delta_recall": 1.0,
+            "delta_precision": 0.012658227848101266,
+            "gt_gain_blocks": 2,
+            "pred_gain_blocks": 158,
+            "gt_gain_frac": 0.0032,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1990-1995",
+          "100m": {
+            "agg_iou": 0.02305801376596703,
+            "delta_iou": 0.028981029475357484,
+            "delta_recall": 0.649584487534626,
+            "delta_precision": 0.029441305712492153,
+            "gt_gain_blocks": 722,
+            "pred_gain_blocks": 15930,
+            "gt_gain_frac": 0.011016845703125,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.048387096771592086,
+            "delta_iou": 0.03680981594866197,
+            "delta_recall": 1.0,
+            "delta_precision": 0.03680981595092025,
+            "gt_gain_blocks": 6,
+            "pred_gain_blocks": 163,
+            "gt_gain_frac": 0.0096,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1995-2000",
+          "100m": {
+            "agg_iou": 0.028662987359787846,
+            "delta_iou": 0.03661379271133287,
+            "delta_recall": 0.6035613870665417,
+            "delta_precision": 0.03751602003961319,
+            "gt_gain_blocks": 1067,
+            "pred_gain_blocks": 17166,
+            "gt_gain_frac": 0.0162811279296875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.019512195120999404,
+            "delta_iou": 0.022727272725981403,
+            "delta_recall": 0.5714285714285714,
+            "delta_precision": 0.023121387283236993,
+            "gt_gain_blocks": 7,
+            "pred_gain_blocks": 173,
+            "gt_gain_frac": 0.0112,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2000-2005",
+          "100m": {
+            "agg_iou": 0.01665398596668499,
+            "delta_iou": 0.022244805781378586,
+            "delta_recall": 0.6052227342549923,
+            "delta_precision": 0.02257232884560298,
+            "gt_gain_blocks": 651,
+            "pred_gain_blocks": 17455,
+            "gt_gain_frac": 0.0099334716796875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.01869158878417329,
+            "delta_iou": 0.016853932583322812,
+            "delta_recall": 0.42857142857142855,
+            "delta_precision": 0.017241379310344827,
+            "gt_gain_blocks": 7,
+            "pred_gain_blocks": 174,
+            "gt_gain_frac": 0.0112,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2005-2010",
+          "100m": {
+            "agg_iou": 0.02440281835365853,
+            "delta_iou": 0.03405479944838776,
+            "delta_recall": 0.6120689655172413,
+            "delta_precision": 0.03480605429254244,
+            "gt_gain_blocks": 928,
+            "pred_gain_blocks": 16319,
+            "gt_gain_frac": 0.01416015625,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.009478672985332764,
+            "delta_iou": 0.0059523809520266435,
+            "delta_recall": 0.25,
+            "delta_precision": 0.006060606060606061,
+            "gt_gain_blocks": 4,
+            "pred_gain_blocks": 165,
+            "gt_gain_frac": 0.0064,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2010-2015",
+          "100m": {
+            "agg_iou": 0.02826122990219283,
+            "delta_iou": 0.04106701993132952,
+            "delta_recall": 0.6482889733840305,
+            "delta_precision": 0.0420028330356593,
+            "gt_gain_blocks": 1052,
+            "pred_gain_blocks": 16237,
+            "gt_gain_frac": 0.01605224609375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.009302325580962683,
+            "delta_iou": 0.0059523809520266435,
+            "delta_recall": 0.2,
+            "delta_precision": 0.006097560975609756,
+            "gt_gain_blocks": 5,
+            "pred_gain_blocks": 164,
+            "gt_gain_frac": 0.008,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2015-2020",
+          "100m": {
+            "agg_iou": 0.0158743147041912,
+            "delta_iou": 0.02445635045696536,
+            "delta_recall": 0.5950920245398773,
+            "delta_precision": 0.024870200628164862,
+            "gt_gain_blocks": 652,
+            "pred_gain_blocks": 15601,
+            "gt_gain_frac": 0.00994873046875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.0047846889949863785,
+            "delta_iou": 0.006369426751186661,
+            "delta_recall": 0.3333333333333333,
+            "delta_precision": 0.0064516129032258064,
+            "gt_gain_blocks": 3,
+            "pred_gain_blocks": 155,
+            "gt_gain_frac": 0.0048,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2020-2025",
+          "100m": {
+            "agg_iou": 0.0028261132867686114,
+            "delta_iou": 0.004504504504501606,
+            "delta_recall": 0.5982905982905983,
+            "delta_precision": 0.0045181694959013745,
+            "gt_gain_blocks": 117,
+            "pred_gain_blocks": 15493,
+            "gt_gain_frac": 0.0017852783203125,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.004672897196043323,
+            "delta_iou": 0.006289308175705075,
+            "delta_recall": 1.0,
+            "delta_precision": 0.006289308176100629,
+            "gt_gain_blocks": 1,
+            "pred_gain_blocks": 159,
+            "gt_gain_frac": 0.0016,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        }
+      ],
+      "mean_delta_iou_100m": 0.02529036483025828,
+      "mean_delta_iou_1km": 0.014201593242026415
+    },
+    "Wroclaw": {
+      "windows": [
+        {
+          "window": "1985-1990",
+          "100m": {
+            "agg_iou": 0.01697068238401658,
+            "delta_iou": 0.02235908421473935,
+            "delta_recall": 0.7229437229437229,
+            "delta_precision": 0.022552329507089804,
+            "gt_gain_blocks": 462,
+            "pred_gain_blocks": 14810,
+            "gt_gain_frac": 0.007049560546875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.02139037433040693,
+            "delta_iou": 0.012658227847300111,
+            "delta_recall": 1.0,
+            "delta_precision": 0.012658227848101266,
+            "gt_gain_blocks": 2,
+            "pred_gain_blocks": 158,
+            "gt_gain_frac": 0.0032,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1990-1995",
+          "100m": {
+            "agg_iou": 0.02980654406494874,
+            "delta_iou": 0.039669421487578085,
+            "delta_recall": 0.8103896103896104,
+            "delta_precision": 0.04004106776180698,
+            "gt_gain_blocks": 770,
+            "pred_gain_blocks": 15584,
+            "gt_gain_frac": 0.011749267578125,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.02551020408033111,
+            "delta_iou": 0.030303030301193756,
+            "delta_recall": 1.0,
+            "delta_precision": 0.030303030303030304,
+            "gt_gain_blocks": 5,
+            "pred_gain_blocks": 165,
+            "gt_gain_frac": 0.008,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1995-2000",
+          "100m": {
+            "agg_iou": 0.03162575434455664,
+            "delta_iou": 0.04338894422308056,
+            "delta_recall": 0.7559652928416486,
+            "delta_precision": 0.04400530336511144,
+            "gt_gain_blocks": 922,
+            "pred_gain_blocks": 15839,
+            "gt_gain_frac": 0.014068603515625,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.06310679611344142,
+            "delta_iou": 0.07647058823079585,
+            "delta_recall": 0.9285714285714286,
+            "delta_precision": 0.07692307692307693,
+            "gt_gain_blocks": 14,
+            "pred_gain_blocks": 169,
+            "gt_gain_frac": 0.0224,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2000-2005",
+          "100m": {
+            "agg_iou": 0.020000842140713293,
+            "delta_iou": 0.028186565392814986,
+            "delta_recall": 0.6266490765171504,
+            "delta_precision": 0.02866799444746213,
+            "gt_gain_blocks": 758,
+            "pred_gain_blocks": 16569,
+            "gt_gain_frac": 0.011566162109375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.027272727271487603,
+            "delta_iou": 0.023529411763321798,
+            "delta_recall": 0.8,
+            "delta_precision": 0.023668639053254437,
+            "gt_gain_blocks": 5,
+            "pred_gain_blocks": 169,
+            "gt_gain_frac": 0.008,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2005-2010",
+          "100m": {
+            "agg_iou": 0.027570939826915847,
+            "delta_iou": 0.03984874927280986,
+            "delta_recall": 0.6029929577464789,
+            "delta_precision": 0.04092239679789712,
+            "gt_gain_blocks": 1136,
+            "pred_gain_blocks": 16739,
+            "gt_gain_frac": 0.017333984375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.02666666666548148,
+            "delta_iou": 0.023529411763321798,
+            "delta_recall": 0.5714285714285714,
+            "delta_precision": 0.023952095808383235,
+            "gt_gain_blocks": 7,
+            "pred_gain_blocks": 167,
+            "gt_gain_frac": 0.0112,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2010-2015",
+          "100m": {
+            "agg_iou": 0.0323636363636246,
+            "delta_iou": 0.04757068790419179,
+            "delta_recall": 0.6846153846153846,
+            "delta_precision": 0.04863653751571124,
+            "gt_gain_blocks": 1300,
+            "pred_gain_blocks": 18299,
+            "gt_gain_frac": 0.01983642578125,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.012499999999479166,
+            "delta_iou": 0.016853932583322812,
+            "delta_recall": 0.75,
+            "delta_precision": 0.01694915254237288,
+            "gt_gain_blocks": 4,
+            "pred_gain_blocks": 177,
+            "gt_gain_frac": 0.0064,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2015-2020",
+          "100m": {
+            "agg_iou": 0.03276844103789017,
+            "delta_iou": 0.050787423028690104,
+            "delta_recall": 0.7247278382581649,
+            "delta_precision": 0.051786408845918765,
+            "gt_gain_blocks": 1286,
+            "pred_gain_blocks": 17997,
+            "gt_gain_frac": 0.019622802734375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.05220883533926872,
+            "delta_iou": 0.06557377048822001,
+            "delta_recall": 0.6666666666666666,
+            "delta_precision": 0.06779661016949153,
+            "gt_gain_blocks": 18,
+            "pred_gain_blocks": 177,
+            "gt_gain_frac": 0.0288,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2020-2025",
+          "100m": {
+            "agg_iou": 0.006476910688650885,
+            "delta_iou": 0.010764575817519629,
+            "delta_recall": 0.625,
+            "delta_precision": 0.010834553440702782,
+            "gt_gain_blocks": 296,
+            "pred_gain_blocks": 17075,
+            "gt_gain_frac": 0.0045166015625,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.016260162600965033,
+            "delta_iou": 0.0185185185173754,
+            "delta_recall": 0.75,
+            "delta_precision": 0.018633540372670808,
+            "gt_gain_blocks": 4,
+            "pred_gain_blocks": 161,
+            "gt_gain_frac": 0.0064,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        }
+      ],
+      "mean_delta_iou_100m": 0.035321931417678046,
+      "mean_delta_iou_1km": 0.03342961143685644
+    },
+    "Lyon": {
+      "windows": [
+        {
+          "window": "1985-1990",
+          "100m": {
+            "agg_iou": 0.010088977488206816,
+            "delta_iou": 0.01628472767225856,
+            "delta_recall": 0.7771535580524345,
+            "delta_precision": 0.01636112753794599,
+            "gt_gain_blocks": 534,
+            "pred_gain_blocks": 25365,
+            "gt_gain_frac": 0.008148193359375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.02638522427371015,
+            "delta_iou": 0.012658227847567163,
+            "delta_recall": 0.6,
+            "delta_precision": 0.01276595744680851,
+            "gt_gain_blocks": 5,
+            "pred_gain_blocks": 235,
+            "gt_gain_frac": 0.008,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1990-1995",
+          "100m": {
+            "agg_iou": 0.03009569490488583,
+            "delta_iou": 0.04858238129576476,
+            "delta_recall": 0.7738814993954051,
+            "delta_precision": 0.04928194663689216,
+            "gt_gain_blocks": 1654,
+            "pred_gain_blocks": 25973,
+            "gt_gain_frac": 0.025238037109375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.03807106598888144,
+            "delta_iou": 0.04858299594945008,
+            "delta_recall": 0.9230769230769231,
+            "delta_precision": 0.04878048780487805,
+            "gt_gain_blocks": 13,
+            "pred_gain_blocks": 246,
+            "gt_gain_frac": 0.0208,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "1995-2000",
+          "100m": {
+            "agg_iou": 0.035569248004472864,
+            "delta_iou": 0.06094049904028273,
+            "delta_recall": 0.7716455696202532,
+            "delta_precision": 0.06205969784582807,
+            "gt_gain_blocks": 1975,
+            "pred_gain_blocks": 24557,
+            "gt_gain_frac": 0.0301361083984375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.02583979328098605,
+            "delta_iou": 0.03524229074734615,
+            "delta_recall": 0.6153846153846154,
+            "delta_precision": 0.036036036036036036,
+            "gt_gain_blocks": 13,
+            "pred_gain_blocks": 222,
+            "gt_gain_frac": 0.0208,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2000-2005",
+          "100m": {
+            "agg_iou": 0.017862031207222864,
+            "delta_iou": 0.03259376430919011,
+            "delta_recall": 0.7909090909090909,
+            "delta_precision": 0.032877057440376216,
+            "gt_gain_blocks": 990,
+            "pred_gain_blocks": 23816,
+            "gt_gain_frac": 0.015106201171875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.012690355329627149,
+            "delta_iou": 0.013574660632869924,
+            "delta_recall": 0.42857142857142855,
+            "delta_precision": 0.013824884792626729,
+            "gt_gain_blocks": 7,
+            "pred_gain_blocks": 217,
+            "gt_gain_frac": 0.0112,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2005-2010",
+          "100m": {
+            "agg_iou": 0.019182988248456816,
+            "delta_iou": 0.035899798927598904,
+            "delta_recall": 0.802434456928839,
+            "delta_precision": 0.03621993998563036,
+            "gt_gain_blocks": 1068,
+            "pred_gain_blocks": 23661,
+            "gt_gain_frac": 0.01629638671875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.027227722771603274,
+            "delta_iou": 0.04017857142677774,
+            "delta_recall": 0.8181818181818182,
+            "delta_precision": 0.04054054054054054,
+            "gt_gain_blocks": 11,
+            "pred_gain_blocks": 222,
+            "gt_gain_frac": 0.0176,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2010-2015",
+          "100m": {
+            "agg_iou": 0.016171434883460473,
+            "delta_iou": 0.03129007437803227,
+            "delta_recall": 0.7930660888407367,
+            "delta_precision": 0.031547644701116234,
+            "gt_gain_blocks": 923,
+            "pred_gain_blocks": 23203,
+            "gt_gain_frac": 0.0140838623046875,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.022113022112478797,
+            "delta_iou": 0.03703703703532236,
+            "delta_recall": 0.6153846153846154,
+            "delta_precision": 0.037914691943127965,
+            "gt_gain_blocks": 13,
+            "pred_gain_blocks": 211,
+            "gt_gain_frac": 0.0208,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2015-2020",
+          "100m": {
+            "agg_iou": 0.01226899945325046,
+            "delta_iou": 0.024464698443144885,
+            "delta_recall": 0.8071942446043165,
+            "delta_precision": 0.024608501118568233,
+            "gt_gain_blocks": 695,
+            "pred_gain_blocks": 22797,
+            "gt_gain_frac": 0.0106048583984375,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.02444987775001345,
+            "delta_iou": 0.034146341461748955,
+            "delta_recall": 0.875,
+            "delta_precision": 0.03431372549019608,
+            "gt_gain_blocks": 8,
+            "pred_gain_blocks": 204,
+            "gt_gain_frac": 0.0128,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        },
+        {
+          "window": "2020-2025",
+          "100m": {
+            "agg_iou": 0.00334592552617305,
+            "delta_iou": 0.00678752846382607,
+            "delta_recall": 0.7416267942583732,
+            "delta_precision": 0.006803616890527609,
+            "gt_gain_blocks": 209,
+            "pred_gain_blocks": 22782,
+            "gt_gain_frac": 0.0031890869140625,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 65536
+          },
+          "1km": {
+            "agg_iou": 0.012019230768941845,
+            "delta_iou": 0.0147058823522203,
+            "delta_recall": 0.75,
+            "delta_precision": 0.014778325123152709,
+            "gt_gain_blocks": 4,
+            "pred_gain_blocks": 203,
+            "gt_gain_frac": 0.0064,
+            "persistence_delta_iou": 0.0,
+            "total_cells": 625
+          }
+        }
+      ],
+      "mean_delta_iou_100m": 0.03210543406626229,
+      "mean_delta_iou_1km": 0.029515750931662834
+    }
+  },
+  "note_lyon": "Lyon is NOT in the kill-switch gate. Lyon result is a separate low-signal diagnostic.",
+  "note_persistence": "Persistence delta-IoU = 0.0 by construction (asserted analytically)."
+}

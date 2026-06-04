@@ -6,6 +6,8 @@ data/interim/**
 data/processed/*.npy
 data/processed/*.pt
 data/processed/*.csv
+data/processed/**/*.npy
+data/processed/**/*.pt
 data/archive/*.npy
 data/archive/*.csv
 

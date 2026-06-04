@@ -1,0 +1,103 @@
+{
+  "task": "024-learnability-gate",
+  "git_sha": "a83c2d576e1dbf0dcb96f0a67f6e4423368dd255",
+  "generated_at": "2026-06-03T22:32:05Z",
+  "highsignal_holdout_mean_delta_iou_1km": 0.0,
+  "highsignal_holdout_std_delta_iou_1km": 0.0,
+  "highsignal_cities": [
+    "Sofia",
+    "Bratislava",
+    "Krakow",
+    "Vilnius",
+    "Wroclaw"
+  ],
+  "lyon_holdout_delta_iou_1km": 0.0,
+  "lyon_holdout_std_delta_iou_1km": 0.0,
+  "lyon_recent_windows_delta_iou_1km": 0.0,
+  "lyon_note": "Lyon is a SEPARATE low-signal diagnostic. It is NOT in the high-signal mean and does NOT affect the kill-switch tier.",
+  "decision_tier": "FAIL_DEAD",
+  "decision_verdict": "FAIL -- dead (trivial-solution flag fired on high-signal headline)",
+  "decision_routing": "Trivial-solution attractor detected. Do NOT write Task 025. Fall back to Direction 2 (Phase 3b) with finality.",
+  "trivial_flag_high_signal": true,
+  "per_city_mean_delta_iou_1km": {
+    "Sofia": 0.0,
+    "Bratislava": 0.0,
+    "Krakow": 0.0,
+    "Vilnius": 0.0,
+    "Wroclaw": 0.0
+  },
+  "per_city_per_seed_delta_iou_100m": {
+    "Sofia": {
+      "0": 0.014476325190061158,
+      "1": 0.0039309657459828265,
+      "2": 0.0009124320030794328
+    },
+    "Bratislava": {
+      "0": 0.018540877111387303,
+      "1": 0.0017151399566087003,
+      "2": 0.0
+    },
+    "Krakow": {
+      "0": 0.007759121370616181,
+      "1": 0.002109533337821862,
+      "2": 0.0006523428795850219
+    },
+    "Vilnius": {
+      "0": 0.00999282697717787,
+      "1": 0.004322115380033252,
+      "2": 0.0003643697251073752
+    },
+    "Wroclaw": {
+      "0": 0.00841353417072887,
+      "1": 0.0015750539753010022,
+      "2": 0.0006700793132720573
+    },
+    "Lyon": {
+      "0": 0.011669360610387066,
+      "1": 0.0015616256497652825,
+      "2": 0.00043145726539559905
+    }
+  },
+  "per_city_per_seed_delta_iou_1km": {
+    "Sofia": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0
+    },
+    "Bratislava": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0
+    },
+    "Krakow": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0
+    },
+    "Vilnius": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0
+    },
+    "Wroclaw": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0
+    },
+    "Lyon": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0
+    }
+  },
+  "lr_oracle_highsignal_mean_delta_iou_1km": 0.029225171575486326,
+  "lr_oracle_lyon_delta_iou_1km": 0.029515750931662834,
+  "lr_oracle_gate_passed": true,
+  "n_seeds": 3,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_pretrain_cities": 33
+}

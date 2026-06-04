@@ -1,0 +1,13 @@
+{
+  "crs": "EPSG:3035",
+  "shape": [
+    256,
+    256
+  ],
+  "cell_size_m": [
+    100.0,
+    100.0
+  ],
+  "extent_km": 25.6,
+  "note": "All cities share this frame specification; grids differ only in geographic centre."
+}

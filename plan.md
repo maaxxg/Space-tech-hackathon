@@ -50,7 +50,7 @@ This reframes Phase 1 (CRISP ingestion is now **required**, not optional), Phase
 - **Persistence-copy override pattern (standing operating procedure, applies to all phases).** A high aggregate metric (Cat-A IoU, hindcast accuracy, calibration score) is a necessary but not sufficient condition for progress when the GHSL interpolation identity is in play. The canonical quick-check is the **2026/Cat-A ratio** (= 2026_iou ÷ cat_a_iou): a ratio near 0.316 (LR's 2026 ÷ LR's Cat-A = 0.316/1.000) signals persistence-copy; a ratio meaningfully above 0.5 is the first evidence of genuine spatial learning. When the ratio is ≈ 0.316, override the aggregate-metric routing and treat it as equivalent to a wide-margin loss. Phase-specific forms:
 
   - **Phase 2.5 and any re-baseline:** Cat-A IoU ≥ 0.952 while 2026 IoU ≤ LR + 0.05 → override (first encountered at Task 011: Cat-A = 1.000, 2026 = 0.316).
-  - **Phase 3 Paris fine-tuned re-baseline:** Cat-A IoU high post-pretraining while 2026 IoU unchanged vs persistence → pretraining did not teach the model to generalise; document and do not cite as a Phase 3 success.
+  - **Phase 3 Paris fine-tuned re-baseline:** Cat-A IoU high post-pretraining while 2026 IoU unchanged vs persistence → pretraining did not teach the model to generalise; document and do not cite as a Phase 3 success. **Phase 3 (Tasks 023–025) routes on delta-IoU vs the per-city persistence floor (= 0.0 by construction), NOT on aggregate IoU — aggregate IoU is ≈ 1.0 for any mature city and is meaningless here.**
   - **Phase 4 hindcast:** aggregate hindcast accuracy high (e.g., multi-year mean IoU ≥ 0.9) while per-year trajectory stagnates or degrades toward the forecast horizon → the model is persistence-copying across the hindcast window, not forecasting; override any "hindcast passed" claim.
   - **Phase 5 calibration:** high Cat-A confidence (narrow CI on native GHSL years) while 2026 CI ≈ persistence CI → uncertainty fan reflects the interpolation scheme, not genuine epistemic uncertainty; the calibration artefact must be flagged before publishing any uncertainty estimates.
 
@@ -59,8 +59,8 @@ This reframes Phase 1 (CRISP ingestion is now **required**, not optional), Phase
 - **2026/Cat-A ratio as defensibility artefact.** The ratio heuristic (near 0.316 = red flag, > 0.5 = first signal of learning) should be included in any buyer-facing project report or PROJECT_REPORT.md update. It demonstrates the project understands its own failure modes — a meaningful differentiator from projects that report aggregate metrics without diagnosing artefacts.
 - **Brier score is not an honest calibration metric under persistence-copy.** When a model learns to copy lag-1 masks, predicted probabilities approach 0 or 1 everywhere, which mechanically lowers Brier even without genuine calibration improvement. Do not cite Brier improvement as evidence of calibration progress if recall ≈ 1.0 or if the 2026 CASE 1 override pattern applies. The honest calibration baseline is the ECE and Brier of the post-Phase-2.5 winning architecture on 2026 specifically (where persistence-copy cannot inflate the scores). Phase 5 must not use Task 011 Brier (0.065) as its calibration starting point.
 - **Data-construction-verification gate (standing operating procedure, applies to all phase transitions).** When a val metric changes status from "soft data point / excluded" to "primary metric," run a quick LR oracle check before building any architecture experiments around it: train LR on the available features, verify the ceiling is above the inter-sensor floor, and confirm the target is learnable. If the LR oracle matches persistence to within noise (as happened at Phase 2.5 with Cat-B/2026), the target is not learnable from the training data and the metric must not become the primary signal. This check takes <1 minute for per-pixel LR and gates weeks of experiment time. Future Task Briefs that promote a metric from soft to primary must include this check as an acceptance criterion, and reviewers must confirm it ran.
-- **Evaluation-protocol gate (generalisation of the above).** Any task design that introduces a metric, holdout, or evaluation protocol not validated by the LR oracle check is rejected at brief review stage — not during developer review, at the brief stage. The same 30-second check applies: train LR on the features available to the model under the proposed protocol, confirm the ceiling is learnable. This gate applies regardless of whether the protocol is "new" or "modified from a previous task." Reviewers must flag any brief that lacks this validation as incomplete before work begins.
-- **Pre-registration of analytical predictions (standing operating procedure, applies to all confirmatory experiments).** When a result can be derived analytically from already-available data before running a confirmatory experiment, write the prediction down in the Task Brief *before* implementation begins — not after. Two benefits: (1) the project cannot inadvertently adjust the prediction post-hoc to match the result; (2) a deviation from the prediction is itself a finding worth investigating, not noise to explain away. Application: any Task Brief whose motivation is "we expect the outcome to be X based on current artefacts" must state X explicitly in a "pre-registered prediction" section, with the analytical derivation. If the empirical result matches, the confirmation is on the record. If it contradicts, that contradiction routes to a new diagnostic before proceeding. This pattern was established in Task 019 (delta_IoU ≈ 0, derived analytically from Task 018 precision/area_ratio data before re-running). The cost of pre-registration is one paragraph in the brief; the benefit is methodological credibility for the scope conversation that follows.
+- **Evaluation-protocol gate (generalisation of the above).** Any task design that introduces a metric, holdout, or evaluation protocol not validated by the LR oracle check is rejected at brief review stage — not during developer review, at the brief stage. The same 30-second check applies: train LR on the features available to the model under the proposed protocol, confirm the ceiling is learnable. This gate applies regardless of whether the protocol is "new" or "modified from a previous task." Reviewers must flag any brief that lacks this validation as incomplete before work begins. **Applied in Phase 3: Task 024 runs the LR oracle on the held-out-city delta-IoU protocol (evaluated on the 5 high-signal holdouts, which drive the kill-switch) before the CA sweep; Task 025 runs it on the Paris growth target.**
+- **Pre-registration of analytical predictions (standing operating procedure, applies to all confirmatory experiments).** When a result can be derived analytically from already-available data before running a confirmatory experiment, write the prediction down in the Task Brief *before* implementation begins — not after. Two benefits: (1) the project cannot inadvertently adjust the prediction post-hoc to match the result; (2) a deviation from the prediction is itself a finding worth investigating, not noise to explain away. Application: any Task Brief whose motivation is "we expect the outcome to be X based on current artefacts" must state X explicitly in a "pre-registered prediction" section, with the analytical derivation. If the empirical result matches, the confirmation is on the record. If it contradicts, that contradiction routes to a new diagnostic before proceeding. This pattern was established in Task 019 (delta_IoU ≈ 0, derived analytically from Task 018 precision/area_ratio data before re-running). The cost of pre-registration is one paragraph in the brief; the benefit is methodological credibility for the scope conversation that follows. **Phase 3 note:** Task 024's prediction is a genuine open empirical question, not analytically determined — the pre-registered range [0.05, 0.25] is an honest prior, and a contradiction routes per the decision rule rather than to a new diagnostic.
 
 ## Status legend
 
@@ -232,7 +232,7 @@ All three architectures (polar+LSTM, U-Net+FiLM, CA) converged to 2026 IoU = 0.3
 Key structural facts:
 - **U-Net overfitting signature is compatible, not separately concerning.** U-Net briefly exceeded the persistence plateau (val_IoU peaked ~0.94 at epoch 200-257), then degraded. Checkpoint-by-val_IoU returned to 0.3159. This is the persistence basin reasserting after brief escape, not a U-Net-specific bug.
 - **Phase 3 is paused.** Multi-city pretraining under any absolute-mask architecture would scale persistence-copying to 30 cities. Do not proceed to Phase 3 until delta-target formulation (Task 017) is validated.
-- **Absolute-mask prediction is a discredited formulation for this dataset.** Predicting `mask_t` directly with `mask_{t-1}` available as input has a trivial solution: copy lag-1. All future architectures and phases use delta-target prediction (predict `mask_t − mask_{t-1}`) unless explicitly justified otherwise by architect.
+- **Absolute-mask prediction is a discredited formulation for this dataset.** Predicting `mask_t` directly with `mask_{t-1}` available as input has a trivial solution: copy lag-1. All future architectures and phases use delta-target prediction (predict `mask_t − mask_{t-1}`) unless explicitly justified otherwise by architect. **This decision propagates into Phase 3: Tasks 024/025 use delta/growth-mask prediction, never absolute-mask.**
 
 **Diagnostic pending (2026-05-17):** Before Task 017, run `scripts/diagnostic_lr_no_lag1.py`. This script runs LR on 2026 with and without lag-1 features. Interpretation:
 - If LR-no-lag1 scores ~0.05–0.15 on 2026 → **0.316 = persistence floor** (IoU of urban_2025 vs SAR urban_2026). The deep architectures are copying urban_2025 verbatim; delta formulation is the correct fix.
@@ -289,85 +289,70 @@ paris_urban_stack.npy is 51 GHSL-derived frames + 1 SAR-derived frame. 0.316 = I
 
 **Evaluation-artefact hypothesis.** The "no win" result may be driven by the metric rather than genuine model failure. Models could be learning real growth patterns while aggregate IoU averages them out. Task 019 (delta-IoU diagnostic) runs before the scope conversation.
 
-**Next task: Task 019 — Delta-IoU diagnostic re-evaluation.** See `misc/coding-team/phase-2-5b/019-delta-iou-diagnostic.md`. Re-runs the 27+3 Task 018 jobs with delta-IoU added. Pre-registered prediction: delta_IoU ≈ 0 across the board (analytically implied by Task 018 metrics). Three-tier decision rule:
+**Task 019 complete: delta-IoU diagnostic.** Pre-registered prediction confirmed — delta_IoU ≈ 0 at 100m across all architectures and LR. Section 2 finding: Paris adds 23–198 changed cells per 5-year window in a 65,536-cell grid (0.035–0.30%). Routed to Task 020 (multi-resolution).
 
-| Tier | Condition | Routes to |
-|------|-----------|-----------|
-| Clear positive | Any arch cross-fold delta_IoU ≥ 0.30 | Task 017 reactivated; delta-target Phase 3 reconsidered |
-| Suggestive | Any arch cross-fold delta_IoU ∈ [0.10, 0.30) | Architect decides case by case |
-| Confirms no-win | All archs cross-fold delta_IoU < 0.10 | Scope conversation: options 1–4 (longer horizon / aggregate-area / delta-target / multi-resolution eval) |
+**Task 020 — Multi-resolution diagnostic (Step 1). `[x]` Complete 2026-06-01.** Re-ran all 27 deep + 3 LR Task 018 jobs, computing IoU and delta-IoU at 100m, 500m (5×5 pooling → 51×51), and 1km (10×10 pooling → 25×25). No architectural changes.
 
-**Dependencies:** Task 019 implementation; `paris_urban_stack.npy` unchanged from Task 018.
+**Outcome:** 1km cross-fold mean delta_IoU = 0.0000 for all three architectures (Polar+LSTM, U-Net+FiLM, CA). Pre-registered prediction confirmed. Routing rule fired Step 2b: single-city Paris spatial forecasting is conclusively dead at all resolutions (100m, 500m, 1km). Fold C (2025 holdout) contamination noted; Folds A/B load-bearing.
 
-**Task 020 — Multi-resolution diagnostic (Step 1). `[x]` Complete 2026-06-01.** Sequenced two-step plan after Task 019 confirmed no-win. Re-ran all 27 deep + 3 LR Task 018 jobs, computing IoU and delta-IoU at 100m (native, cross-check vs Task 019), 500m (5×5 pooling → 51×51 grid), and 1km (10×10 pooling → 25×25 grid). No architectural changes.
+**Task 020b — task020_train.py pre-run fixes. `[x]` Complete (gated Task 020 run).** Four bugs fixed. See brief: `misc/coding-team/phase-2-5b/020b-task020-script-fixes.md`.
 
-**Outcome:** 1km cross-fold mean delta_IoU = 0.0000 for all three architectures (Polar+LSTM, U-Net+FiLM, CA). Pre-registered prediction confirmed. Routing rule thresholds:
-- **1km cross-fold mean delta_IoU ≥ 0.10** → Step 2a — not reached.
-- **1km cross-fold mean delta_IoU ≤ 0.01** → Step 2b — **FIRED**. Single-city spatial forecasting is conclusively dead at all resolutions (100m, 500m, 1km).
+**Task 021 — Fast-city growth signal check. `[x]` Complete 2026-06-02. PASSED.** Warsaw, Bucharest, Istanbul, Kyiv extracted (256×256 @ 100m, GHSL R2023A, threshold 0.20). Pre-registered prediction (≥2 cities at delta_N_frac ≥ 0.030 in a post-1985 window) **confirmed: 3 of 4 cities cleared 10× Paris** — Kyiv 12.1× (0.03505), Bucharest 11.5× (0.03339), Warsaw 11.4× (0.03304). Istanbul 3.7× (0.01089) — densification-dominated, does not weaken the pass. **Phase 3 (multi-city spatial forecasting) empirically justified.** See `runs/phase-2-5b-fastcity/results.md`.
 
-**Signal sparsity facts from results.md:** Fold A: 3 changed 1km blocks out of 625 (0.48%); Fold B: 1 block (0.16%); Fold C: 0 blocks (artefact, see below). The 183/198 changed 100m cells are clustered in 1–3 1km blocks — there is no learnable spatial pattern even at coarse resolution.
+**Task 022 — Continuous-target check. `[x]` Complete. Direction 3 CLOSED.** Paris continuous m²-built delta in already-urban cells (2015→2020) = 0.48% (densification 0.32%), far below the 5% pre-registered threshold. Pre-registration predicted >5% and was wrong in the falsifying direction — binary target genuinely captures Paris growth, regression adds nothing. **Direction 3 (regression/continuous-surface target) formally closed.** Direction 2 (aggregate-area) retained only as the Phase 3b fallback if Phase 3 disappoints.
 
-**Fold C contamination note (known dataset limitation, on record):** Fold C holds out the 2025 frame — a forward extrapolation of the 2015→2020 GHSL trend, not a native GHSL epoch. The anomalously low delta_N (23 cells vs 183–198 for Folds A/B) is an artefact of the projection smoothness. Fold C has zero changed 1km blocks. Folds A and B are the load-bearing results; Task 020 conclusion is unchanged without Fold C. Documented in `runs/phase-2-5b-multires/results.md` Section 6.
-
-**Pre-registered prediction:** Confirmed. See `runs/phase-2-5b-multires/results.md`.
-
-**Routing clarification:** Task 020 proves **single-city Paris** spatial forecasting is dead. It does not address multi-city. The signal-sparsity is intrinsically a Paris property — Paris is mature and densifying, not expanding. Fast-growing cities (Warsaw, Bucharest, Istanbul) may have 10–50× Paris's growth signal. Tasks 021 and 022 are two cheap diagnostics (~1.5 days total) that determine the available options before any expensive commitment. See entries below.
-
-**Task 020b — task020_train.py pre-run fixes. `[x]` Complete (gated Task 020 run).** Four bugs fixed: (1) `best_val_iou_` initialised to -1.0 to ensure first-epoch checkpoint; (2) persistence delta-IoU tautology replaced with analytic comment; (3) det-fallback catch condition replaced with `det_mode == "strict" and DEVICE.type == "cuda"`; (4) post-fallback re-seed uses fixed offset `seed + 100000`. See brief: `misc/coding-team/phase-2-5b/020b-task020-script-fixes.md`.
-
-**Task 021 — Fast-city growth signal check. `[ ]`** ~1 day. Pick 4 fast-growing European cities (Warsaw, Bucharest, Istanbul, Kyiv). Extract GHSL binary masks (10 native epochs 1975–2020, 256×256 @ ~100m). Compute delta_N_frac per 5-year window for each city. Compare to Paris's Fold A/B mean of 0.00290. Pre-registered prediction: ≥2 cities show delta_N_frac ≥ 0.030 (10× Paris) in at least one post-1985 window. See brief: `misc/coding-team/phase-2-5b/021-fast-city-signal-check.md`.
-
-Routing:
-- **≥2 cities at ≥0.030:** Phase 3 (multi-city spatial forecasting) is empirically justified — signal exists in faster-growing cities
-- **All cities ≤0.015:** Multi-city spatial forecasting ruled out — Phase 3b (aggregate-area) confirmed as sole path
-- **1 city at 0.030 or edge cases:** Architect decides
-
-**Task 022 — Continuous-target check. `[ ]`** ~half day. Load `paris_urban_stack_continuous.npy` [11×256×256] float32 (GHSL m²-built native epochs). In cells already binary-urban in 2015, compute continuous m²-built delta 2015→2020. Compare to binary 183–198 changed cells. Pre-registered prediction: non-trivial but not dominant continuous delta in already-urban cells (mostly at fringe, headroom limited). See brief: `misc/coding-team/phase-2-5b/022-continuous-target-check.md`.
-
-Routing:
-- **Continuous delta in already-urban cells > 20% of total 2015 built area AND cells have headroom:** Regression on continuous built-up surface is a viable Direction 3 — include in scope conversation alongside aggregate-area and multi-city
-- **< 5% or cells are near-saturated:** Binary formulation is adequate; Tasks 018–020 conclusion stands; no Direction 3
-
-**Both Tasks 021 and 022 run in parallel (~1.5 days combined) before the scope conversation.** Together they determine whether the scope conversation has one option (aggregate-area only) or up to three (aggregate-area, multi-city spatial, continuous-surface regression).
-
-**Tasks 021/022 are the last diagnostics.** After they land, the project commits to whatever direction the data supports and builds it. Opening a Task 023/024 to search for a better answer than the data supports is not the right move — the descent has been rigorous and the question has been asked at every level. Both fail = aggregate-area is the honest, shippable deliverable; that is a good outcome worth building, not a consolation prize. Both pass = three live directions, scope conversation picks one and executes. Either way, the next step after the scope conversation is implementation, not another diagnostic.
+**Tasks 021/022 were the last diagnostics. Scope resolved (2026-06-03):** Proceed to Phase 3 (multi-city spatial pretraining). Direction 2 retained as fallback. Direction 3 closed.
 
 ---
 
-## Phase 3 — Multi-city pretraining  `[ ]` — GATED pending Task 021 routing
+## Phase 3 — Multi-city pretraining  `[~]` — UNLOCKED 2026-06-03 (Task 021 passed); Tasks 023–025 designed
 
-**Gate condition (updated 2026-06-01):** Task 020 proved single-city Paris spatial forecasting is dead at all resolutions. Task 021 (fast-city signal check) determines whether the problem is Paris-specific or universal. Phase 3 is unlocked only if Task 021 shows ≥2 fast-growing European cities with delta_N_frac ≥ 0.030 (10× Paris) in any post-1985 5-year window. If Task 021 passes, Phase 3 is justified as signal-necessity: Paris has ~183 growth cells per 5-year window; fast-growing Eastern European cities plausibly have 1,000–5,000. Phase 3 under this gate uses delta-target training (predict growth mask, not full state) and dual 100m+1km evaluation. If Task 021 fails (all cities ≤ 0.015), Phase 3 is replaced by Phase 3b (aggregate-area forecasting). Do not proceed to Phase 3 before Task 021 reports its routing recommendation.
+**Gate (satisfied):** Task 021 confirmed ≥2 fast-growing European cities with delta_N_frac ≥ 0.030 (10× Paris) in post-1985 windows (Warsaw, Bucharest, Kyiv). Phase 3 is justified as signal-necessity: Paris has ~190 growth cells per 5-year window; the high-signal corpus cities have ~1,100–2,300. Phase 3 uses **delta-target/growth-mask training** (mandated by Phase 2.5 Case D — never absolute-mask) and dual 100m + 1km delta-IoU evaluation against a per-city persistence floor (= 0.0 by construction).
 
-**Goal:** Address data scarcity. ~50 samples → ~2,500 samples by pretraining on European cities and fine-tuning on Paris.
+**Goal:** Address data scarcity by pretraining on a multi-city European corpus and fine-tuning on Paris. Test whether spatial growth forecasting is learnable when given adequate signal, and whether that learning transfers to mature, signal-sparse Paris.
 
-**Tasks:**
+**Structured for an early kill-switch.** Phase 3 is 1–2 weeks of compute. It is deliberately split so the FIRST training deliverable (Task 024) is a cheap learnability check that can abort the whole phase before any Paris fine-tuning work. Data pipeline (Task 023) is a separate, prior task. Paris fine-tuning (Task 025) is gated on Task 024 passing.
 
-- Pick 30–50 European cities with GHSL coverage (Madrid, Berlin, Milan, Vienna, Warsaw, Lyon, Hamburg, Barcelona, …). Document the list and selection criteria.
-- Build a multi-city dataset loader: `(city, year) → (features, mask, static_priors)`. Each city gets a 128×128 grid centred on its historical core. Standardise features per-city.
-- **GHS-WUP-DEGURBA as cross-city standardisation signal.** DEGURBA classifications are globally consistent at 1km, so they can serve as a categorical input feature comparable across cities. Useful for multi-city pretraining stability.
-- If polar architecture survived Phase 2.5: add a small per-city embedding to let the model condition on city identity.
-- Pretrain on the full multi-city corpus.
-- Fine-tune on Paris alone.
-- Compare to Phase 2 Paris-only model on the same val split.
-- Hold out 5 cities from pretraining; evaluate transfer on those. Surface the number even if it's bad.
+### Task breakdown
 
-**Decision rule:**
+- **Task 023 — Multi-city GHSL corpus build (data only). `[ ]`** ~2–3 days. Build a 40-city European corpus (binary + continuous GHSL masks, 256×256 @ 100m, EPSG:3035), reusing the Task 021 extraction code and Task 003 frame conventions. Post-communist / rapidly-developing cities dominate (signal-rich); mature Western cities ≤ ~10 (low-signal, distributional coverage). Reserve 6 held-out transfer cities — 5 high-signal post-communist (Sofia, Bratislava, Kraków, Vilnius, Wrocław — validated in-task) + 1 low-signal Western (Lyon, the Paris peer) — and Paris (`finetune_target`), all excluded from the pretraining split. Kharkiv removed (wartime confound) and replaced by Wrocław; Kyiv retained in pretraining with a documented pre-2022-epochs caveat. No per-city static priors (lag-of-mask + optional DEGURBA only — cross-city consistent). Produces `data/processed/multicity/` + `corpus_manifest.json` + `runs/phase-3-multicity/corpus_report.md`. No model training. See `misc/coding-team/phase-3-multicity/023-multi-city-corpus-build.md`.
+  - **Pre-registered prediction:** ≥90% coverage; ≥15 pretrain cities clear 5× Paris; ≥4/5 high-signal held-out cities clear 5× Paris (Lyon exempt — low-signal by design).
+  - **No decision gate** — data-validator sign-off is the bar. Flag to architect if the signal floor (≥15 cities) is not met.
 
-- If pretraining helps Paris val IoU → adopt as new baseline.
-- If pretraining hurts → architectural inductive biases are too Paris-specific. Document, then either fix the architecture or skip pretraining for now.
-- City-level holdout transfer numbers are reported regardless of outcome.
+- **Task 024 — Pretraining + learnability gate (early checkpoint, KILL-SWITCH). `[ ]`** ~3–4 days. Pretrain a CA-delta model (Task 015 architecture; delta/growth-mask target; lag-of-mask inputs; small per-city embedding; universal Phase 2.5 fixes; checkpoint by val-delta-IoU; 3 seeds; determinism) on the ~35-city pretrain split. Evaluate **held-out transfer delta-IoU** on the 6 unseen cities vs the per-city persistence floor (= 0.0), at 100m + 1km. **The kill-switch is read off the 5 high-signal holdouts ONLY**; Lyon (low-signal) is reported as a separate diagnostic — it tests transfer to a Paris-like low-signal target, surfacing the "model only works on high-signal cities" failure mode early, and does NOT enter the go/no-go. LR-oracle protocol gate runs **before** the CA sweep (plan.md SOP). Standing trivial-solution diagnostics (delta_recall/precision, pred vs actual growth area, area_loss) mandatory. See `misc/coding-team/phase-3-multicity/024-pretrain-and-learnability-gate.md`.
+  - **Pre-registered prediction:** high-signal held-out cross-city mean delta-IoU ∈ [0.05, 0.25] at 1km (genuine open question; honest prior, not analytically determined); Lyon (low-signal, separate) ∈ [0.0, 0.05].
+  - **Decision gate (the kill-switch), headline = HIGH-SIGNAL held-out cross-city mean delta-IoU (5 cities) at 1km, CA-delta, after trivial-solution exclusions — Lyon excluded from the mean and the gate:**
+    - **PASS — clear (≥ 0.10, no trivial flag):** thesis confirmed → write Task 025.
+    - **PASS — weak ([0.05, 0.10), no trivial flag):** proceed to Task 025 with explicit marginal-transfer caveat.
+    - **FAIL — dead (high-signal mean < 0.05, OR trivial flag on the high-signal headline, OR LR-oracle high-signal routes to Direction 2):** spatial growth forecasting is dead even with 10×-Paris signal → do NOT write Task 025; fall back to Direction 2 (Phase 3b) with finality. This is a legitimate, complete negative result. (A low Lyon number while the high-signal-5 pass is NOT a FAIL — it is an expected, informative low-signal-transfer caveat carried into Task 025.)
 
-**Effort:** 1–2 weeks. Iteration likely.
+- **Task 025 — Paris fine-tuning + transfer gate. `[ ]` GATED on Task 024 = PASS.** ~2–3 days. Fine-tune the Task 024 pretrained checkpoint on Paris (Task-018 leakage-guarded fold structure adapted to delta-target; 3 folds; 3 seeds). Compare Paris cross-fold mean delta-IoU against the single-city floor (Task 020 = 0.0), persistence (= 0.0), and a no-fine-tune transfer baseline (transfer-source isolation). LR-oracle Paris protocol gate + trivial-solution diagnostics mandatory. See `misc/coding-team/phase-3-multicity/025-paris-finetune-transfer-gate.md`. **Not handed to @developer until Task 024 passes.**
+  - **Pre-registered prediction:** Paris cross-fold mean delta-IoU ∈ [0.02, 0.12] at 1km (above the 0.0 single-city floor, below the fast-city numbers).
+  - **Decision gate (Paris cross-fold mean delta-IoU, 1km, Folds A/B load-bearing, Fold C down-weighted, after trivial exclusions):**
+    - **PASS — transfer confirmed (≥ 0.05, no trivial flag, fine-tuned > no-fine-tune):** adopt pretrained+fine-tuned CA-delta as the new Paris spatial baseline → proceed to Phase 4/6 with a spatial forecast.
+    - **PASS — marginal (∈ (noise, 0.05), no trivial flag):** transfer real but small; architect decides whether the spatial map ships in the frontend or leads with the aggregate trajectory + CRISP overlay (Direction 2) and shows the weak spatial map as secondary.
+    - **FAIL — no transfer (≈ 0, OR trivial flag):** pretraining learns fast-city growth but does not transfer to mature Paris (a precise, defensible finding). Paris **spatial** deliverable falls back to Direction 2 (Phase 3b); the fast-city model is reported in the writeup, not shipped as a Paris forecast.
 
-**Dependencies:** Phase 1 (real data — pretraining on synthetic data is doubly circular), Phase 2.5 (architecture choice settled).
+**Standing requirements (all three tasks):** delta/growth-mask target (never absolute-mask, per Case D); route on delta-IoU vs persistence floor (= 0.0), NEVER on aggregate IoU (≈ 1.0, meaningless — persistence-copy override); LR-oracle protocol gate before any deep sweep (plan.md SOP); standing trivial-solution diagnostics (delta_recall/precision, pred vs actual growth area, area_loss engagement); all 6 held-out (5 high-signal + Lyon) / finetune cities never leak into pretraining (Kharkiv in no split); pre-registered predictions written before implementation and unedited.
+
+**Decision rule (phase-level):**
+
+- Task 024 PASS + Task 025 PASS → Phase 3 complete, adopt the model, proceed to Phase 4/5/6 spatial forecast.
+- Task 024 PASS + Task 025 FAIL → Phase 3 produced a working fast-city model that does not transfer to Paris; report as a finding, Paris spatial deliverable → Direction 2 (Phase 3b).
+- Task 024 FAIL → Phase 3 → skipped; Phase 3b (aggregate-area) becomes the active path with finality. Update markers below.
+- City-level held-out transfer numbers are reported regardless of outcome (no cherry-picking).
+
+**Effort:** Task 023 ~2–3 days + Task 024 ~3–4 days + Task 025 ~2–3 days = ~1.5–2 weeks if all run; the kill-switch can end it at ~1 week if Task 024 fails.
+
+**Dependencies:** Phase 1 (real data), Phase 2.5b (delta-target mandate, persistence-copy override, LR-oracle SOP), Task 021 (signal justification — PASSED).
 
 **Parallelisable with:** nothing critical. Heaviest phase.
 
 ---
 
-## Phase 3b — Aggregate-area forecasting  `[ ]` — GATED on Task 021 routing (Task 020 Step 2b already fired)
+## Phase 3b — Aggregate-area forecasting  `[ ]` — Direction 2 fallback; activates only if Task 024 FAILs or Task 025 FAILs (for the Paris spatial deliverable)
 
-Task 020 fired Step 2b: single-city spatial forecasting is conclusively dead at all resolutions. This phase activates if Task 021 (fast-city signal check) also fails (all 4 cities show delta_N_frac ≤ 0.015), confirming that multi-city spatial forecasting is also non-viable. If Task 021 passes, Phase 3 activates instead.
+Direction 3 (continuous/regression target) is closed (Task 022). Direction 2 (aggregate-area) is the retained fallback. This phase activates if Task 024 fails (spatial forecasting dead even with adequate signal) or, for the Paris spatial deliverable only, if Task 025 fails (no transfer to Paris). If Phase 3 succeeds end-to-end, Phase 3b is not needed.
 
 **Goal:** Replace the spatial growth prediction with a 1-D time-series forecast of km²
 of urban area added per 5-year window. Task 019 Section 2 showed the per-window cell counts
@@ -384,13 +369,13 @@ down-weighted. "Forecast km² added per 5-year window to 2100" is a tractable, h
   toggle (Phase 6) is unchanged — our contribution is the aggregate trajectory, not a
   spatial heatmap.
 - Keep the finding: "100m/5-year single-city expansion is below the learnable threshold for
-  spatial ML. The aggregate signal exists. Multi-city pretraining (Phase 3, Step 2a) is the
-  path to spatial forecasting; we take the aggregate-area path because it is honest for the
-  data we have."
+  spatial ML. The aggregate signal exists. Multi-city pretraining was tested (Phase 3) and
+  [did/did not] resurrect spatial forecasting; we take the aggregate-area path because it is
+  honest for the data we have."
 
 **Effort:** ~2 days. No deep model needed.
 
-**Dependencies:** Task 020 Step 2b routing.
+**Dependencies:** Task 024 FAIL routing (or Task 025 FAIL for the Paris spatial deliverable).
 
 ---
 
@@ -476,6 +461,7 @@ These are real improvements but not in scope for the 6–8 week roadmap:
 - **Upgrade SAR visualisation layer with raw Copernicus DataSpace SAR products.** Threshold backscatter directly rather than R-channel of false-colour composite. Improves fidelity of the SAR observation layer in the Phase 6 frontend. No longer affects training — SAR is visualisation-only after Phase 2.5b Path B selection.
 - **Pre-1975 historical extension via IGN maps.** Manual scanning + digitisation of 1970–1974 IGN topographic maps. Significant effort; only worth doing if a buyer requires the extra 5 years of history.
 - **Replace home_sales feature with successor publication** if such a thing exists. Drops the 2007+ freeze limitation.
+- **Per-city static priors for multi-city forecasting.** If Phase 3 succeeds and a buyer wants forecasts for cities beyond Paris, extracting OSM/DEM/POP priors per city (deferred in Task 023 as YAGNI) becomes worthwhile.
 
 ---
 
