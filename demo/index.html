@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paris Urban Expansion — Synthetic Preview</title>
+
+  <!-- Leaflet (CDN) -->
+  <link rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============================ HEADER ============================ -->
+    <header class="bar">
+      <div class="brand">
+        <span class="kicker">GHSL-space forecast · 100m · Île-de-France</span>
+        <h1>Paris Urban Expansion <em>1975 → 2100</em></h1>
+      </div>
+
+      <span class="synthetic-tag" title="This page shows fabricated data, not model output.">
+        <span class="dot"></span> Synthetic demo · illustrative data, not model output
+      </span>
+
+      <div class="header-spacer"></div>
+
+      <div class="legend-mini">
+        <span class="lab">LOW</span>
+        <span class="grad"></span>
+        <span class="lab">HIGH · P(urban)</span>
+      </div>
+    </header>
+
+    <!-- ============================= MAIN ============================= -->
+    <div class="main">
+
+      <!-- ---------------------------- STAGE -------------------------- -->
+      <div class="stage">
+        <div id="map"></div>
+        <div class="forecast-frame" id="forecastFrame"></div>
+
+        <div class="era-badge observed" id="eraBadge">
+          <span class="yr" id="badgeYear">1975</span>
+          <span class="state" id="badgeState"><span class="pip"></span>Observed history</span>
+        </div>
+
+        <div class="view-caption">
+          <div class="vt" id="viewCaptionTitle">GHSL forecast</div>
+          <div class="vd" id="viewCaptionDesc">—</div>
+        </div>
+
+        <div class="loader" id="loader">
+          <div class="lo" id="loaderText">Loading synthetic field</div>
+        </div>
+      </div>
+
+      <!-- ---------------------------- PANEL -------------------------- -->
+      <aside class="panel">
+
+        <!-- TIMELINE -->
+        <div class="section">
+          <div class="s-head">
+            <h2>Timeline</h2>
+            <span class="hint">space · ◀ ▶</span>
+          </div>
+
+          <div class="transport">
+            <button class="play-btn" id="playBtn" aria-label="Play"></button>
+            <div class="speed">
+              <button data-s="0.5">0.5×</button>
+              <button data-s="1" class="active">1×</button>
+              <button data-s="2">2×</button>
+              <button data-s="4">4×</button>
+            </div>
+          </div>
+
+          <div class="slider-wrap">
+            <div class="tick-rail" id="tickRail"></div>
+            <input type="range" class="scrub" id="scrub" min="0" max="25" step="0.001" value="0" />
+            <div class="scrub-labels">
+              <span>1975 · observed</span>
+              <span class="pivot-note">2025 — forecast pivot</span>
+              <span>2100 · forecast</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- THREE-VIEW OVERLAY -->
+        <div class="section">
+          <div class="s-head">
+            <h2>Three views, one question</h2>
+            <span class="hint">toggle layer</span>
+          </div>
+          <div class="viewset" id="viewset"></div>
+          <div class="factoid">
+            By construction, the optical (GHSL) and SAR (Sentinel-1) sensors agree on
+            only <b>IoU&nbsp;=&nbsp;<span id="iouVal">0.316</span></b> of urban pixels —
+            different sensors, different definitions of “urban”, <em>not</em> model error.
+            All three layers here are synthetic stand-ins for that real finding.
+          </div>
+        </div>
+
+        <!-- GROWTH READOUT -->
+        <div class="section">
+          <div class="s-head">
+            <h2>Growth readout</h2>
+            <span class="hint">@ current year</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><div class="k">Urban share</div><div class="v" id="statArea">—</div></div>
+            <div class="stat"><div class="k">Added / window</div><div class="v" id="statAdded">—</div></div>
+            <div class="stat"><div class="k">Horizon</div><div class="v" id="statHorizon">—</div></div>
+            <div class="stat"><div class="k">Resolution</div><div class="v">100<small>m</small></div></div>
+          </div>
+
+          <div class="spark-wrap" style="margin-top:10px">
+            <div class="sl">Urban area added per 5-yr window · teal = observed, dashed = forecast</div>
+            <svg class="spark" id="spark"></svg>
+          </div>
+        </div>
+
+        <!-- OVERLAY OPACITY -->
+        <div class="section">
+          <div class="s-head"><h2>Overlay</h2></div>
+          <div class="opacity-row">
+            <label for="opacity">OPACITY</label>
+            <input type="range" class="mini" id="opacity" min="0.2" max="1" step="0.01" value="0.82" />
+          </div>
+        </div>
+
+        <!-- DISCLAIMER -->
+        <div class="disclaimer">
+          <b>Synthetic preview.</b> Every heatmap on this page is fabricated by a
+          deterministic generator (<code>scripts/generate_synthetic_data.py</code>) to
+          illustrate the finished product’s look &amp; feel. The real ML model is not yet
+          trained — <b>this is not validated output</b>. See <code>README.md</code>.
+        </div>
+
+      </aside>
+    </div>
+  </div>
+
+  <!-- Leaflet (CDN) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
