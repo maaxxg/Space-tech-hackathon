@@ -54,6 +54,7 @@
     playing: false,
     speed: 1,          // playback-speed multiplier
     opacity: 0.82,
+    uncertaintyOn: true,  // synthetic "confidence widens with horizon" cue
     map: null, overlay: null,
     canvas: null, ctx: null, lut: null,
     lastT: 0,
@@ -137,10 +138,40 @@
     return Math.round(y);
   }
 
+  // Synthetic forecast uncertainty: 0 in the observed era, rising toward 1 as
+  // the horizon extends past the 2025 pivot. Pure illustration — NOT a computed
+  // interval. Stands in for the trained model's Phase 5 MC-dropout/ensemble fan.
+  function uncertaintyFor(year) {
+    if (!S.uncertaintyOn) return 0;
+    if (year <= S.meta.pivot_year) return 0;
+    const span = (S.meta.year_end - S.meta.pivot_year) || 1;
+    return Math.max(0, Math.min(1, (year - S.meta.pivot_year) / span));
+  }
+
   function updateHUD() {
     const year = interpYear();
     const observed = year <= S.meta.pivot_year;
     const fr = currentFrame();
+
+    // --- progressive blur of the future field (uncertainty cue) ---
+    const u = uncertaintyFor(year);
+    const pane = S.map && S.map.getPane('heatPane');
+    if (pane) {
+      const blur = u * u * 3.4;   // ease-in, up to ~3.4px at 2100
+      pane.style.filter = blur > 0.02 ? `blur(${blur.toFixed(2)}px)` : 'none';
+    }
+
+    // --- confidence meter ---
+    const conf = Math.round((1 - u) * 100);
+    const fill = $('confFill');
+    if (fill) {
+      fill.style.width = conf + '%';
+      const lab = conf > 80 ? 'HIGH' : conf > 55 ? 'MODERATE' : conf > 30 ? 'LOW' : 'SPECULATIVE';
+      $('confLabel').textContent = observed ? 'HIGH · observed' : lab;
+      $('confPct').textContent = conf + '%';
+      $('confMeter').classList.toggle('low', !observed && conf <= 55);
+      $('confMeter').classList.toggle('mid', !observed && conf > 55);
+    }
 
     const badge = $('eraBadge');
     badge.className = 'era-badge ' + (observed ? 'observed' : 'forecast');
@@ -183,15 +214,38 @@
     });
 
     const pivotX = xs[pivotIdx] || W * 0.4;
+
+    // --- uncertainty fan: a band that widens with forecast horizon ---
+    let fanBand = '';
+    if (S.uncertaintyOn && pivotIdx >= 0) {
+      const lastIdx = S.frames.length - 1;
+      const denom = (lastIdx - pivotIdx) || 1;
+      const upper = [], lower = [];
+      for (let i = pivotIdx; i <= lastIdx; i++) {
+        const h = (i - pivotIdx) / denom;        // 0 at pivot → 1 at 2100
+        const spread = h * h * 16;               // ease-in half-width (px)
+        upper.push([xs[i], Math.max(1, ys[i] - spread)]);
+        lower.push([xs[i], Math.min(H - 1, ys[i] + spread)]);
+      }
+      const u = 'M ' + upper.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L ');
+      const l = ' L ' + lower.reverse().map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L ');
+      fanBand = `<path d="${u}${l} Z" fill="url(#sgFan)" stroke="none"/>`;
+    }
+
     svg.innerHTML = `
       <defs>
         <linearGradient id="sgObs" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#2fd3c0" stop-opacity=".35"/>
           <stop offset="1" stop-color="#2fd3c0" stop-opacity="0"/>
         </linearGradient>
+        <linearGradient id="sgFan" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff9d3a" stop-opacity=".05"/>
+          <stop offset="1" stop-color="#ff7a2f" stop-opacity=".26"/>
+        </linearGradient>
       </defs>
       <line x1="${pivotX}" y1="2" x2="${pivotX}" y2="${H - 2}" stroke="#ff7a2f" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>
       <text x="${pivotX + 4}" y="11" fill="#ffb169" font-family="Space Mono" font-size="8" opacity=".9">2025</text>
+      ${fanBand}
       <path d="${dObs} L ${pivotX},${H} L 0,${H} Z" fill="url(#sgObs)" stroke="none"/>
       <path d="${dObs}" fill="none" stroke="#2fd3c0" stroke-width="1.6"/>
       <path d="${dFc}" fill="none" stroke="#ff9d3a" stroke-width="1.6" stroke-dasharray="4 3"/>
@@ -337,6 +391,12 @@
     $('opacity').addEventListener('input', (e) => {
       S.opacity = parseFloat(e.target.value);
       S.overlay.setOpacity(S.opacity);
+    });
+
+    $('uncToggle').addEventListener('change', (e) => {
+      S.uncertaintyOn = e.target.checked;
+      buildSparkline();
+      updateHUD();
     });
 
     window.addEventListener('keydown', (e) => {

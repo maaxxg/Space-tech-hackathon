@@ -123,6 +123,30 @@
           </div>
         </div>
 
+        <!-- FORECAST UNCERTAINTY (synthetic fan) -->
+        <div class="section">
+          <div class="s-head">
+            <h2>Forecast uncertainty</h2>
+            <label class="switch" title="Toggle the synthetic uncertainty fan">
+              <input type="checkbox" id="uncToggle" checked />
+              <span class="track"><span class="knob"></span></span>
+            </label>
+          </div>
+          <div class="conf-meter" id="confMeter">
+            <div class="conf-bar"><span id="confFill"></span></div>
+            <div class="conf-read">
+              <span id="confLabel">HIGH · observed</span>
+              <span id="confPct">100%</span>
+            </div>
+          </div>
+          <div class="unc-note">
+            Synthetic illustration: confidence narrows the further past <b>2025</b> the
+            forecast extrapolates — the future field blurs and the growth band fans out.
+            A stand-in for the trained model’s Phase&nbsp;5 uncertainty (MC-dropout&nbsp;+&nbsp;ensemble),
+            <em>not</em> a computed interval.
+          </div>
+        </div>
+
         <!-- OVERLAY OPACITY -->
         <div class="section">
           <div class="s-head"><h2>Overlay</h2></div>
